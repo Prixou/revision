@@ -27,6 +27,7 @@ Types de flashcards : 1844 questions, 316 à trous, 316 calculs, 117 écritures 
 - **Ma séance** : la liste du jour, dans l'ordre où la faire. Elle vient d'un plan calé sur les dates officielles des épreuves, en trois
   phases (apprentissage, consolidation, dernière ligne droite). Le plan se recalcule chaque jour : un retard est réparti tout seul.
 - **Cours** : un cours rédigé par chapitre du programme, avec ce qu'il faut retenir, les pièges, les cartes, les QCM et les exercices liés.
+  Chaque cours s'écoute aussi, avec la voix du téléphone (pause, vitesse, passage lu mis en évidence).
 - **Cartes** à répétition espacée (algorithme FSRS-5) : chaque carte revient juste avant l'oubli.
 - **S'entraîner** : QCM, exercices chiffrés à valeurs changeantes corrigés pas à pas, cas pratiques, sujets blancs chronométrés avec barème.
 - **Suivi** : indice de préparation par UE, courbes, points faibles, calendrier d'activité.
@@ -46,10 +47,10 @@ js/core/                                  logique pure, sans DOM, testée
   plan     plan jusqu'aux épreuves                       session     séance du jour, conseils
   mastery  maîtrise et indice de préparation             journal     activité par jour
   quiz, mock  QCM et sujets blancs                       store       état, migrations, sauvegarde
-  memos    carnet personnel
+  memos    carnet personnel                              speech      cours rendu prononçable et découpé
 js/gen/                                   exercices chiffrés : un générateur par type de calcul
   rates.js                                TOUS les taux et barèmes fiscaux utilisés par les exercices
-js/ui/                                    briques d'interface : dom (h), composants, graphiques, routeur, notes, mises à jour
+js/ui/                                    briques d'interface : dom (h), composants, graphiques, routeur, notes, lecteur vocal, mises à jour
 js/views/                                 une vue par écran
 data/                                     tout le contenu, en JSON
 tools/                                    outils Node, sans dépendance

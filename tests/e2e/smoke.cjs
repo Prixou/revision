@@ -11,6 +11,13 @@ const VIEWS = ['#/', '#/plan', '#/stats', '#/settings', '#/prog', '#/prog?ue=2',
   const base = process.env.BASE || 'http://localhost:8000/';
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--no-sandbox'] });
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+  // Voix simulée : retient ce qui est demandé, sans jamais finir de parler.
+  await ctx.addInitScript(() => {
+    window.spoken = [];
+    window.SpeechSynthesisUtterance = function (text) { this.text = text; };
+    const synth = { speaking: false, pending: false, getVoices: () => [], cancel() { this.speaking = false; }, speak(u) { this.speaking = true; this.last = u; window.spoken.push(u.text); } };
+    Object.defineProperty(window, 'speechSynthesis', { value: synth });
+  });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror ' + e.message));
@@ -60,6 +67,18 @@ const VIEWS = ['#/', '#/plan', '#/stats', '#/settings', '#/prog', '#/prog?ue=2',
   await open('#/ch?k=2:1.1');
   await page.click('.dock .btn');
   expect(((await state()).chapters || {})['2:1.1'], 'la séance de chapitre doit être enregistrée');
+
+  // Lecture à voix haute : passage suivant, pause, arrêt en quittant la page
+  await open('#/ch?k=2:1.1');
+  await page.click('.player .btn');
+  await page.evaluate(() => speechSynthesis.last.onend());
+  expect((await page.evaluate(() => window.spoken.length)) === 2 && await page.locator('.reading').count() === 1, 'le cours doit être lu passage par passage');
+  await page.click('.player .btn');
+  expect(!(await page.evaluate(() => speechSynthesis.speaking)) && (await page.innerText('.player')).includes('Reprendre'), 'la pause doit couper la voix');
+  await page.click('.player .btn');
+  await open('#/res');
+  expect(!(await page.evaluate(() => speechSynthesis.speaking)), 'la voix doit s\'arrêter en quittant le cours');
+  await open('#/ch?k=2:1.1');
 
   // Carnet : une note écrite sous un cours se retrouve dans « Mon carnet »
   await page.click('summary:has-text("Mes notes")');

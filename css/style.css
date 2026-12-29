@@ -41,6 +41,7 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -389,6 +390,10 @@ a.tile { color: var(--text); text-decoration: none; }
 .official ul { margin: 4px 0 12px; font-size: .92rem; }
 .official .limits { color: var(--muted); }
 .lesson { line-height: 1.6; }
+.player { margin: 10px 0 14px; }
+.player.on { position: sticky; top: 0; z-index: 5; padding: calc(var(--safe-t) + 8px) 0 8px; background: var(--bg); }
+.player-row { display: flex; gap: 8px; }
+.reading { background: var(--track); border-radius: 10px; box-shadow: 0 0 0 6px var(--track); }
 .lesson h3 { font-size: 1.08rem; margin: 24px 0 8px; }
 .lesson p { margin: 8px 0; }
 .callout { margin: 14px 0; padding: 12px 14px; border-radius: 12px; border-left: 4px solid var(--primary); background: var(--surface); }

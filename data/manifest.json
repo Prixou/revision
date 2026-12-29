@@ -1,5 +1,5 @@
 {
- "version": "845693b67a",
+ "version": "3c44ce8d33",
  "shell": [
   "./",
   "index.html",
@@ -24,6 +24,7 @@
   "js/core/random.js",
   "js/core/search.js",
   "js/core/session.js",
+  "js/core/speech.js",
   "js/core/srs.js",
   "js/core/store.js",
   "js/gen/index.js",
@@ -44,6 +45,7 @@
   "js/ui/items.js",
   "js/ui/memo.js",
   "js/ui/router.js",
+  "js/ui/speech.js",
   "js/ui/updates.js",
   "js/views/cases.js",
   "js/views/exams.js",

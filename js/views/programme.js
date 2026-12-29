@@ -8,7 +8,9 @@ import { cardStats, mastery, qcmStats, readiness } from '../core/mastery.js';
 import { SESSION_MIN, sessionsFor } from '../core/plan.js';
 import { track } from '../core/journal.js';
 import { memosFor } from '../core/memos.js';
+import { lessonSpeech } from '../core/speech.js';
 import { memoBox } from '../ui/memo.js';
+import { speechPlayer } from '../ui/speech.js';
 import { ueWeakPoints } from '../core/session.js';
 
 const STATUS = { none: ['○', 'à étudier'], started: ['◐', 'en cours'], done: ['●', 'étudié'] };
@@ -125,13 +127,14 @@ export function chapterView(ctx, params) {
   const done = !!(st && st.done);
   const day = today(ctx.now());
   const cs = cardStats(cards, state.progress, day), qs = qcmStats(qcm, state.qcm);
+  const lesson = c.lesson ? lessonSection(c.lesson) : null;
 
   ctx.render(h('div', { class: 'chapter' },
     h('a', { class: 'back', href: hrefs.programme(c.ue) }, '← ' + cat.ueShort(c.ue)),
     h('h1', null, c.title),
     h('p', { class: 'muted small' }, [done ? '● Chapitre étudié' : st ? '◐ Séance ' + (st.s + 1) + ' sur ' + total : '○ À étudier', 'environ ' + minutesLabel(Math.max(SESSION_MIN, c.load))].join(' · ')),
     officialBlock(c),
-    c.lesson ? lessonNode(c.lesson) : null,
+    lesson ? lesson.node : null,
     synth.length ? h('section', null, h('h2', null, 'Tableaux et synthèses'),
       h('div', { class: 'card-list' }, synth.map((x) => h('a', { class: 'row link', href: hrefs.synth(x.ue, x.id) }, h('div', { class: 'row-main' }, h('strong', null, x.title), x.summary ? h('div', { class: 'muted clamp' }, x.summary) : null))))) : null,
     notes.length ? h('section', null, h('h2', null, c.lesson ? 'Fiches détaillées' : 'Le cours, point par point'),
@@ -151,7 +154,7 @@ export function chapterView(ctx, params) {
     done ? h('p', { class: 'center' }, h('button', { class: 'btn-text', type: 'button', onclick: reopen }, 'Remettre ce chapitre « à étudier »')) : null,
     done ? null : h('div', { class: 'dock' }, h('button', { class: 'btn primary big block', type: 'button', onclick: markSession },
       total > 1 && (!st || st.s + 1 < total) ? 'Séance faite (' + ((st ? st.s : 0) + 1) + '/' + total + ')' : 'J\'ai étudié ce chapitre'))));
-  return {};
+  return { dispose: lesson ? lesson.stop : null };
 }
 
 function genStatus(r) {
@@ -173,10 +176,24 @@ function officialBlock(c) {
     c.limits && c.limits.length ? [h('strong', null, 'Non exigible à l\'examen'), h('ul', { class: 'syn-list limits' }, c.limits.map((x) => h('li', null, x)))] : null);
 }
 
-function lessonNode(l) {
-  return h('article', { class: 'lesson' },
-    datedNote(l),
-    blocks(l.blocks),
-    l.retenir && l.retenir.length ? h('div', { class: 'callout keep' }, h('strong', null, '📌 À retenir'), blocks([{ ul: l.retenir }])) : null,
-    l.pieges && l.pieges.length ? h('div', { class: 'callout warn' }, h('strong', null, '⚠️ Erreurs fréquentes'), blocks([{ ul: l.pieges }])) : null);
+// Cours rédigé et son lecteur vocal : le passage lu est mis en évidence.
+function lessonSection(l) {
+  const body = blocks(l.blocks);
+  const box = (tone, title, list) => (list && list.length ? h('div', { class: 'callout ' + tone }, h('strong', null, title), blocks([{ ul: list }])) : null);
+  const spots = Object.assign({}, body.map((b) => (Array.isArray(b) ? b[0] : b)), {
+    retenir: box('keep', '📌 À retenir', l.retenir),
+    pieges: box('warn', '⚠️ Erreurs fréquentes', l.pieges),
+  });
+  let shown = null;
+  const player = speechPlayer(lessonSpeech(l), (at) => {
+    const spot = at == null ? null : spots[at];
+    if (spot === shown) return;
+    if (shown) shown.classList.remove('reading');
+    if (spot) { spot.classList.add('reading'); spot.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    shown = spot;
+  });
+  return {
+    node: h('article', { class: 'lesson' }, datedNote(l), player ? player.node : null, body, spots.retenir, spots.pieges),
+    stop: player ? player.stop : null,
+  };
 }
