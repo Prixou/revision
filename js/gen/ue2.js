@@ -1,8 +1,7 @@
 // Exercices chiffrés de l'UE 2 (droit des affaires) : majorités, seuils et partages qui tombent en cas pratique.
-import { cap, choice, company, eur, fr, num, table } from './kit.js';
+import { cap, choice, company, eur, fr, num, sum, table } from './kit.js';
 
 const k = 1000;
-const sum = (list) => list.reduce((a, b) => a + b, 0);
 const VOTE = ['Adoptée', 'Rejetée'], YES = ['Oui', 'Non'];
 const NAMES = ['Awa', 'Bruno', 'Chloé', 'Driss', 'Élise'];
 

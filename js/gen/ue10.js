@@ -1,9 +1,8 @@
 // Exercices chiffrés de l'UE 10 (comptabilité approfondie) : plan comptable en vigueur depuis le 1er janvier 2025.
 // Exercices comptables calés sur l'année civile ; prorata en mois entiers pour éviter les écarts de convention.
-import { account, cap, choice, company, entry, eur, fr, frx, num, pct, table } from './kit.js';
+import { account, cap, choice, company, entry, eur, fr, frx, num, pct, sum, table } from './kit.js';
 
 const k = 1000;
-const sum = (list) => list.reduce((a, b) => a + b, 0);
 const year = (i) => (i ? 'N + ' + i : 'N');
 // Plan d'amortissement dégressif en années pleines, avec passage au linéaire sur la durée restante.
 function degressive(value, years, coef) {

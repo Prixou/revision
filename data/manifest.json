@@ -1,5 +1,5 @@
 {
- "version": "7b145f31de",
+ "version": "cf6ec3ee66",
  "shell": [
   "./",
   "index.html",
@@ -29,7 +29,8 @@
   "js/gen/kit.js",
   "js/gen/rates.js",
   "js/gen/ue10.js",
-  "js/gen/ue11.js",
+  "js/gen/ue11-couts.js",
+  "js/gen/ue11-pilotage.js",
   "js/gen/ue2.js",
   "js/gen/ue4.js",
   "js/gen/ue6.js",
@@ -98,6 +99,7 @@
   "data/ue10/exams.json",
   "data/ue10/synth.json",
   "data/ue10/glossary.json",
+  "data/ue11/lessons.json",
   "data/ue11/notes.json",
   "data/ue11/cards.json",
   "data/ue11/qcm.json",

@@ -41,6 +41,19 @@ export function rand(seed) {
   };
 }
 
+// Petits outils de calcul partagés par les exercices.
+export const sum = (list) => list.reduce((a, b) => a + b, 0);
+export const signed = (x, dec = 0) => (x > 0 ? '+' : '') + fr(x, dec);
+// Unité, décimales et tolérance d'une réponse : num('Durée', 12, unit('jours')).
+export const unit = (u, dec = 0, tol) => ({ unit: u, dec, tol });
+
+// Fonction de répartition de la loi normale centrée réduite (Abramowitz et Stegun, 26.2.17).
+export function normal(t) {
+  const x = Math.abs(t), k = 1 / (1 + 0.2316419 * x);
+  const p = Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI) * k * (0.31938153 + k * (-0.356563782 + k * (1.781477937 + k * (-1.821255978 + k * 1.330274429))));
+  return t >= 0 ? 1 - p : p;
+}
+
 const COMPANIES = ['Alizé', 'Belmont', 'Corvina', 'Delta Bois', 'Ecolys', 'Fournil Morel', 'Garance', 'Hélios', 'Isara', 'Jurabois', 'Kerval', 'Lumina', 'Mistral', 'Norvia', 'Orphée', 'Pastel', 'Quintessens', 'Rivage', 'Sorbier', 'Tilia', 'Ursa', 'Valmy', 'Zéphyr'];
 const FORMS = ['la SAS ', 'la SARL ', 'la SA '];
 export const company = (r, forms = FORMS) => r.pick(forms) + r.pick(COMPANIES);

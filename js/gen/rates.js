@@ -16,7 +16,7 @@ export const IR = {
 };
 
 export const CAPITAL = {
-  pfuIR: 0.128, ps: 0.186, abattementDividendes: 0.4,
+  pfuIR: 0.128, ps: 0.186, csgDeductible: 0.068, abattementDividendes: 0.4,
   label: 'Prélèvement forfaitaire de 31,4 % en 2026 : 12,8 % d\'IR et 18,6 % de prélèvements sociaux',
 };
 

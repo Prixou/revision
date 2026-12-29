@@ -104,7 +104,7 @@ function session(ctx, study, tasks, rest) {
         h('span', { class: 'task-main' }, h('strong', null, d.title), h('span', { class: 'muted' }, d.sub)),
         t.ok ? h('span', { class: 'sr' }, 'fait') : h('span', { class: 'task-min' }, t.min ? '≈ ' + minutesLabel(t.min) : ''))))),
     next
-      ? h('a', { class: 'btn primary big block', href: next.d.href }, (rows.some((x) => x.t.ok) ? 'Continuer : ' : 'Commencer : ') + next.d.title.toLowerCase())
+      ? h('a', { class: 'btn primary big block', href: next.d.href }, (rows.some((x) => x.t.ok) ? 'Continuer : ' : 'Commencer : ') + next.d.title)
       : h('p', { class: 'center done-msg' }, 'Séance du jour terminée 🎉 Reviens demain, ou avance un peu dans le programme.'),
     next ? h('p', { class: 'muted small center' }, 'Reste environ ' + minutesLabel(min)) : null);
 }

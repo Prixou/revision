@@ -1,10 +1,9 @@
 // Exercices chiffrés de l'UE 4 (droit fiscal). Les barèmes et seuils sont dans rates.js.
 // La calculatrice est interdite à l'épreuve : les montants tirés au sort se calculent à la main.
-import { cap, choice, company, eur, fr, frx, num, pct, table } from './kit.js';
+import { cap, choice, company, eur, fr, frx, num, pct, sum, table } from './kit.js';
 import { CAPITAL, ENREGISTREMENT, FONCIER, IR, IS, MECENAT, MICRO, TVA, VEHICULES, byBrackets, corporateTax, quickTax } from './rates.js';
 
 const k = 1000;
-const sum = (list) => list.reduce((a, b) => a + b, 0);
 const pme = 'Elle remplit les conditions du taux réduit des PME (chiffre d\'affaires inférieur à 10 M€, capital libéré et détenu à 75 % au moins par des personnes physiques).';
 const YES = ['Oui', 'Non'];
 
@@ -316,16 +315,19 @@ export default [
   {
     id: 'g4-dividendes', ue: 4, ch: '3.1c', title: 'Dividendes : prélèvement forfaitaire ou barème', level: 2,
     make(r) {
-      const D = r.int(1, 20) * k, t = r.pick([0.11, 0.3, 0.41]), a = D * CAPITAL.pfuIR, ps = D * CAPITAL.ps, b = D * (1 - CAPITAL.abattementDividendes) * t, best = b < a;
+      const D = r.int(1, 20) * k, t = r.pick([0.11, 0.3, 0.41]);
+      const a = D * CAPITAL.pfuIR, ps = D * CAPITAL.ps, csg = D * CAPITAL.csgDeductible;
+      const brut = D * (1 - CAPITAL.abattementDividendes) * t, b = brut - csg * t, best = b < a;
       return {
-        enonce: ['Un contribuable a reçu ' + eur(D) + ' de dividendes d\'une société française. Son taux marginal d\'imposition est de ' + pct(t) + ' et le restera. Compare les deux modes d\'imposition, sans tenir compte de la CSG déductible.'],
-        fields: [num('Impôt sur le revenu avec le prélèvement forfaitaire', a), num('Impôt sur le revenu avec l\'option pour le barème', b), num('Prélèvements sociaux, dans les deux cas', ps), choice('Solution la plus favorable', ['Prélèvement forfaitaire unique', 'Option pour le barème'], best ? 1 : 0)],
+        enonce: ['Un contribuable a reçu ' + eur(D) + ' de dividendes d\'une société française. Son taux marginal d\'imposition est de ' + pct(t) + ' et le restera. Compare les deux modes d\'imposition, en tenant compte de la CSG déductible (6,8 points).'],
+        fields: [num('Impôt sur le revenu avec le prélèvement forfaitaire', a), num('CSG déductible en cas d\'option pour le barème', csg), num('Impôt sur le revenu avec l\'option pour le barème', b), num('Prélèvements sociaux, dans les deux cas', ps), choice('Solution la plus favorable', ['Prélèvement forfaitaire unique', 'Option pour le barème'], best ? 1 : 0)],
         solution: [
-          'Prélèvement forfaitaire : ' + fr(D) + ' × 12,8 % = **' + eur(a) + '**, sans abattement.',
-          'Barème : abattement de 40 %, puis taux marginal : ' + fr(D) + ' × 60 % × ' + pct(t) + ' = **' + eur(b) + '**.',
+          'Prélèvement forfaitaire : ' + fr(D) + ' × 12,8 % = **' + eur(a) + '**, sans abattement ni CSG déductible.',
+          'Barème, dividende imposable : abattement de 40 %, soit ' + fr(D) + ' × 60 % = ' + eur(D * 0.6) + ', et CSG déductible de ' + fr(D) + ' × 6,8 % = **' + eur(csg) + '**.',
+          'Impôt au barème : (' + fr(D * 0.6) + ' − ' + fr(csg) + ') × ' + pct(t) + ' = **' + eur(b) + '**.',
           'Prélèvements sociaux : ' + fr(D) + ' × ' + pct(CAPITAL.ps) + ' = **' + eur(ps) + '**.',
-          'Le barème est ' + (best ? 'plus' : 'moins') + ' favorable : 60 % × ' + pct(t) + ' = ' + pct(0.6 * t) + ', à comparer à 12,8 %.',
-          { w: 'L\'option pour le barème est globale : elle vaut pour tous les dividendes, intérêts et plus-values mobilières du foyer de l\'année. Avec le barème, une partie de la CSG devient déductible, ce qui améliore un peu cette solution.' },
+          'Le barème est ' + (best ? 'plus' : 'moins') + ' favorable : (60 % − 6,8 %) × ' + pct(t) + ' = ' + pct(0.532 * t) + ', à comparer à 12,8 %.',
+          { w: 'L\'option pour le barème est globale : elle vaut pour tous les dividendes, intérêts et plus-values mobilières du foyer de l\'année.' },
         ],
         d: CAPITAL.label,
       };

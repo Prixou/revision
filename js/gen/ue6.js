@@ -1,9 +1,8 @@
 // Exercices chiffrés de l'UE 6 (finance d'entreprise).
-import { cap, choice, company, eur, fr, frx, num, pct, roundTo, table } from './kit.js';
+import { cap, choice, company, eur, fr, frx, num, pct, roundTo, sum, table } from './kit.js';
 
 const IS = 0.25;
 const range = (n, f) => Array.from({ length: n }, (_, i) => f(i + 1));
-const sum = (list) => list.reduce((a, b) => a + b, 0);
 const annuity = (t, n) => (1 - (1 + t) ** -n) / t; // valeur actuelle de n versements de 1 €
 
 export default [
