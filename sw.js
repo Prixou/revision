@@ -1,6 +1,6 @@
 // Réseau d'abord (le contenu est toujours à jour), cache en secours hors ligne.
 // La liste des fichiers à mettre en cache vient de data/manifest.json (générée par tools/build.js).
-const CACHE = 'dcg-revision-v6';
+const CACHE = 'dcg-revision-v7';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(

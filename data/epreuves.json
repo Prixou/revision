@@ -1,11 +1,12 @@
 {
  "2": {
+  "date": "2027-05-25",
+  "start": "09:30",
+  "end": "12:30",
   "intitule": "Épreuve n° 2 - Droit des affaires",
   "nature": "Écrite : une ou plusieurs situations pratiques, commentaire de documents et/ou questions.",
   "duree": "3 heures",
   "coefficient": "1",
-  "premiere_session": "Session 2027 (programme réformé de l'arrêté du 4 août 2025) ; la session 2026 était la dernière sur l'ancien programme.",
-  "certitude": "confirme",
   "format_sujets": "Le sujet zéro 2027 compte deux dossiers indépendants (14 et 6 points) ; la méthode du cas pratique est attendue : problème de droit, règle, application aux faits, conclusion.",
   "conseils": [
    "Commence par lire l'annexe officielle du BO n° 32 (UE 2) et coche chaque chapitre : le programme a changé (fonds de commerce, bail commercial et droit pénal entrent ; entreprises en difficulté, GIE et groupes sortent) et les annales d'avant 2027 ne reflètent plus le périmètre.",
@@ -16,12 +17,13 @@
   ]
  },
  "4": {
+  "date": "2027-06-01",
+  "start": "09:30",
+  "end": "12:30",
   "intitule": "Épreuve n° 4 - Droit fiscal",
   "nature": "Écrite, notée sur 20.",
   "duree": "3 heures",
   "coefficient": "1",
-  "premiere_session": "Session 2027 (programme réformé de l'arrêté du 4 août 2025) ; la session 2026 était la dernière sur l'ancien programme.",
-  "certitude": "confirme",
   "format_sujets": "Trois dossiers indépendants dans l'ordre habituel : TVA, impôt sur les sociétés, impôt sur le revenu. Sessions 2023 à 2025 : environ 6 à 9 points pour la TVA et pour l'IS, 3 à 5 points pour l'IR (sources secondaires).",
   "conseils": [
    "Lis le programme officiel (annexe 1 de l'arrêté du 4 août 2025) et confirme les crédits ECTS et le périmètre exact avant de réviser les thèmes de niche (contrôle fiscal, mère-fille, intégration fiscale, assurance-vie).",
@@ -32,12 +34,13 @@
   ]
  },
  "6": {
+  "date": "2027-05-28",
+  "start": "09:30",
+  "end": "12:30",
   "intitule": "Épreuve n° 6 - Finance d'entreprise",
   "nature": "Écrite : situations pratiques, avec le cas échéant des questions.",
   "duree": "3 heures",
   "coefficient": "1",
-  "premiere_session": "Session 2027 (programme réformé de l'arrêté du 4 août 2025) ; la session 2026 était la dernière sur l'ancien programme.",
-  "certitude": "probable",
   "format_sujets": "Beaucoup de calculs suivis de commentaires argumentés. Le sujet zéro 2027 compte quatre dossiers indépendants (diagnostic, investissement, financement, trésorerie), structure non obligatoire.",
   "conseils": [
    "Commencer par lire l'annexe 1 de l'arrêté du 4 août 2025 (BO n° 32) puis la partie UE 6 du guide pédagogique du ministère et faire le sujet zéro 2027 en conditions réelles (3 heures) avant d'attaquer les annales.",
@@ -48,12 +51,13 @@
   ]
  },
  "7": {
+  "date": "2027-05-31",
+  "start": "14:00",
+  "end": "18:00",
   "intitule": "Épreuve n° 7 - Management des organisations",
   "nature": "Écrite : analyse managériale d'une ou plusieurs situations et question problématisée.",
-  "duree": "4 heures (à confirmer)",
+  "duree": "4 heures",
   "coefficient": "1",
-  "premiere_session": "Session 2027 (programme réformé de l'arrêté du 4 août 2025) ; la session 2026 était la dernière sur l'ancien programme.",
-  "certitude": "a_verifier",
   "format_sujets": "Session 2025 (source secondaire) : une analyse managériale sur un dossier d'organisation (environ 9 points) et une question problématisée sur un thème transversal (environ 11 points).",
   "conseils": [
    "Lire d'abord les questions, puis le dossier, en surlignant les éléments à exploiter ; s'appuyer sur le verbe de la consigne (identifier, caractériser, analyser, justifier, discuter) pour calibrer la réponse.",
@@ -64,12 +68,13 @@
   ]
  },
  "10": {
+  "date": "2027-05-24",
+  "start": "09:30",
+  "end": "12:30",
   "intitule": "Épreuve n° 10 - Comptabilité approfondie",
   "nature": "Écrite : situations pratiques, avec le cas échéant des questions.",
   "duree": "3 heures",
   "coefficient": "1",
-  "premiere_session": "Session 2027 (programme réformé de l'arrêté du 4 août 2025) ; la session 2026 était la dernière sur l'ancien programme.",
-  "certitude": "probable",
   "format_sujets": "En général 2 à 3 dossiers indépendants mêlant écritures comptables, calculs (coût d'entrée, amortissements, dépréciations, capital) et courtes justifications.",
   "conseils": [
    "Vérifier systématiquement la durée (3 h) et la notice du sujet; répartir le temps en 3 blocs selon les points des dossiers, environ 1 point = 9 minutes.",
@@ -80,12 +85,13 @@
   ]
  },
  "11": {
+  "date": "2027-05-25",
+  "start": "14:00",
+  "end": "18:00",
   "intitule": "Épreuve n° 11 - Contrôle de gestion",
   "nature": "Écrite : situations permettant d'analyser plusieurs problématiques de gestion.",
-  "duree": "4 heures (à confirmer)",
+  "duree": "4 heures",
   "coefficient": "1",
-  "premiere_session": "Session 2027 (programme réformé de l'arrêté du 4 août 2025) ; la session 2026 était la dernière sur l'ancien programme.",
-  "certitude": "a_verifier",
   "format_sujets": "En général quatre dossiers indépendants d'environ 5 points chacun, avec annexes, sur des missions de contrôleur de gestion ; plus de la moitié des points sur des questions rédactionnelles (session 2025, sources secondaires).",
   "conseils": [
    "Commencer par lire le guide pédagogique de juillet 2026 (section UE 11) et son sujet zéro : c'est la meilleure indication du niveau et de la forme attendus pour 2027, tout en gardant en tête que les sujets réels pourront en différer.",
@@ -94,5 +100,32 @@
    "Montrer ses calculs et les formules utilisées, laisser les résultats intermédiaires lisibles : le barème valide chaque élément attendu et les erreurs de report sont généralement sanctionnées une seule fois.",
    "Maîtriser le socle de calcul le plus fréquent : coûts complets (centres d'analyse, ABC), seuil de rentabilité, écarts (matières, main-d'œuvre, masse salariale, ventes). Compta Online chiffre les coûts à 92 % des sujets 2014-2025 et les écarts à 62 % (source unique)."
   ]
+ },
+ "session": {
+  "label": "Session 2027 : du lundi 24 mai au mardi 1er juin pour tes UE",
+  "note": "Calendrier de la session 2027 (Bulletin officiel n° 47 du 10 décembre 2026). Les horaires sont ceux de la métropole ; ta convocation fait foi.",
+  "source": "https://www.enseignementsup-recherche.gouv.fr/fr/bo/2026/Hebdo47/ESRS2630677A",
+  "sourceLabel": "arrêté du 12 novembre 2026, BO n° 47",
+  "inscriptions": {
+   "from": "2027-01-18",
+   "to": "2027-02-22",
+   "text": "Du 18 janvier au 22 février 2027 à midi, sur le site de ton académie (Cyclades). Sans inscription validée et payée, pas d'épreuve."
+  },
+  "rule": "Règle habituelle : 10 de moyenne générale et aucune note sous 6 (à vérifier sur la notice de la session 2027).",
+  "units": {
+   "1": "Fondamentaux du droit",
+   "2": "Droit des affaires",
+   "3": "Droit social",
+   "4": "Droit fiscal",
+   "5": "Économie",
+   "6": "Finance d'entreprise",
+   "7": "Management",
+   "8": "Systèmes d'information",
+   "9": "Comptabilité",
+   "10": "Comptabilité approfondie",
+   "11": "Contrôle de gestion",
+   "12": "Anglais des affaires",
+   "13": "Communication professionnelle"
+  }
  }
 }

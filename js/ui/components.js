@@ -7,6 +7,11 @@ export function datedNote(item) {
   return item && item.d ? h('div', { class: 'dated' }, '📅 ' + item.d) : null;
 }
 
+// Élément hors du programme officiel : consultable, mais jamais proposé en révision.
+export function offProgramme(item) {
+  return item && item.hp ? h('span', { class: 'badge off' }, 'hors programme') : null;
+}
+
 export function chipRow(options, selected, onPick) {
   const box = h('div', { class: 'chips' });
   options.forEach((o) => {
@@ -19,10 +24,10 @@ export function chipRow(options, selected, onPick) {
   return box;
 }
 
-// Rangée de pastilles défilante pour filtrer par UE (adaptée au pouce).
-export function ueChips(cat, selected, onPick) {
-  const opts = [{ key: '', label: 'Toutes' }];
-  cat.ueKeys.forEach((k) => opts.push({ key: k, label: 'UE ' + k + ' · ' + (cat.short[k] || cat.ues[k]) }));
+// Rangée de pastilles défilante pour filtrer par UE (adaptée au pouce). `all` : ajoute « Toutes ».
+export function ueChips(cat, selected, onPick, all = true) {
+  const opts = all ? [{ key: '', label: 'Toutes' }] : [];
+  cat.ueKeys.forEach((k) => opts.push({ key: k, label: cat.ueShort(k) }));
   return chipRow(opts, selected, onPick);
 }
 
@@ -38,12 +43,22 @@ export function seg(items) {
     h('a', { class: 'seg-btn' + (it.on ? ' on' : ''), href: it.href }, it.label)));
 }
 
-export function tile(value, label) {
-  return h('div', { class: 'tile' }, h('div', { class: 'tile-v' }, String(value)), h('div', { class: 'tile-l' }, label));
+export function tile(value, label, href) {
+  return h(href ? 'a' : 'div', { class: 'tile', href }, h('div', { class: 'tile-v' }, String(value)), h('div', { class: 'tile-l' }, label));
 }
 
 export function progressBar(pct, label) {
-  return h('div', { class: 'bar', role: 'img', 'aria-label': label || pct + ' %' }, h('span', { style: 'width:' + pct + '%' }));
+  const p = Math.max(0, Math.min(100, Math.round(pct)));
+  return h('div', { class: 'bar', role: 'img', 'aria-label': label || p + ' %' }, h('span', { style: 'width:' + p + '%' }));
+}
+
+// Tuile d'un hub : une rubrique sans contenu est masquée (count === 0) ; count null = rubrique sans compteur.
+export function hubTile(href, icon, title, count, text) {
+  if (count === 0) return null;
+  return h('a', { class: 'hub-tile', href },
+    h('span', { class: 'hub-ico', 'aria-hidden': 'true' }, icon),
+    h('span', { class: 'hub-title' }, title, count != null ? h('span', { class: 'hub-count' }, String(count)) : null),
+    h('span', { class: 'hub-text' }, text));
 }
 
 // Texte à trous : masqué ([…]) avant la réponse, mis en évidence après.
@@ -54,19 +69,86 @@ export function clozeNodes(text, reveal) {
   });
 }
 
-// Tableau comparatif défilant horizontalement sur mobile.
+// Mise en forme minimale dans un texte : **gras**. Tout le reste est affiché tel quel.
+export function rich(text) {
+  return String(text == null ? '' : text).split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? h('strong', null, part) : part));
+}
+
+// Tableau défilant horizontalement sur mobile. `num` : colonnes de chiffres alignées à droite ; `foot` : ligne de total.
 export function tableNode(t) {
+  const cell = (tag, c, i) => h(tag, { class: t.num && i > 0 ? 'num' : null }, rich(c));
+  const row = (r) => h('tr', null, r.map((c, i) => cell(i === 0 ? 'th' : 'td', c, i)));
   return h('div', { class: 'tbl-wrap' },
     t.caption ? h('div', { class: 'tbl-cap' }, t.caption) : null,
     h('div', { class: 'tbl-scroll' },
       h('table', { class: 'tbl' },
-        h('thead', null, h('tr', null, t.header.map((c) => h('th', null, c)))),
-        h('tbody', null, t.rows.map((r) => h('tr', null, r.map((c, i) => h(i === 0 ? 'th' : 'td', null, c))))))));
+        h('thead', null, h('tr', null, t.header.map((c, i) => cell('th', c, i)))),
+        h('tbody', null, t.rows.map(row)),
+        t.foot ? h('tfoot', null, row(t.foot)) : null)));
+}
+
+// Écriture comptable : lignes [compte, libellé, débit, crédit].
+export function entryNode(e) {
+  return h('div', { class: 'tbl-wrap' },
+    e.titre ? h('div', { class: 'tbl-cap' }, e.titre) : null,
+    h('div', { class: 'tbl-scroll' },
+      h('table', { class: 'tbl entry' },
+        h('thead', null, h('tr', null, h('th', null, 'Compte'), h('th', null, 'Libellé'), h('th', { class: 'num' }, 'Débit'), h('th', { class: 'num' }, 'Crédit'))),
+        h('tbody', null, e.lignes.map(([c, l, d, k]) => h('tr', { class: k ? 'credit' : null },
+          h('th', null, c), h('td', null, l), h('td', { class: 'num' }, d || ''), h('td', { class: 'num' }, k || ''))))))
+  );
 }
 
 // Paragraphes séparés par des retours à la ligne.
 export function paragraphs(text) {
-  return String(text || '').split('\n').filter(Boolean).map((p) => h('p', null, p));
+  return String(text || '').split('\n').filter(Boolean).map((p) => h('p', null, rich(p)));
+}
+
+// Contenu structuré (cours, exercices, sujets). Un bloc est un texte ou un objet :
+//   { h } titre · { ul } / { ol } listes · { t } tableau · { e } écriture · { f } formule · { x } exemple · { w } piège
+export function blocks(list) {
+  return (Array.isArray(list) ? list : [list]).filter((b) => b != null && b !== '').map((b) => {
+    if (typeof b !== 'object') return paragraphs(b);
+    if (b.h) return h('h3', null, b.h);
+    if (b.ul || b.ol) return h(b.ul ? 'ul' : 'ol', { class: 'syn-list' }, (b.ul || b.ol).map((x) => h('li', null, rich(x))));
+    if (b.t) return tableNode(b.t);
+    if (b.e) return entryNode(b.e);
+    if (b.f) return h('div', { class: 'formula' }, paragraphs(b.f));
+    if (b.x) return h('div', { class: 'callout ex' }, h('strong', null, '✏️ Exemple'), paragraphs(b.x));
+    if (b.w) return h('div', { class: 'callout warn' }, h('strong', null, '⚠️ Attention'), paragraphs(b.w));
+    return null;
+  });
 }
 
 export function emptyBox(text) { return h('div', { class: 'card-empty' }, text); }
+
+// Encadré d'information cliquable ou non.
+export function notice(title, body, { href, tone } = {}) {
+  return h(href ? 'a' : 'div', { class: 'notice' + (tone ? ' ' + tone : '') + (href ? ' link' : ''), href },
+    h('strong', null, title), body ? h('div', null, body) : null);
+}
+
+// Bouton « signaler une erreur » : la note est gardée avec la progression et exportable depuis les réglages.
+export function flagButton(ctx, id) {
+  const { store } = ctx;
+  const btn = h('button', { class: 'btn-text', type: 'button' });
+  const paint = () => { btn.textContent = store.state.flags[id] != null ? '🚩 Signalé' : '⚐ Signaler une erreur'; };
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const text = prompt('Qu\'est-ce qui te semble faux ? (laisse vide pour retirer le signalement)', store.state.flags[id] || '');
+    if (text == null) return;
+    if (text.trim()) store.state.flags[id] = text.trim(); else delete store.state.flags[id];
+    store.save();
+    paint();
+  });
+  paint();
+  return btn;
+}
+
+export function plural(n, one, many) { return n + ' ' + (n > 1 ? many || one + 's' : one); }
+
+export function minutesLabel(min) {
+  const m = Math.max(1, Math.round(min));
+  if (m < 60) return m + ' min';
+  return Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '');
+}

@@ -1,67 +1,50 @@
-// Épreuves et planning : format de chaque épreuve, date d'examen, compte à rebours, rythme conseillé.
+// Épreuves : date, horaire, format, méthode de chaque UE. La date officielle est préremplie et modifiable.
 import { h } from '../ui/dom.js';
+import { notice } from '../ui/components.js';
 import { hrefs } from '../ui/router.js';
-import { dailyTarget, phaseFor } from '../core/planning.js';
-import { daysBetween, today } from '../core/dates.js';
-import { isDue, isNew } from '../core/srs.js';
+import { daysBetween, frDay, today } from '../core/dates.js';
 
-const FIELDS = [
-  ['nature', 'Nature'], ['duree', 'Durée'], ['coefficient', 'Coefficient'],
-  ['heures_ects', 'Volume et crédits'], ['premiere_session', 'Première session'],
-];
+const FIELDS = [['nature', 'Nature'], ['duree', 'Durée'], ['coefficient', 'Coefficient'], ['heures_ects', 'Volume et crédits']];
 
-export function examsView(ctx) {
-  const { cat, state } = ctx;
-  const now = ctx.now();
+export function examsView(ctx, params) {
+  const { cat, state, store } = ctx;
+  const t = today(ctx.now());
+  const session = cat.epreuves.session || {};
+  const dateOf = (ue) => state.exams[ue] || (cat.epreuves[ue] || {}).date || '';
+  const order = cat.ueKeys.slice().sort((a, b) => (dateOf(a) + ((cat.epreuves[a] || {}).start || '') < dateOf(b) + ((cat.epreuves[b] || {}).start || '') ? -1 : 1));
 
-  const blocks = cat.ueKeys.map((ue) => {
+  const blocks = order.map((ue) => {
     const ep = cat.epreuves[ue] || {};
-    const date = state.exams[ue] || '';
-    const days = date ? daysBetween(today(now), date) : null;
-    const cards = cat.cardsFor(ue, '', state.custom);
-    const unseen = cards.filter((c) => isNew(state.progress, c.id)).length;
-    const due = cards.filter((c) => isDue(state.progress, c.id, now)).length;
-
-    const input = h('input', { type: 'date', value: date, 'aria-label': 'Date de l\'épreuve UE ' + ue,
-      onchange: (e) => {
-        if (e.target.value) state.exams[ue] = e.target.value; else delete state.exams[ue];
-        ctx.store.save();
-        ctx.reroute();
-      } });
-
-    let plan = null;
-    if (days != null && days >= 0) {
-      const phase = phaseFor(days);
-      const per = dailyTarget(days, unseen);
-      plan = h('div', { class: 'plan' },
-        h('div', { class: 'plan-days' }, days === 0 ? 'C\'est aujourd\'hui !' : 'J-' + days),
-        h('div', null, h('strong', null, phase.label), ' — ', phase.tip),
-        h('div', { class: 'muted' }, unseen + ' carte' + (unseen > 1 ? 's' : '') + ' encore jamais vue' + (unseen > 1 ? 's' : '') +
-          (per ? ' · ≈ ' + per + ' nouvelle' + (per > 1 ? 's' : '') + ' par jour conseillée' + (per > 1 ? 's' : '') : '') + ' · ' + due + ' à revoir'));
-    } else if (days != null) {
-      plan = h('p', { class: 'muted' }, 'Cette date est passée : choisis la prochaine session.');
-    }
-
-    const rows = FIELDS.filter(([k]) => ep[k]).map(([k, label]) => h('div', { class: 'kv' }, h('span', { class: 'k' }, label), h('span', null, ep[k])));
-    return h('details', { class: 'add exam', open: days != null && days >= 0 },
-      h('summary', null, 'UE ' + ue + ' · ' + cat.ues[ue] + (days != null && days >= 0 ? ' · J-' + days : '')),
+    const date = dateOf(ue);
+    const days = date ? daysBetween(t, date) : null;
+    const input = h('input', { type: 'date', value: date, onchange: (e) => {
+      if (e.target.value && e.target.value !== ep.date) state.exams[ue] = e.target.value; else delete state.exams[ue];
+      store.save();
+      ctx.reroute();
+    } });
+    return h('details', { class: 'add exam', open: params.ue === ue },
+      h('summary', null, h('span', { class: 'grow' }, 'UE ' + ue + ' · ' + cat.ues[ue], date ? h('span', { class: 'muted small block' }, frDay(date) + (ep.start ? ', ' + ep.start.replace(':', ' h ') + ' – ' + ep.end.replace(':', ' h ') : '')) : null),
+        days != null && days >= 0 ? h('span', { class: 'ue-pct' }, 'J-' + days) : null),
       h('div', { class: 'exam-body' },
         ep.intitule ? h('p', null, h('strong', null, ep.intitule)) : null,
-        rows,
-        ep.certitude && ep.certitude !== 'confirme' ? h('p', { class: 'muted small' }, '⚠️ Durée à confirmer sur la notice officielle de ton établissement (arrêté du 4 août 2025, annexe).') : null,
+        FIELDS.filter(([k]) => ep[k]).map(([k, label]) => h('div', { class: 'kv' }, h('span', { class: 'k' }, label), h('span', null, ep[k]))),
         ep.format_sujets ? h('p', null, h('strong', null, 'Format des sujets : '), ep.format_sujets) : null,
-        (ep.conseils || []).length ? h('div', null, h('strong', null, 'Conseils de méthode'), h('ul', { class: 'syn-list' }, ep.conseils.map((c) => h('li', null, c)))) : null,
-        h('label', { class: 'date-field' }, 'Date de mon épreuve ', input),
-        plan,
-        h('div', { class: 'ue-actions' },
-          h('a', { class: 'btn', href: hrefs.review(ue, '') }, 'Flashcards'),
-          h('a', { class: 'btn', href: hrefs.quiz('exam', ue) }, 'Examen blanc'),
-          h('a', { class: 'btn', href: hrefs.cases(ue) }, 'Cas pratiques'))));
+        (ep.jury || []).length ? h('div', null, h('strong', null, 'Ce que le jury reproche'), h('ul', { class: 'syn-list' }, ep.jury.map((c) => h('li', null, c)))) : null,
+        (ep.conseils || []).length ? h('div', null, h('strong', null, 'Méthode'), h('ul', { class: 'syn-list' }, ep.conseils.map((c) => h('li', null, c)))) : null,
+        h('label', { class: 'date-field' }, 'Date de mon épreuve', input),
+        state.exams[ue] ? h('button', { class: 'btn-text', type: 'button', onclick: () => { delete state.exams[ue]; store.save(); ctx.reroute(); } }, 'Revenir à la date officielle') : null,
+        h('div', { class: 'duo' },
+          h('a', { class: 'btn', href: hrefs.programme(ue) }, 'Programme'),
+          h('a', { class: 'btn', href: hrefs.mocks({ ue }) }, 'Sujets blancs'))));
   });
 
   ctx.render(h('div', null,
-    h('h1', { class: 'page-title' }, 'Épreuves et planning'),
-    h('p', { class: 'muted' }, 'Saisis la date de chaque épreuve pour obtenir un compte à rebours et un rythme de révision. Vérifie toujours le format officiel auprès de ton établissement.'),
-    blocks));
+    h('h1', { class: 'page-title' }, 'Épreuves'),
+    session.label ? notice('📅 ' + session.label, session.note) : null,
+    session.inscriptions ? notice('📝 Inscriptions', session.inscriptions.text, { tone: t <= session.inscriptions.to ? 'warn' : '' }) : null,
+    blocks,
+    session.source ? h('p', { class: 'muted small' }, 'Source : ', h('a', { href: session.source, target: '_blank', rel: 'noopener noreferrer' }, session.sourceLabel || 'Bulletin officiel'), '. Ta convocation fait foi.') : null));
+  const open = ctx.cat.hasUe(params.ue) && document.querySelector('details.exam[open]');
+  if (open) open.scrollIntoView({ block: 'start' });
   return {};
 }

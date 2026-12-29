@@ -1,9 +1,14 @@
-// Catalogue du contenu : cartes, fiches, QCM, cas pratiques, synthèses, lexique.
+// Catalogue du contenu : programme (chapitres), cours, fiches, cartes, QCM, cas, sujets blancs, synthèses, lexique.
 // Le contenu vit dans data/ (JSON). Ce module le charge et fournit les requêtes de lecture.
 import { maskCloze, revealCloze } from './cloze.js';
 
-const UE_COLLECTIONS = ['notes', 'cards', 'qcm', 'cases', 'synth', 'glossary'];
-const GLOBAL_FILES = { 'meta.json': 'meta', 'epreuves.json': 'epreuves', 'links.json': 'links' };
+const UE_COLLECTIONS = ['lessons', 'notes', 'cards', 'qcm', 'cases', 'exams', 'synth', 'glossary'];
+const GLOBAL_FILES = { 'meta.json': 'meta', 'programme.json': 'programme', 'epreuves.json': 'epreuves', 'links.json': 'links' };
+
+// Temps moyen d'étude par élément (minutes) : sert à répartir les chapitres dans le plan de révision.
+const MINUTES = { note: 1.2, qcm: 0.7, gen: 4 };
+
+export function chapterKey(ue, id) { return ue + ':' + id; }
 
 // Une carte à trous est stockée sous forme de texte source (t) ; q et a en sont dérivés.
 export function normalizeCard(raw) {
@@ -24,7 +29,7 @@ export function matchesKind(c, kind) {
 export async function loadRaw(fetchJson, manifestUrl) {
   const manifest = await fetchJson(manifestUrl);
   const files = await Promise.all(manifest.files.map(async (path) => ({ path, data: await fetchJson(path) })));
-  const raw = { meta: null, epreuves: {}, links: [] };
+  const raw = { meta: null, programme: {}, epreuves: {}, links: [] };
   UE_COLLECTIONS.forEach(k => { raw[k] = []; });
   files.forEach(({ path, data }) => {
     const base = path.split('/').pop();
@@ -35,38 +40,70 @@ export async function loadRaw(fetchJson, manifestUrl) {
   return { raw, version: manifest.version };
 }
 
-export function createCatalog(raw) {
+// `gens` : exercices chiffrés (js/gen), rattachés aux chapitres comme le reste du contenu.
+export function createCatalog(raw, gens = []) {
   const meta = raw.meta || { ues: {}, short: {} };
   const ues = meta.ues || {};
   const known = (x) => !!ues[x.ue];
-  const cards = (raw.cards || []).map(normalizeCard).filter(known);
-  const notes = (raw.notes || []).filter(known);
-  const qcm = (raw.qcm || []).filter(known);
-  const cases = (raw.cases || []).filter(known);
-  const synth = (raw.synth || []).filter(known);
-  const glossary = (raw.glossary || []).filter(known);
-  const noteIndex = new Map(notes.map(n => [n.id, n]));
-  const byUe = (list, ue) => (ue ? list.filter(x => String(x.ue) === String(ue)) : list);
+  const all = {};
+  UE_COLLECTIONS.forEach((k) => { all[k] = (raw[k] || []).filter(known); });
+  all.cards = all.cards.map(normalizeCard);
+  all.gens = gens.filter(known);
+
+  // Une carte sans chapitre hérite de celui de sa fiche de cours.
+  const noteIndex = new Map(all.notes.map((n) => [n.id, n]));
+  all.cards.forEach((c) => {
+    const n = c.ch ? null : noteIndex.get(c.n);
+    if (n && n.ch && String(n.ue) === String(c.ue)) { c.ch = n.ch; if (n.hp && c.hp == null) c.hp = n.hp; }
+  });
+
+  // Hors programme (hp) : consultable dans les ressources, mais jamais proposé en révision.
+  const scoped = {};
+  ['cards', 'qcm', 'cases'].forEach((k) => { scoped[k] = all[k].filter((x) => !x.hp); });
+
+  const byUe = (list, ue) => (ue ? list.filter((x) => String(x.ue) === String(ue)) : list);
+  const byCh = (list, ue, ch) => (ch ? byUe(list, ue).filter((x) => x.ch === ch) : byUe(list, ue));
+
+  // Chapitres du programme officiel, dans l'ordre, avec le contenu rattaché et le temps d'étude estimé.
+  const chapters = [];
+  Object.keys(ues).forEach((ue) => ((raw.programme[ue] || {}).chapters || []).forEach((c) => {
+    const pick = (k) => byCh(scoped[k] || all[k], ue, c.id);
+    const lesson = pick('lessons')[0] || null;
+    const count = { notes: pick('notes').filter((n) => !n.hp).length, qcm: pick('qcm').length, cards: pick('cards').length, gens: pick('gens').length };
+    chapters.push(Object.assign({}, c, {
+      ue, key: chapterKey(ue, c.id), lesson, count,
+      load: (lesson ? lesson.minutes || 20 : 0) + count.notes * MINUTES.note + count.qcm * MINUTES.qcm + count.gens * MINUTES.gen,
+    }));
+  }));
+  const chapterIndex = new Map(chapters.map((c) => [c.key, c]));
 
   return {
     meta,
     ues,
     short: meta.short || {},
+    programme: raw.programme || {},
     epreuves: raw.epreuves || {},
     links: raw.links || [],
-    notes, cards, qcm, cases, synth, glossary,
+    notes: all.notes, cards: scoped.cards, allCards: all.cards, qcm: scoped.qcm, cases: scoped.cases,
+    exams: all.exams, synth: all.synth, glossary: all.glossary, gens: all.gens, lessons: all.lessons, chapters,
     ueKeys: Object.keys(ues),
     ueLabel(ue) { return ues[ue] ? 'UE ' + ue + ' · ' + ues[ue] : 'UE ' + ue; },
+    ueShort(ue) { return 'UE ' + ue + ' · ' + ((meta.short || {})[ue] || ues[ue] || ''); },
     hasUe(ue) { return !!ues[ue]; },
     note(id) { return noteIndex.get(id) || null; },
-    notesFor: (ue) => byUe(notes, ue),
-    qcmFor: (ue) => byUe(qcm, ue),
-    casesFor: (ue) => byUe(cases, ue),
-    synthFor: (ue) => byUe(synth, ue),
-    glossaryFor: (ue) => byUe(glossary, ue),
+    chapter(ue, id) { return chapterIndex.get(chapterKey(ue, id)) || null; },
+    chapterByKey(key) { return chapterIndex.get(key) || null; },
+    chaptersFor: (ue) => chapters.filter((c) => c.ue === String(ue)),
+    notesFor: (ue, ch) => byCh(all.notes, ue, ch),
+    qcmFor: (ue, ch) => byCh(scoped.qcm, ue, ch),
+    casesFor: (ue, ch) => byCh(scoped.cases, ue, ch),
+    examsFor: (ue) => byUe(all.exams, ue),
+    synthFor: (ue, ch) => byCh(all.synth, ue, ch),
+    glossaryFor: (ue, ch) => byCh(all.glossary, ue, ch),
+    gensFor: (ue, ch) => byCh(all.gens, ue, ch),
     // Les cartes personnelles (stockées dans la progression) s'ajoutent aux cartes du catalogue.
-    cardsFor(ue, kind, custom = []) {
-      return byUe(cards.concat(custom.filter(known)), ue).filter(c => matchesKind(c, kind));
+    cardsFor(ue, kind, custom = [], ch = '') {
+      return byCh(scoped.cards.concat(custom.filter(known)), ue, ch).filter(c => matchesKind(c, kind));
     },
   };
 }

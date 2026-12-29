@@ -1,0 +1,442 @@
+{
+ "2": {
+  "hours": 150,
+  "parts": [
+   {
+    "id": "1",
+    "title": "Le contexte juridique",
+    "hours": 2
+   },
+   {
+    "id": "2",
+    "title": "Le cadre juridique du client",
+    "hours": 48
+   },
+   {
+    "id": "3",
+    "title": "Le cadre adapté à une situation professionnelle",
+    "hours": 85
+   },
+   {
+    "id": "4",
+    "title": "La responsabilité pénale dans les affaires",
+    "hours": 15
+   }
+  ],
+  "chapters": [
+   {
+    "id": "1.1",
+    "part": "1",
+    "title": "Les sources du droit des affaires",
+    "comp": [
+     "Distinguer les sources du droit des affaires."
+    ],
+    "notions": [
+     "Sources du droit des affaires",
+     "Influence du droit de l'Union européenne (à partir d'exemples)",
+     "Prérequis : contrat, responsabilité civile, commerçant"
+    ],
+    "limits": [
+     "Les grandes évolutions historiques des formes sociétaires et associatives."
+    ]
+   },
+   {
+    "id": "2.1a",
+    "part": "2",
+    "title": "Le contrat de société et sa validité",
+    "comp": [
+     "Vérifier les conditions de validité du contrat de société.",
+     "Déduire les conséquences de l'absence d'une condition de validité."
+    ],
+    "notions": [
+     "Définition du contrat de société (article 1832 du Code civil)",
+     "Conditions générales : consentement, capacité, contenu",
+     "Conditions propres : associés, apports, participation aux résultats, affectio societatis",
+     "Nullité non rétroactive",
+     "Société de fait"
+    ],
+    "limits": [
+     "La distinction entre nullité absolue et nullité relative.",
+     "La régularisation de la nullité.",
+     "La distinction entre société de fait et société créée de fait."
+    ]
+   },
+   {
+    "id": "2.1b",
+    "part": "2",
+    "title": "Les apports et le capital social",
+    "comp": [
+     "Appliquer le régime juridique de chaque type d'apport.",
+     "Mesurer l'influence du régime matrimonial de l'apporteur."
+    ],
+    "notions": [
+     "Transfert de propriété et démembrement",
+     "Formalités propres aux fonds de commerce, brevets, créances et immeubles",
+     "Apport de biens communs : information et revendication du conjoint",
+     "Capital social"
+    ],
+    "limits": [
+     "Les régimes matrimoniaux autres que le régime légal et la séparation de biens."
+    ]
+   },
+   {
+    "id": "2.2",
+    "part": "2",
+    "title": "La personnalité juridique de la société",
+    "comp": [
+     "Accomplir les formalités d'immatriculation.",
+     "Déduire les conséquences d'un acte conclu pendant l'immatriculation.",
+     "Repérer les attributs de la personne morale.",
+     "Apprécier les conséquences de la personnalité morale.",
+     "Caractériser une société sans personnalité juridique."
+    ],
+    "notions": [
+     "Constitution, immatriculation, publicité",
+     "Société en formation, reprise des actes",
+     "Dénomination, siège, nationalité, durée, objet, patrimoine",
+     "Capacité ; responsabilités civile, pénale et fiscale",
+     "Intérêt social (article 1833, alinéa 2, du Code civil)",
+     "Société de fait et société en participation"
+    ],
+    "limits": [
+     "La distinction entre société de fait et société créée de fait."
+    ]
+   },
+   {
+    "id": "2.3a",
+    "part": "2",
+    "title": "Le dirigeant de société",
+    "comp": [
+     "Analyser le statut et le rôle du dirigeant dans le fonctionnement de la société."
+    ],
+    "notions": [
+     "Mandat social, représentant légal, dirigeant de fait",
+     "Statut social : assimilé salarié ou travailleur non salarié",
+     "Nomination et cessation des fonctions : décès, démission, révocation, interdiction",
+     "Rémunération : décision et nature juridique",
+     "Pouvoirs vis-à-vis des tiers et des associés",
+     "Responsabilités civile, pénale et fiscale"
+    ],
+    "limits": [
+     "Les cas complexes de gérance majoritaire (cogérance, parts du conjoint et des enfants mineurs).",
+     "Le contenu du régime social (traité en UE 3).",
+     "Sur la rémunération : savoir seulement que ce n'est ni un salaire ni une convention réglementée."
+    ]
+   },
+   {
+    "id": "2.3b",
+    "part": "2",
+    "title": "Les associés : droits, obligations et abus",
+    "comp": [
+     "Analyser le rôle des associés dans le fonctionnement de la société.",
+     "Apprécier la conformité d'une décision à l'intérêt social et détecter un abus de majorité ou de minorité."
+    ],
+    "notions": [
+     "Droits politiques : information, participation, vote",
+     "Droits financiers : dividendes, réserves, boni, remboursement des apports",
+     "Bénéfice distribuable",
+     "Droits patrimoniaux : cession et transmission",
+     "Obligation aux dettes et contribution aux pertes",
+     "Abus de majorité, abus de minorité"
+    ],
+    "limits": [
+     "La location et le nantissement des parts ou actions."
+    ]
+   },
+   {
+    "id": "2.3c",
+    "part": "2",
+    "title": "Le commissaire aux comptes",
+    "comp": [
+     "Apprécier l'étendue du contrôle du commissaire aux comptes."
+    ],
+    "notions": [
+     "Nomination et durée du mandat",
+     "Missions et prérogatives",
+     "Responsabilités civile et disciplinaire"
+    ],
+    "limits": [
+     "Le détail des missions : il suffit de les énumérer."
+    ]
+   },
+   {
+    "id": "2.4",
+    "part": "2",
+    "title": "La transformation de la société",
+    "comp": [
+     "Analyser les étapes de la transformation.",
+     "Apprécier les effets de la transformation."
+    ],
+    "notions": [
+     "Modalités de décision",
+     "Commissaire à la transformation : désignation et rapport",
+     "Effets sur la personnalité juridique, les contrats, le mandat du dirigeant et la responsabilité des associés"
+    ],
+    "limits": [
+     "Les autres rôles du commissaire à la transformation.",
+     "Les effets sur le contrat de travail et les accords collectifs."
+    ]
+   },
+   {
+    "id": "2.5",
+    "part": "2",
+    "title": "La dissolution et la liquidation",
+    "comp": [
+     "Expliquer le processus de dissolution et de liquidation.",
+     "Apprécier les effets de la dissolution et de la liquidation."
+    ],
+    "notions": [
+     "Causes de dissolution",
+     "Étapes, nomination et rôle du liquidateur",
+     "Responsabilité civile du liquidateur",
+     "Effets sur la personnalité morale, le mandat social et les créanciers",
+     "Boni et mali de liquidation, reprise des apports"
+    ],
+    "limits": [
+     "La responsabilité pénale du liquidateur.",
+     "Les procédures collectives."
+    ]
+   },
+   {
+    "id": "3.1",
+    "part": "3",
+    "title": "Le fonds de commerce et le bail commercial",
+    "comp": [
+     "Repérer les éléments constitutifs du fonds de commerce.",
+     "Expliquer le fonctionnement d'un contrat de bail commercial."
+    ],
+    "notions": [
+     "Fonds de commerce : notion et composition",
+     "Conditions d'application du statut des baux commerciaux",
+     "Déspécialisation",
+     "Droit au renouvellement",
+     "Révision du loyer",
+     "Fin du contrat"
+    ],
+    "limits": [
+     "Les actes de commerce (traités en UE 1).",
+     "La distinction entre prorogation et renouvellement."
+    ]
+   },
+   {
+    "id": "3.2a",
+    "part": "3",
+    "title": "La société en nom collectif (SNC)",
+    "comp": [
+     "Analyser les règles de fonctionnement des sociétés commerciales."
+    ],
+    "notions": [
+     "Associés commerçants, responsabilité indéfinie et solidaire",
+     "Gérance, décisions collectives",
+     "Cession des parts",
+     "Causes de dissolution propres à la SNC"
+    ]
+   },
+   {
+    "id": "3.2b",
+    "part": "3",
+    "title": "La SARL et l'EURL",
+    "comp": [
+     "Analyser les règles de fonctionnement des sociétés commerciales."
+    ],
+    "notions": [
+     "Gérance : nomination, révocation, pouvoirs, rémunération, cumul avec un contrat de travail",
+     "Décisions collectives et majorités",
+     "Droits des associés : information, alerte, questions, expertise de gestion",
+     "Cession de parts et agrément",
+     "Particularités de l'associé unique"
+    ],
+    "limits": [
+     "Le droit de retrait des associés."
+    ]
+   },
+   {
+    "id": "3.2c",
+    "part": "3",
+    "title": "La société anonyme (SA)",
+    "comp": [
+     "Analyser les règles de fonctionnement des sociétés commerciales."
+    ],
+    "notions": [
+     "Conseil d'administration, président, directeur général",
+     "Directoire et conseil de surveillance",
+     "Cumuls : mandats sociaux, mandat et contrat de travail",
+     "Assemblées : quorum et majorité",
+     "Droits des actionnaires : questions, résolutions, alerte, expertise de gestion"
+    ],
+    "limits": [
+     "Les sociétés cotées.",
+     "Les pactes d'associés (traités en DSCG).",
+     "Les exceptions de cumul liées aux filiales."
+    ]
+   },
+   {
+    "id": "3.2d",
+    "part": "3",
+    "title": "La SAS et la SASU",
+    "comp": [
+     "Analyser les règles de fonctionnement des sociétés commerciales."
+    ],
+    "notions": [
+     "Liberté statutaire, président, autres dirigeants",
+     "Décisions collectives obligatoires",
+     "Clauses d'agrément, de préemption, d'inaliénabilité et d'exclusion",
+     "Particularités de l'associé unique"
+    ],
+    "limits": [
+     "Les pactes d'associés (traités en DSCG).",
+     "Le droit de retrait des associés."
+    ]
+   },
+   {
+    "id": "3.2e",
+    "part": "3",
+    "title": "Conventions avec les dirigeants et publicité des comptes",
+    "comp": [
+     "Appliquer la procédure de contrôle des conventions.",
+     "Respecter les obligations de dépôt et de publication des comptes."
+    ],
+    "notions": [
+     "Conventions interdites, réglementées, libres",
+     "Dépôt des comptes annuels, dépôt simplifié",
+     "Confidentialité totale ou partielle",
+     "Sanctions du défaut de dépôt"
+    ]
+   },
+   {
+    "id": "3.2f",
+    "part": "3",
+    "title": "Sociétés civiles, associations et coopératives",
+    "comp": [
+     "Expliquer l'utilité des autres formes sociétaires et groupements."
+    ],
+    "notions": [
+     "Société civile de droit commun",
+     "Contexte libéral : SCM, SCP, SEL",
+     "Contexte agricole : GAEC, EARL",
+     "Économie sociale et solidaire : association et activité économique, sociétés coopératives"
+    ],
+    "limits": [
+     "Le fonctionnement de ces groupements.",
+     "Les GIE et GEIE (traités en DSCG).",
+     "Les associations reconnues d'utilité publique ou agréées."
+    ]
+   },
+   {
+    "id": "3.2g",
+    "part": "3",
+    "title": "Choisir la forme juridique adaptée",
+    "comp": [
+     "Conseiller la forme juridique la plus adaptée à une situation."
+    ],
+    "notions": [
+     "Critères : responsabilité, nombre d'associés, capital, statut du dirigeant, fiscalité, transmission",
+     "Transformation et dissolution propres à chaque forme"
+    ]
+   },
+   {
+    "id": "3.3a",
+    "part": "3",
+    "title": "Augmenter ou réduire le capital",
+    "comp": [
+     "Expliquer les processus d'augmentation et de réduction du capital et leur utilité."
+    ],
+    "notions": [
+     "Actions, actions de préférence, parts sociales",
+     "Augmentation par apports, incorporation de réserves, compensation de créances",
+     "Droit préférentiel de souscription, droit d'attribution, prime d'émission",
+     "Intervention du commissaire aux comptes",
+     "Capitaux propres inférieurs à la moitié du capital"
+    ],
+    "limits": [
+     "Le calcul de la prime d'émission.",
+     "Le rachat par la société de ses propres actions (traité en UE 10).",
+     "Les droits des créanciers.",
+     "Le financement participatif."
+    ]
+   },
+   {
+    "id": "3.3b",
+    "part": "3",
+    "title": "L'emprunt obligataire et le choix du financement",
+    "comp": [
+     "Expliquer l'émission d'un emprunt obligataire et son utilité.",
+     "Comparer les modalités juridiques des modes de financement."
+    ],
+    "notions": [
+     "Contrat d'émission : intérêts, remboursement",
+     "Décision et conditions d'émission",
+     "Création de la masse des obligataires",
+     "Intervention du commissaire aux comptes",
+     "Capital ou emprunt obligataire : comparer"
+    ],
+    "limits": [
+     "Les titres complexes (OCA, ORA, BSA, BSPCE).",
+     "Les formalités auprès de l'AMF.",
+     "Le fonctionnement de la masse des obligataires.",
+     "Les autres modes de financement."
+    ]
+   },
+   {
+    "id": "4.1",
+    "part": "4",
+    "title": "La procédure pénale et les personnes responsables",
+    "comp": [
+     "Déterminer les grandes étapes de la procédure pénale.",
+     "Identifier la personne responsable pénalement."
+    ],
+    "notions": [
+     "Action civile et action publique",
+     "Opportunité des poursuites",
+     "Jugement, voies de recours, individualisation des peines",
+     "Parquet et juge d'instruction",
+     "Procès équitable, présomption d'innocence, contradictoire",
+     "Auteur (personne physique, personne morale) et complice"
+    ],
+    "limits": [
+     "Les officiers de police judiciaire.",
+     "Les procédures alternatives au procès.",
+     "La tentative d'infraction."
+    ]
+   },
+   {
+    "id": "4.2a",
+    "part": "4",
+    "title": "Abus de confiance, escroquerie, faux et recel",
+    "comp": [
+     "Qualifier les éléments constitutifs d'une infraction dans une situation donnée."
+    ],
+    "notions": [
+     "Abus de confiance",
+     "Escroquerie",
+     "Faux et usage de faux",
+     "Recel"
+    ],
+    "limits": [
+     "Les numéros des articles.",
+     "Le montant des peines."
+    ]
+   },
+   {
+    "id": "4.2b",
+    "part": "4",
+    "title": "Infractions propres aux sociétés et au commissaire aux comptes",
+    "comp": [
+     "Qualifier les éléments constitutifs d'une infraction dans une situation donnée."
+    ],
+    "notions": [
+     "Abus de biens et du crédit de la société",
+     "Distribution de dividendes fictifs",
+     "Comptes annuels ne donnant pas une image fidèle",
+     "Majoration frauduleuse des apports en nature",
+     "Infractions commises par le commissaire aux comptes : exercice illégal, violation du secret, informations mensongères, non-révélation",
+     "Infractions à son égard : obstacle au contrôle, défaut de désignation, défaut de convocation"
+    ],
+    "limits": [
+     "Les numéros des articles.",
+     "Le montant des peines."
+    ]
+   }
+  ]
+ }
+}

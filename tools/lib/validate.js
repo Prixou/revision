@@ -1,15 +1,18 @@
-// Contrôles d'intégrité du contenu : schémas, ids, liens, doublons, réponses de QCM.
+// Contrôles d'intégrité du contenu : schémas, ids, liens, chapitres, doublons, réponses de QCM, barèmes.
 import { COLLECTIONS } from './io.js';
 
 const KINDS = new Set(['cloze', 'calc', 'ecr', 'formule']);
 const ID = {
+  lessons: /^l(\d+)-\d{3,}$/,
   notes: /^ue(\d+)-\d+$/,
   cards: /^[fc](\d+)-\d{3,}$/,
   qcm: /^q-ue(\d+)-\d+$/,
   cases: /^cp(\d+)-\d{3,}$/,
+  exams: /^ex(\d+)-\d{3,}$/,
   synth: /^sy(\d+)-\d{3,}$/,
   glossary: /^g(\d+)-\d{3,}$/,
 };
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 const isStr = (v) => typeof v === 'string' && v.trim().length > 0;
 const words = (s) => String(s).trim().split(/\s+/).length;
@@ -27,6 +30,7 @@ export function validate(all) {
 
   // Les cartes peuvent renvoyer vers une fiche d'une autre UE (ex. réserve légale vue en UE 10 et en UE 2).
   const noteIds = new Set(Object.values(all.collections).flatMap((c) => c.notes.map((n) => n.id)));
+  const chapters = checkProgramme(all.programme || {}, ues, err);
 
   for (const ue of Object.keys(all.collections)) {
     if (!ues[ue]) err('UE ' + ue + ' : dossier présent mais absent de meta.json');
@@ -45,23 +49,68 @@ export function validate(all) {
         ids.set(it.id, 'UE ' + ue + ' ' + kind);
         if (Number(it.ue) !== Number(ue)) err(where + ' : champ ue = ' + it.ue + ' mais fichier de l\'UE ' + ue);
         if (it.d != null && !isStr(it.d)) err(where + ' : champ d invalide');
-        checkItem(kind, it, where, { err, warn, noteIds, seenQ });
+        if (it.hp != null && it.hp !== 1) err(where + ' : hp (hors programme) vaut 1 ou est absent');
+        if (it.ch != null && !chapters.has(ue + ':' + it.ch)) err(where + ' : chapitre inconnu (' + it.ch + ')');
+        // Une carte sans chapitre hérite de celui de sa fiche ; les autres éléments doivent en porter un.
+        if (it.ch == null && !it.hp && chapters.size && hasChapters(chapters, ue) && !inherits(kind, it, col)) warn(where + ' : sans chapitre');
+        checkItem(kind, it, where, { err, warn, noteIds, seenQ, ue, chapters });
       });
     }
   }
 
-  // Épreuves et liens
-  Object.keys(all.epreuves || {}).forEach((ue) => {
-    if (!ues[ue]) err('epreuves.json : UE ' + ue + ' inconnue');
-  });
+  checkExamsFile(all.epreuves || {}, ues, err);
   (all.links || []).forEach((l, i) => {
     if (!isStr(l.titre) || !/^https:\/\//.test(l.url || '')) err('links.json[' + i + '] : titre ou URL https invalide');
   });
   return { errors, warnings, counts };
 }
 
-function checkItem(kind, it, where, { err, warn, noteIds, seenQ }) {
+const hasChapters = (chapters, ue) => [...chapters].some((k) => k.startsWith(ue + ':'));
+const inherits = (kind, it, col) => kind === 'exams' || (kind === 'cards' && it.n && col.notes.some((n) => n.id === it.n && (n.ch || n.hp)));
+
+// programme.json : { ue: { parts: [{ id, title }], chapters: [{ id, part, title, comp, notions, limits }] } }
+function checkProgramme(programme, ues, err) {
+  const keys = new Set();
+  Object.keys(programme).forEach((ue) => {
+    if (!ues[ue]) { err('programme.json : UE ' + ue + ' inconnue'); return; }
+    const parts = new Set((programme[ue].parts || []).map((p) => p.id));
+    (programme[ue].chapters || []).forEach((c, i) => {
+      const where = 'programme.json UE ' + ue + ' chapitre[' + i + '] ' + (c.id || '');
+      if (!isStr(c.id) || !isStr(c.title)) err(where + ' : id ou title manquant');
+      if (keys.has(ue + ':' + c.id)) err(where + ' : id en double');
+      keys.add(ue + ':' + c.id);
+      if (!parts.has(c.part)) err(where + ' : partie inconnue (' + c.part + ')');
+      ['comp', 'notions', 'limits'].forEach((k) => { if (c[k] != null && !(Array.isArray(c[k]) && c[k].every(isStr))) err(where + ' : ' + k + ' doit être une liste de textes'); });
+    });
+  });
+  return keys;
+}
+
+// epreuves.json : une entrée par UE + « session » (calendrier et règles communes)
+function checkExamsFile(epreuves, ues, err) {
+  Object.keys(epreuves).forEach((k) => {
+    const e = epreuves[k];
+    if (k === 'session') {
+      const i = e.inscriptions;
+      if (i && !(DAY.test(i.from) && DAY.test(i.to) && i.from <= i.to && isStr(i.text))) err('epreuves.json : inscriptions invalides');
+      return;
+    }
+    if (!ues[k]) err('epreuves.json : UE ' + k + ' inconnue');
+    if (e.date && !DAY.test(e.date)) err('epreuves.json : date invalide pour l\'UE ' + k);
+    ['start', 'end'].forEach((x) => { if (e[x] && !/^\d{2}:\d{2}$/.test(e[x])) err('epreuves.json : ' + x + ' invalide pour l\'UE ' + k); });
+  });
+}
+
+function checkItem(kind, it, where, { err, warn, noteIds, seenQ, ue, chapters }) {
   switch (kind) {
+    case 'lessons':
+      if (!isStr(it.ch)) err(where + ' : ch manquant');
+      else if (seenQ.has('l:' + it.ch)) err(where + ' : deux cours pour le chapitre ' + it.ch);
+      seenQ.set('l:' + it.ch, it.id);
+      if (!(it.minutes > 0)) err(where + ' : minutes manquant');
+      checkBlocks(it.blocks, where, err);
+      ['retenir', 'pieges'].forEach((k) => { if (it[k] != null && !(Array.isArray(it[k]) && it[k].every(isStr))) err(where + ' : ' + k + ' invalide'); });
+      break;
     case 'notes':
       if (!isStr(it.q) || !isStr(it.a)) err(where + ' : q/a manquant');
       break;
@@ -91,11 +140,30 @@ function checkItem(kind, it, where, { err, warn, noteIds, seenQ }) {
       break;
     }
     case 'cases': {
-      if (!isStr(it.title) || !isStr(it.enonce)) err(where + ' : title/enonce manquant');
+      if (!isStr(it.title) || !(isStr(it.enonce) || Array.isArray(it.enonce))) err(where + ' : title/enonce manquant');
       if (![1, 2, 3].includes(it.level)) err(where + ' : level doit valoir 1, 2 ou 3');
-      if (!Array.isArray(it.questions) || !it.questions.length) { err(where + ' : questions manquantes'); break; }
-      it.questions.forEach((q, j) => { if (!isStr(q.q) || !isStr(q.a)) err(where + ' : question ' + (j + 1) + ' sans q/a'); });
+      if (Array.isArray(it.enonce)) checkBlocks(it.enonce, where, err);
+      checkQuestions(it.questions, where, err);
       (it.tables || []).forEach((t, j) => checkTable(t, where + ' table ' + (j + 1), err));
+      break;
+    }
+    case 'exams': {
+      if (!isStr(it.title) || !(it.minutes > 0)) err(where + ' : title/minutes manquant');
+      if (!Array.isArray(it.dossiers) || !it.dossiers.length) { err(where + ' : dossiers manquants'); break; }
+      let total = 0;
+      it.dossiers.forEach((d, i) => {
+        const w = where + ' dossier ' + (i + 1);
+        if (!isStr(d.title)) err(w + ' : title manquant');
+        checkBlocks(Array.isArray(d.enonce) ? d.enonce : [d.enonce], w, err);
+        (d.tables || []).forEach((t, j) => checkTable(t, w + ' table ' + (j + 1), err));
+        checkQuestions(d.questions, w, err, true);
+        (d.questions || []).forEach((q, j) => {
+          total += Number(q.points) || 0;
+          if (q.ch != null && !chapters.has(ue + ':' + q.ch)) err(w + ' question ' + (j + 1) + ' : chapitre inconnu (' + q.ch + ')');
+          if (q.bareme != null && !(Array.isArray(q.bareme) && q.bareme.every(isStr))) err(w + ' question ' + (j + 1) + ' : bareme invalide');
+        });
+      });
+      if (Math.abs(total - 20) > 0.001) err(where + ' : le barème totalise ' + Math.round(total * 100) / 100 + ' points au lieu de 20');
       break;
     }
     case 'synth': {
@@ -116,7 +184,44 @@ function checkItem(kind, it, where, { err, warn, noteIds, seenQ }) {
   }
 }
 
+function checkQuestions(list, where, err, needPoints) {
+  if (!Array.isArray(list) || !list.length) { err(where + ' : questions manquantes'); return; }
+  list.forEach((q, j) => {
+    if (!isStr(q.q) || !(isStr(q.a) || Array.isArray(q.a))) err(where + ' : question ' + (j + 1) + ' sans q/a');
+    if (Array.isArray(q.a)) checkBlocks(q.a, where + ' question ' + (j + 1), err);
+    if (needPoints && !(q.points > 0)) err(where + ' : question ' + (j + 1) + ' sans points');
+  });
+}
+
 function checkTable(t, where, err) {
-  if (!Array.isArray(t.header) || !t.header.length || !Array.isArray(t.rows) || !t.rows.length) { err(where + ' : tableau invalide'); return; }
-  t.rows.forEach((r, i) => { if (!Array.isArray(r) || r.length !== t.header.length) err(where + ' : ligne ' + (i + 1) + ' de largeur différente de l\'en-tête'); });
+  if (!t || !Array.isArray(t.header) || !t.header.length || !Array.isArray(t.rows) || !t.rows.length) { err(where + ' : tableau invalide'); return; }
+  t.rows.concat(t.foot ? [t.foot] : []).forEach((r, i) => { if (!Array.isArray(r) || r.length !== t.header.length) err(where + ' : ligne ' + (i + 1) + ' de largeur différente de l\'en-tête'); });
+}
+
+// Blocs de contenu structuré : voir blocks() dans js/ui/components.js.
+export function checkBlocks(list, where, err) {
+  if (!Array.isArray(list) || !list.length) { err(where + ' : contenu (blocs) manquant'); return; }
+  list.forEach((b, i) => {
+    const w = where + ' bloc ' + (i + 1);
+    if (isStr(b)) return;
+    if (!b || typeof b !== 'object') { err(w + ' : bloc vide ou invalide'); return; }
+    const keys = Object.keys(b);
+    if (keys.length !== 1) { err(w + ' : un bloc a une seule clé (' + keys.join(', ') + ')'); return; }
+    const [k] = keys, v = b[k];
+    if (['h', 'f', 'x', 'w'].includes(k)) { if (!isStr(v)) err(w + ' : texte manquant'); }
+    else if (k === 'ul' || k === 'ol') { if (!Array.isArray(v) || !v.length || !v.every(isStr)) err(w + ' : liste invalide'); }
+    else if (k === 't') checkTable(v, w, err);
+    else if (k === 'e') checkEntry(v, w, err);
+    else err(w + ' : type de bloc inconnu « ' + k + ' »');
+  });
+}
+
+// Écriture comptable : débit = crédit. Les montants sont des textes au format français.
+const amount = (s) => (s === '' || s == null ? 0 : Number(String(s).replace(/[\s\u00a0\u202f€]/g, '').replace(',', '.')));
+function checkEntry(e, where, err) {
+  if (!e || !Array.isArray(e.lignes) || !e.lignes.length || !e.lignes.every((l) => Array.isArray(l) && l.length === 4)) { err(where + ' : écriture invalide'); return; }
+  const sum = (i) => e.lignes.reduce((a, l) => a + amount(l[i]), 0);
+  const d = sum(2), c = sum(3);
+  if (Number.isNaN(d) || Number.isNaN(c)) err(where + ' : montant illisible dans l\'écriture');
+  else if (Math.abs(d - c) > 0.005) err(where + ' : écriture déséquilibrée (débit ' + d + ', crédit ' + c + ')');
 }

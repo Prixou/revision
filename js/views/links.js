@@ -13,7 +13,7 @@ export function linksView(ctx, params) {
   ctx.render(h('div', null,
     h('h1', { class: 'page-title' }, 'Sources officielles'),
     h('p', { class: 'muted' }, 'Textes et sites de référence pour vérifier une règle. Ces liens ouvrent des sites externes.'),
-    ueChips(cat, ue, (val) => { location.hash = hrefs.links() + (val ? '?ue=' + val : ''); }),
+    ueChips(cat, ue, (val) => { location.hash = hrefs.links(val); }),
     items.length
       ? Object.keys(groups).map((g) => h('div', null,
           h('h2', null, g),

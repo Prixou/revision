@@ -1,89 +1,120 @@
-// Accueil : objectif du jour, raccourcis, progression par UE.
+// Accueil : la séance du jour, dans l'ordre où la faire, puis où j'en suis par UE.
 import { h } from '../ui/dom.js';
-import { tile, progressBar } from '../ui/components.js';
+import { emptyBox, minutesLabel, notice, plural, tile } from '../ui/components.js';
+import { meter } from '../ui/charts.js';
 import { hrefs } from '../ui/router.js';
-import { buildQueue, isDue, isNew, streak } from '../core/srs.js';
-import { daysBetween, today } from '../core/dates.js';
-import { MASTERED_BOX, NEW_PER_DAY, SESSION_SIZE } from '../config.js';
+import { itemInfo } from '../ui/items.js';
+import { registrationNotice, suggestGen, todayTasks } from '../core/session.js';
+import { streak } from '../core/srs.js';
+import { sumDays } from '../core/journal.js';
+import { daysBetween, frDay } from '../core/dates.js';
+import { readiness } from '../core/mastery.js';
+import { PHASES } from '../core/plan.js';
+import { BACKUP_DAYS } from '../config.js';
 
 export function homeView(ctx) {
-  const { cat, state } = ctx;
-  const now = ctx.now();
-  const cards = cat.cardsFor('', '', state.custom);
-  const q = buildQueue(cards, state.progress, { now });
-  const dueCount = q.reviews.length + q.fresh.length;
-  const seenToday = state.log[today(now)] || 0;
-  const run = streak(state.log, now);
+  const { cat, state, store } = ctx;
+  const study = ctx.study();
+  const { tasks, rest } = todayTasks(cat, store, study);
+  const { settings } = store;
 
-  const tiles = h('div', { class: 'tiles' },
-    tile(dueCount, 'à réviser'),
-    tile(seenToday, 'faites aujourd\'hui'),
-    tile(run, run > 1 ? 'jours d\'affilée' : 'jour d\'affilée'),
-    tile(cards.length, 'cartes au total'));
+  ctx.render(h('div', null,
+    banner(cat, study),
+    notices(ctx, study),
+    h('h1', { class: 'page-title' }, 'Ma séance du jour'),
+    session(ctx, study, tasks, rest),
+    h('div', { class: 'tiles' },
+      tile(streak(state.log, study.now, settings.rest), 'jours d\'affilée', hrefs.stats()),
+      tile(Math.round(sumDays(state, study.now, 7, 'cards')), 'cartes en 7 jours', hrefs.stats())),
+    h('h2', null, 'Où j\'en suis'),
+    h('p', { class: 'muted small' }, 'Indice de préparation : mémoire des cartes, QCM et entraînement. Ce n\'est pas une note prédite.'),
+    h('div', { class: 'ue-list' }, study.ues.map((ue) => {
+      const r = readiness({ cards: cat.cardsFor(ue), qcm: cat.qcmFor(ue), cases: cat.casesFor(ue), gens: cat.gensFor(ue) }, state, ue, study.today);
+      const exam = study.exams.find((e) => e.ue === ue);
+      const days = exam ? daysBetween(study.today, exam.date) : null;
+      return meter('UE ' + ue + ' · ' + cat.ues[ue], r.score, {
+        href: hrefs.programme(ue),
+        sub: plural(r.cards.seen, 'carte vue', 'cartes vues') + ' sur ' + r.cards.total + (days != null && days >= 0 ? ' · J-' + days : ''),
+      });
+    })),
+    info(cat)));
+}
 
-  const detail = dueCount
-    ? h('p', { class: 'muted small center' },
-        q.reviews.length + ' révision' + (q.reviews.length > 1 ? 's' : '') + ' + ' + q.fresh.length +
-        ' nouvelle' + (q.fresh.length > 1 ? 's' : '') + ' (' + NEW_PER_DAY + ' nouvelles max. par jour)')
-    : null;
+function banner(cat, study) {
+  const next = study.plan.exams[0];
+  const phase = PHASES[study.plan.phase];
+  if (!next) return notice('🎓 ' + phase.label, phase.tip, { href: hrefs.stats() });
+  const days = daysBetween(study.today, next.date);
+  return h('a', { class: 'banner', href: hrefs.plan() },
+    h('div', { class: 'banner-days' }, days === 0 ? 'Jour J' : 'J-' + days),
+    h('div', { class: 'banner-text' },
+      h('strong', null, phase.label),
+      h('div', null, 'Première épreuve : UE ' + next.ue + ', ' + frDay(next.date) + (next.start ? ' à ' + next.start.replace(':', ' h ') : '')),
+      h('div', { class: 'banner-tip' }, phase.tip)));
+}
 
-  const cta = dueCount
-    ? h('a', { class: 'btn primary big block', href: hrefs.review('', '') }, 'Réviser mes flashcards · ' + Math.min(dueCount, SESSION_SIZE))
-    : h('p', { class: 'muted' }, q.freshTotal
-        ? 'Objectif du jour atteint 🎉 Fais un QCM ou reviens demain pour de nouvelles cartes.'
-        : 'Rien à réviser pour le moment 🎉 Fais un QCM ou ajoute des cartes.');
+function notices(ctx, study) {
+  const { cat, state, store } = ctx;
+  const out = [];
+  if (store.failed) out.push(notice('⚠️ Ta progression n\'est pas enregistrée', 'Le stockage du navigateur est plein ou bloqué (navigation privée ?). Exporte une sauvegarde depuis les réglages.', { href: hrefs.settings(), tone: 'bad' }));
+  const reg = registrationNotice(cat, study.today);
+  if (reg && !state.settings.registered) {
+    out.push(h('div', { class: 'notice warn' },
+      h('strong', null, reg.open
+        ? '📝 Inscriptions ouvertes : ' + (reg.days === 0 ? 'dernier jour !' : 'plus que ' + plural(reg.days, 'jour'))
+        : '📝 Inscriptions au DCG dans ' + plural(reg.days, 'jour')),
+      h('div', null, reg.text),
+      h('button', { class: 'btn small', type: 'button', onclick: () => { store.setSettings({ registered: true }); ctx.reroute(); } }, 'C\'est fait')));
+  }
+  const answers = Object.keys(state.progress).length;
+  const last = state.backupAt;
+  if (answers >= 50 && (!last || daysBetween(last, study.today) >= BACKUP_DAYS)) {
+    out.push(notice('💾 Pense à sauvegarder ta progression', last ? 'Dernière sauvegarde : ' + frDay(last) + '.' : 'Elle n\'existe que sur cet appareil pour le moment.', { href: hrefs.settings() }));
+  }
+  return out;
+}
 
-  const quick = h('div', { class: 'quick' },
-    h('a', { class: 'btn', href: hrefs.review('', 'cloze') }, '📝 À trous'),
-    h('a', { class: 'btn', href: hrefs.review('', 'calc') }, '🧮 Calculs'),
-    h('a', { class: 'btn', href: hrefs.review('', 'ecr') }, '✍️ Écritures'),
-    h('a', { class: 'btn', href: hrefs.review('', '', 'hard') }, '🔥 Cartes difficiles'),
-    h('a', { class: 'btn', href: hrefs.quiz('exam', '') }, '⏱️ Examen blanc'),
-    h('a', { class: 'btn', href: hrefs.quiz('errors', '') }, '🎯 Mes erreurs'),
-    cat.cases.length ? h('a', { class: 'btn', href: hrefs.cases('', '') }, '📚 Cas pratiques') : null,
-    h('a', { class: 'btn', href: hrefs.formulas('') }, '🧩 Formulaire'));
+// Libellés et liens des tâches quotidiennes (celles du plan sont décrites dans ui/items.js).
+function describe(ctx, study, t) {
+  switch (t.id) {
+    case 'review': return { icon: '🔁', title: 'Révisions', sub: t.left ? plural(t.left, 'carte à revoir', 'cartes à revoir') : plural(t.done, 'carte revue', 'cartes revues'), href: hrefs.review({ mode: 'due' }) };
+    case 'new': return { icon: '🌱', title: 'Nouvelles cartes', sub: t.left ? plural(t.left, 'carte à découvrir', 'cartes à découvrir') : plural(t.done, 'carte découverte', 'cartes découvertes'), href: hrefs.review({ mode: 'new' }) };
+    case 'studied': return { icon: '📖', title: 'Cours', sub: plural(t.done, 'séance faite', 'séances faites'), href: hrefs.programme() };
+    case 'qcm': return { icon: '✅', title: 'QCM', sub: t.ok ? plural(t.done, 'question faite', 'questions faites') : plural(t.left, 'question'), href: hrefs.quiz() };
+    case 'ex': {
+      const g = t.ok ? null : suggestGen(ctx.cat, ctx.state, study);
+      return { icon: '🧮', title: 'Un exercice chiffré', sub: g ? 'UE ' + g.ue + ' · ' + g.title : plural(t.done, 'exercice fait', 'exercices faits'), href: hrefs.exercises(g ? { id: g.id } : {}) };
+    }
+    default: return itemInfo(ctx.cat, t.item);
+  }
+}
 
-  const rows = cat.ueKeys.map((k) => {
-    const list = cat.cardsFor(k, '', state.custom);
-    const mastered = list.filter((c) => { const p = state.progress[c.id]; return p && p.box >= MASTERED_BOX; }).length;
-    const pct = list.length ? Math.round(100 * mastered / list.length) : 0;
-    const dueN = list.filter((c) => isDue(state.progress, c.id, now)).length;
-    const newN = list.filter((c) => isNew(state.progress, c.id)).length;
-    return h('div', { class: 'ue-row' },
-      h('div', { class: 'ue-head' },
-        h('div', { class: 'ue-name' }, h('strong', null, 'UE ' + k), ' ', cat.ues[k]),
-        h('div', { class: 'ue-pct' }, pct + ' %')),
-      progressBar(pct, pct + ' % maîtrisé'),
-      h('div', { class: 'ue-meta' }, list.length
-        ? mastered + '/' + list.length + ' maîtrisées · ' + dueN + ' à revoir · ' + newN + ' nouvelles'
-        : 'Aucune carte'),
-      h('div', { class: 'ue-actions' },
-        list.length ? h('a', { class: 'btn', href: hrefs.review(k, '') }, 'Flashcards') : null,
-        cat.qcmFor(k).length ? h('a', { class: 'btn', href: hrefs.quiz('quick', k) }, 'QCM') : null,
-        h('a', { class: 'btn', href: hrefs.resources(k) }, 'Ressources')));
-  });
+function session(ctx, study, tasks, rest) {
+  if (study.plan.phase === 'over' && !tasks.length) return emptyBox('Toutes les épreuves sont passées. Bravo ! 🎉');
+  if (rest && !tasks.length) return emptyBox('Jour de repos : rien au programme. Profites-en, la mémoire se consolide aussi en se reposant. 😴');
+  if (!tasks.length) return emptyBox('Rien à faire pour le moment 🎉');
+  const rows = tasks.map((t) => ({ t, d: describe(ctx, study, t) }));
+  const next = rows.find((x) => !x.t.ok);
+  const min = tasks.reduce((a, t) => a + (t.ok ? 0 : t.min), 0);
+  return h('div', { class: 'today' },
+    rest ? h('p', { class: 'muted small' }, 'Jour de repos : seulement tes révisions dues, si tu en as envie.') : null,
+    h('ol', { class: 'tasks' }, rows.map(({ t, d }) => h('li', { class: t.ok ? 'done' : null },
+      h('a', { href: d.href },
+        h('span', { class: 'task-ico', 'aria-hidden': 'true' }, t.ok ? '✔️' : d.icon),
+        h('span', { class: 'task-main' }, h('strong', null, d.title), h('span', { class: 'muted' }, d.sub)),
+        t.ok ? h('span', { class: 'sr' }, 'fait') : h('span', { class: 'task-min' }, t.min ? '≈ ' + minutesLabel(t.min) : ''))))),
+    next
+      ? h('a', { class: 'btn primary big block', href: next.d.href }, (rows.some((x) => x.t.ok) ? 'Continuer : ' : 'Commencer : ') + next.d.title.toLowerCase())
+      : h('p', { class: 'center done-msg' }, 'Séance du jour terminée 🎉 Reviens demain, ou avance un peu dans le programme.'),
+    next ? h('p', { class: 'muted small center' }, 'Reste environ ' + minutesLabel(min)) : null);
+}
 
-  // Compte à rebours vers les examens que l'utilisateur a saisis dans « Épreuves et planning »
-  const upcoming = Object.keys(state.exams || {})
-    .map((ue) => ({ ue, days: daysBetween(today(now), state.exams[ue]) }))
-    .filter((x) => x.days != null && x.days >= 0 && cat.hasUe(x.ue))
-    .sort((a, b) => a.days - b.days)
-    .slice(0, 3);
-  const countdown = upcoming.length
-    ? h('a', { class: 'info link', href: hrefs.exams() },
-        h('strong', null, '⏳ Prochaines épreuves'),
-        upcoming.map((x) => h('div', null, 'UE ' + x.ue + ' · ' + (cat.short[x.ue] || cat.ues[x.ue]) + ' : J-' + x.days)))
-    : null;
-
+function info(cat) {
   const meta = cat.meta;
-  const info = meta.verifiedOn
-    ? h('div', { class: 'info' },
-        h('strong', null, '📅 Contenu vérifié le ' + meta.verifiedOn),
-        h('div', null, meta.programme),
-        meta.verificationNote ? h('div', null, meta.verificationNote) : null,
-        h('div', null, 'Les points chiffrés qui changent avec les années portent une pastille 📅 avec la date de la règle.'))
-    : null;
-
-  ctx.render(h('div', null, tiles, cta, detail, quick, countdown,
-    h('h2', null, 'Progression par UE'), h('div', { class: 'ue-list' }, rows), info));
+  if (!meta.verifiedOn) return null;
+  return h('div', { class: 'info' },
+    h('strong', null, '📅 Contenu vérifié le ' + meta.verifiedOn),
+    h('div', null, meta.programme),
+    meta.verificationNote ? h('div', null, meta.verificationNote) : null,
+    h('div', null, 'Les chiffres qui changent avec les années portent une pastille 📅 avec la date de la règle.'));
 }

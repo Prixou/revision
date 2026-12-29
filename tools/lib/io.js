@@ -7,8 +7,8 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const DATA = path.join(ROOT, 'data');
 
 // Collections par UE, dans l'ordre de chargement du manifeste.
-export const COLLECTIONS = ['notes', 'cards', 'qcm', 'cases', 'synth', 'glossary'];
-export const GLOBAL = ['meta.json', 'epreuves.json', 'links.json'];
+export const COLLECTIONS = ['lessons', 'notes', 'cards', 'qcm', 'cases', 'exams', 'synth', 'glossary'];
+export const GLOBAL = ['meta.json', 'programme.json', 'epreuves.json', 'links.json'];
 
 export function readJson(file) { return JSON.parse(fs.readFileSync(file, 'utf8')); }
 
@@ -28,22 +28,14 @@ export function ueDirs() {
 
 export function collectionFile(ue, kind) { return path.join(DATA, 'ue' + ue, kind + '.json'); }
 
-// Charge toutes les données : { meta, epreuves, links, collections: { ue: { kind: [...] } } }
+// Charge toutes les données : { meta, programme, epreuves, links, collections: { ue: { kind: [...] } } }
 export function loadAll() {
-  const out = { meta: null, epreuves: {}, links: [], collections: {} };
-  const metaFile = path.join(DATA, 'meta.json');
-  if (fs.existsSync(metaFile)) out.meta = readJson(metaFile);
-  const ep = path.join(DATA, 'epreuves.json');
-  if (fs.existsSync(ep)) out.epreuves = readJson(ep);
-  const ln = path.join(DATA, 'links.json');
-  if (fs.existsSync(ln)) out.links = readJson(ln);
+  const read = (name, fallback) => { const f = path.join(DATA, name); return fs.existsSync(f) ? readJson(f) : fallback; };
+  const out = { meta: read('meta.json', null), programme: read('programme.json', {}), epreuves: read('epreuves.json', {}), links: read('links.json', []), collections: {} };
   ueDirs().forEach((d) => {
     const ue = Number(d.slice(2));
     out.collections[ue] = {};
-    COLLECTIONS.forEach((k) => {
-      const f = path.join(DATA, d, k + '.json');
-      out.collections[ue][k] = fs.existsSync(f) ? readJson(f) : [];
-    });
+    COLLECTIONS.forEach((k) => { out.collections[ue][k] = read(d + '/' + k + '.json', []); });
   });
   return out;
 }

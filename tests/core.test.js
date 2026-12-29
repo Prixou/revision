@@ -1,73 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nextProgress, buildQueue, streak, isDue, newIntroducedToday } from '../js/core/srs.js';
-import { inDays, today, daysBetween, dayStr } from '../js/core/dates.js';
+import { inDays, today, daysBetween, dayStr, addDays, weekday, frDay, frMonth } from '../js/core/dates.js';
 import { clozeParts, maskCloze, revealCloze, countBlanks } from '../js/core/cloze.js';
-import { withShuffledChoices, scoreExam, recordAnswer, isWeak } from '../js/core/quiz.js';
-import { createStore, emptyState, isValidBackup } from '../js/core/store.js';
-import { shuffle } from '../js/core/random.js';
+import { withShuffledChoices, scoreExam, recordAnswer, isWeak, pickQuestions } from '../js/core/quiz.js';
+import { createStore, emptyState, isValidBackup, migrate } from '../js/core/store.js';
+import { seeded, shuffle } from '../js/core/random.js';
 import { matches, normalize } from '../js/core/search.js';
-import { phaseFor, dailyTarget } from '../js/core/planning.js';
+import { sumDays, track } from '../js/core/journal.js';
+import { mastery, qcmKnown, readiness, weighted } from '../js/core/mastery.js';
 import { parseHash, hashOf, hrefs, legacyRedirect } from '../js/ui/router.js';
 
 const NOW = new Date(2026, 9, 12, 10, 0, 0); // 12/10/2026
 
-test('dates : jour local, décalage et écart', () => {
+test('dates : jour local, décalage, écart et libellés', () => {
   assert.equal(today(NOW), '2026-10-12');
   assert.equal(inDays(3, NOW), '2026-10-15');
   assert.equal(inDays(30, NOW), '2026-11-11');
   assert.equal(daysBetween('2026-10-12', '2026-12-01'), 50);
   assert.equal(daysBetween('2026-10-12', '2026-10-10'), -2);
   assert.equal(daysBetween('x', '2026-10-10'), null);
-});
-
-test('srs : bonne réponse monte de boîte et espace la revue', () => {
-  let p = nextProgress(undefined, 'good', NOW);
-  assert.deepEqual([p.box, p.seen, p.ok, p.due, p.first], [1, 1, 1, '2026-10-13', '2026-10-12']);
-  p = nextProgress(p, 'good', NOW);
-  assert.equal(p.box, 2);
-  assert.equal(p.due, '2026-10-15');
-});
-
-test('srs : « à revoir » repart de la boîte 0 et reste due aujourd\'hui', () => {
-  const p = nextProgress({ box: 3, due: '2026-11-01', seen: 4, ok: 4, first: '2026-10-01' }, 'again', NOW);
-  assert.equal(p.box, 0);
-  assert.equal(p.due, '2026-10-12');
-  assert.equal(p.ok, 4);
-});
-
-test('srs : « hésitant » garde la boîte et revoit demain au plus tôt', () => {
-  const p = nextProgress({ box: 0, due: '2026-10-12', seen: 1, ok: 0, first: '2026-10-12' }, 'hard', NOW);
-  assert.equal(p.box, 0);
-  assert.equal(p.due, '2026-10-13');
-});
-
-test('srs : la boîte est plafonnée', () => {
-  let p;
-  for (let i = 0; i < 20; i++) p = nextProgress(p, 'good', NOW);
-  assert.equal(p.box, 6);
-});
-
-test('srs : file du jour = révisions échues + nouvelles dans la limite quotidienne', () => {
-  const cards = Array.from({ length: 50 }, (_, i) => ({ id: 'c' + i }));
-  const progress = {
-    c0: { box: 1, due: '2026-10-12', seen: 1, ok: 1, first: '2026-10-01' },
-    c1: { box: 1, due: '2026-10-20', seen: 1, ok: 1, first: '2026-10-01' },
-    c2: { box: 0, due: '2026-10-12', seen: 1, ok: 0, first: '2026-10-12' }, // introduite aujourd'hui
-  };
-  assert.equal(newIntroducedToday(progress, NOW), 1);
-  assert.equal(isDue(progress, 'c1', NOW), false);
-  const q = buildQueue(cards, progress, { now: NOW, newPerDay: 20, rng: () => 0.5 });
-  assert.deepEqual(q.reviews.map((c) => c.id).sort(), ['c0', 'c2']);
-  assert.equal(q.fresh.length, 19); // 20 - 1 déjà introduite aujourd'hui
-  assert.equal(q.freshTotal, 47);
-});
-
-test('srs : série de jours consécutifs', () => {
-  const log = { '2026-10-12': 3, '2026-10-11': 1, '2026-10-10': 5, '2026-10-08': 2 };
-  assert.equal(streak(log, NOW), 3);
-  assert.equal(streak({ '2026-10-11': 1, '2026-10-10': 1 }, NOW), 2); // journée en cours non encore commencée
-  assert.equal(streak({}, NOW), 0);
+  assert.equal(daysBetween('2027-03-27', '2027-03-29'), 2); // passage à l'heure d'été
+  assert.equal(addDays('2026-12-31', 1), '2027-01-01');
+  assert.equal(weekday('2027-05-24'), 1);
+  assert.equal(frDay('2027-06-01'), 'mardi 1er juin');
+  assert.equal(frDay('2027-05-24', true), 'lun. 24 mai');
+  assert.equal(frMonth('2027-05-24'), 'mai 2027');
+  assert.equal(dayStr(new Date(2026, 0, 5)), '2026-01-05');
 });
 
 test('cloze : masquage, révélation et découpage', () => {
@@ -82,16 +40,14 @@ test('cloze : masquage, révélation et découpage', () => {
 test('qcm : le mélange conserve la bonne réponse', () => {
   const q = { id: 'x', choices: ['A', 'B', 'C', 'D'], answer: 2 };
   for (let s = 1; s <= 30; s++) {
-    let seed = s;
-    const rng = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    const m = withShuffledChoices(q, rng);
+    const m = withShuffledChoices(q, seeded(s));
     assert.equal(m.choices[m.answer], 'C');
     assert.deepEqual([...m.choices].sort(), ['A', 'B', 'C', 'D']);
   }
   assert.deepEqual(q.choices, ['A', 'B', 'C', 'D']); // l'original n'est pas modifié
 });
 
-test('qcm : notation de l\'examen blanc', () => {
+test('qcm : notation du questionnaire chronométré', () => {
   const rows = [
     { q: { ue: 2, answer: 1 }, picked: 1 },
     { q: { ue: 2, answer: 0 }, picked: 3 },
@@ -106,13 +62,32 @@ test('qcm : notation de l\'examen blanc', () => {
   assert.equal(scoreExam([]).note20, 0);
 });
 
-test('qcm : suivi des erreurs', () => {
+test('qcm : une erreur reste à retravailler jusqu\'à la prochaine bonne réponse', () => {
   const st = {};
   const q = { id: 'q1', answer: 1 };
-  assert.equal(recordAnswer(st, q, 0), false);
-  assert.equal(isWeak(st.q1), true);
-  assert.equal(recordAnswer(st, q, 1), true);
-  assert.equal(isWeak(st.q1), false); // 1 réussite, 1 échec
+  assert.equal(recordAnswer(st, q, 1, NOW), true);
+  assert.equal(isWeak(st.q1), false);
+  assert.equal(recordAnswer(st, q, 0, NOW), false);
+  assert.equal(isWeak(st.q1), true); // 1 réussite puis 1 échec : la dernière réponse compte
+  assert.equal(recordAnswer(st, q, 1, NOW), true);
+  assert.equal(isWeak(st.q1), false);
+  assert.equal(st.q1.last, '2026-10-12');
+  assert.equal(qcmKnown({ ok: 2, ko: 1 }), true); // ancien format sans dernière réponse
+});
+
+test('qcm : le tirage privilégie erreurs et questions jamais vues', () => {
+  const pool = Array.from({ length: 30 }, (_, i) => ({ id: 'q' + i }));
+  const st = { q0: { ok: 0, ko: 1, good: false }, q1: { ok: 3, ko: 0, good: true, last: '2026-10-11' }, q2: { ok: 3, ko: 0, good: true, last: '2026-01-01' } };
+  const ids = pickQuestions(pool, st, 10, seeded(4)).map((q) => q.id);
+  assert.equal(ids.length, 10);
+  assert.ok(ids.includes('q0'));
+  assert.ok(!ids.includes('q1') && !ids.includes('q2'));
+  // au plus la moitié d'erreurs quand il reste des nouveautés
+  const many = Object.fromEntries(pool.slice(0, 20).map((q) => [q.id, { ok: 0, ko: 1, good: false }]));
+  const picked = pickQuestions(pool, many, 10, seeded(5)).filter((q) => many[q.id]).length;
+  assert.equal(picked, 5);
+  // tout est pris si le stock est petit
+  assert.equal(pickQuestions(pool.slice(0, 4), {}, 10).length, 4);
 });
 
 test('store : valeurs par défaut, sauvegarde, import et réinitialisation', () => {
@@ -120,25 +95,84 @@ test('store : valeurs par défaut, sauvegarde, import et réinitialisation', () 
   const storage = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; } };
   const s = createStore(storage, 'k');
   assert.deepEqual(s.state, emptyState());
-  s.state.progress.a = { box: 1 };
-  s.save();
-  assert.equal(createStore(storage, 'k').state.progress.a.box, 1);
-  // une ancienne sauvegarde sans les nouvelles clés reste lisible
-  mem.old = JSON.stringify({ custom: [], progress: {}, qcm: {}, log: {} });
-  assert.deepEqual(createStore(storage, 'old').state.cases, {});
+  s.state.progress.a = { s: 3, d: 5 };
+  s.setSettings({ minutes: 90 });
+  assert.equal(createStore(storage, 'k').state.progress.a.s, 3);
+  assert.equal(createStore(storage, 'k').settings.minutes, 90);
+  assert.equal(createStore(storage, 'k').settings.retention, 0.9); // réglage par défaut complété
+  s.state.custom.push({ id: 'c-1' });
   s.resetProgress();
   assert.deepEqual(s.state.progress, {});
+  assert.equal(s.state.custom.length, 1);
+  assert.equal(s.settings.minutes, 90);
   assert.equal(isValidBackup({ custom: [] }), true);
   assert.equal(isValidBackup({ progress: {} }), false);
   mem.bad = '{pas du json';
   assert.deepEqual(createStore(storage, 'bad').state, emptyState());
   assert.deepEqual(createStore(null).state, emptyState());
+  const full = createStore({ getItem: () => null, setItem: () => { throw new Error('quota'); } });
+  full.save();
+  assert.equal(full.failed, true); // l'interface peut prévenir que rien n'est enregistré
 });
 
-test('random : shuffle conserve les éléments', () => {
+test('store : une sauvegarde de la version 1 est convertie sans perte', () => {
+  const old = {
+    custom: [], qcm: { q1: { ok: 1, ko: 0 } }, log: { '2026-10-10': 12 }, cases: {}, exams: { 2: '2027-05-25' },
+    progress: {
+      a: { box: 4, due: '2026-10-20', seen: 5, ok: 5, first: '2026-09-01' },
+      b: { box: 0, due: '2026-10-12', seen: 3, ok: 1, first: '2026-10-01' },
+    },
+  };
+  const st = migrate(JSON.parse(JSON.stringify(old)));
+  assert.equal(st.v, 2);
+  assert.equal(st.progress.a.due, '2026-10-20'); // l'échéance ne bouge pas
+  assert.equal(st.progress.a.s, 14);
+  assert.equal(st.progress.a.last, '2026-10-06');
+  assert.equal(st.progress.a.seen, 5);
+  assert.equal(st.progress.b.s, 0.5);
+  assert.ok(st.progress.b.d > st.progress.a.d); // plus d'échecs : plus difficile
+  assert.equal(st.days['2026-10-10'].cards, 12);
+  assert.equal(st.exams[2], '2027-05-25');
+  assert.deepEqual(migrate(JSON.parse(JSON.stringify(st))), st); // déjà convertie : inchangée
+});
+
+test('journal : cumul du jour et des derniers jours', () => {
+  const st = emptyState();
+  track(st, NOW, { cards: 1, ok: 1, sec: 12 });
+  track(st, NOW, { cards: 1, fresh: 1, sec: 8 });
+  track(st, NOW, { qcm: 1 });
+  assert.deepEqual(st.days['2026-10-12'], { cards: 2, ok: 1, sec: 20, fresh: 1, qcm: 1 });
+  assert.equal(st.log['2026-10-12'], 3);
+  track(st, new Date(2026, 9, 11), { cards: 5 });
+  assert.equal(sumDays(st, NOW, 7, 'cards'), 7);
+  assert.equal(sumDays(st, NOW, 1, 'cards'), 2);
+});
+
+test('mastery : moyenne pondérée, maîtrise d\'un chapitre et préparation d\'une UE', () => {
+  assert.equal(weighted([{ weight: 1, value: 0.5 }, { weight: 3, value: null }]), 0.5);
+  assert.equal(weighted([]), 0);
+  const st = emptyState();
+  const cards = [{ id: 'a' }, { id: 'b' }], qcm = [{ id: 'q' }];
+  assert.equal(mastery({ cards, qcm }, st, '2026-10-12'), 0);
+  st.progress.a = { s: 30, d: 5, last: '2026-10-12', due: '2026-11-11', seen: 3, ok: 3 };
+  st.qcm.q = { ok: 1, ko: 0, good: true };
+  const m = mastery({ cards, qcm }, st, '2026-10-12');
+  assert.ok(Math.abs(m - (0.65 * 0.5 + 0.35)) < 1e-9);
+  const r = readiness({ cards, qcm, cases: [], gens: [] }, st, 2, '2026-10-12');
+  assert.ok(r.score > 0.4 && r.score < 0.7);
+  st.mocks.push({ ue: 2, note: 14 });
+  assert.ok(readiness({ cards, qcm, cases: [], gens: [] }, st, 2, '2026-10-12').score > r.score);
+});
+
+test('random : shuffle conserve les éléments, une graine redonne la même suite', () => {
   const a = [1, 2, 3, 4, 5];
   assert.deepEqual(shuffle(a).sort(), a);
   assert.deepEqual(a, [1, 2, 3, 4, 5]);
+  const r1 = seeded(42), r2 = seeded(42), r3 = seeded(43);
+  const s1 = [r1(), r1(), r1()];
+  assert.deepEqual(s1, [r2(), r2(), r2()]);
+  assert.notDeepEqual(s1, [r3(), r3(), r3()]);
+  assert.ok(s1.every((x) => x >= 0 && x < 1));
 });
 
 test('search : insensible à la casse et aux accents', () => {
@@ -148,23 +182,15 @@ test('search : insensible à la casse et aux accents', () => {
   assert.equal(matches('abc', ''), true);
 });
 
-test('planning : phase et rythme', () => {
-  assert.equal(phaseFor(60).key, 'learn');
-  assert.equal(phaseFor(20).key, 'consolidate');
-  assert.equal(phaseFor(10).key, 'train');
-  assert.equal(phaseFor(3).key, 'final');
-  assert.equal(dailyTarget(37, 300), 10); // 300 cartes en 30 jours
-  assert.equal(dailyTarget(5, 40), 40);
-  assert.equal(dailyTarget(30, 0), 0);
-});
-
 test('router : analyse et construction des adresses', () => {
   assert.deepEqual(parseHash('#/review?ue=11&kind=calc'), { name: 'review', params: { ue: '11', kind: 'calc' } });
   assert.deepEqual(parseHash(''), { name: 'home', params: {} });
   assert.equal(hashOf('#/x', { a: '1', b: '', c: 'é &' }), '#/x?a=1&c=%C3%A9%20%26');
-  assert.equal(hrefs.quiz('quick', '4'), '#/quiz?ue=4');
-  assert.equal(hrefs.quiz('exam', ''), '#/quiz?mode=exam');
+  assert.equal(hrefs.quiz({ ue: '4' }), '#/quiz?ue=4');
+  assert.equal(hrefs.quiz({ mode: 'exam' }), '#/quiz?mode=exam');
+  assert.equal(hrefs.chapter('2:2.1'), '#/ch?k=2%3A2.1');
+  assert.equal(parseHash(hrefs.chapter('2:2.1')).params.k, '2:2.1');
   assert.equal(legacyRedirect('cards', { mode: 'notes', ue: '2' }), '#/notes?ue=2');
+  assert.equal(legacyRedirect('exams', {}), null);
   assert.equal(legacyRedirect('cards', {}), null);
-  assert.equal(dayStr(new Date(2026, 0, 5)), '2026-01-05');
 });

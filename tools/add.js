@@ -1,5 +1,5 @@
 // Ajoute de nouveaux éléments à une collection ; les ids manquants sont attribués automatiquement.
-//   node tools/add.js <ue> <notes|cards|qcm|cases|synth|glossary> nouveaux.json [--dry]
+//   node tools/add.js <ue> <lessons|notes|cards|qcm|cases|exams|synth|glossary> nouveaux.json [--dry] [--skip-duplicates]
 // Une carte à trous s'écrit { "kind": "cloze", "t": "Texte avec {{trou}}", "n": "ue2-01" }.
 import { COLLECTIONS, loadAll, readJson, saveCollection } from './lib/io.js';
 import { validate } from './lib/validate.js';
@@ -11,7 +11,10 @@ if (!ue || !COLLECTIONS.includes(kind) || !file) {
   process.exit(2);
 }
 
-const PREFIX = { notes: 'ue' + ue + '-', cards: 'f' + ue + '-', qcm: 'q-ue' + ue + '-', cases: 'cp' + ue + '-', synth: 'sy' + ue + '-', glossary: 'g' + ue + '-' };
+const PREFIX = {
+  lessons: 'l' + ue + '-', notes: 'ue' + ue + '-', cards: 'f' + ue + '-', qcm: 'q-ue' + ue + '-', cases: 'cp' + ue + '-',
+  exams: 'ex' + ue + '-', synth: 'sy' + ue + '-', glossary: 'g' + ue + '-',
+};
 const all = loadAll();
 if (!all.collections[ue]) { console.error('UE inconnue : ' + ue); process.exit(2); }
 const list = all.collections[ue][kind];

@@ -1,42 +1,36 @@
-// Hub des ressources de révision + recherche globale.
+// Onglet « Plus » : ressources, suivi, réglages, et recherche dans tout le contenu.
 import { h } from '../ui/dom.js';
-import { ueChips, emptyBox } from '../ui/components.js';
+import { ueChips, emptyBox, hubTile } from '../ui/components.js';
 import { hrefs } from '../ui/router.js';
 import { matches } from '../core/search.js';
-
-// Une rubrique sans contenu est masquée (count === 0) ; count null = rubrique sans compteur.
-function hubTile(href, icon, title, count, text) {
-  if (count === 0) return null;
-  return h('a', { class: 'hub-tile', href },
-    h('span', { class: 'hub-ico', 'aria-hidden': 'true' }, icon),
-    h('span', { class: 'hub-title' }, title, count != null ? h('span', { class: 'hub-count' }, String(count)) : null),
-    h('span', { class: 'hub-text' }, text));
-}
 
 export function resourcesView(ctx, params) {
   const { cat, state } = ctx;
   const ue = cat.hasUe(params.ue) ? params.ue : '';
+  const box = h('input', { type: 'search', placeholder: 'Rechercher partout…', 'aria-label': 'Recherche globale' });
   const form = h('form', { class: 'search-form', onsubmit: (e) => {
     e.preventDefault();
     const q = box.value.trim();
     if (q) location.hash = hrefs.search(q);
-  } });
-  const box = h('input', { type: 'search', placeholder: 'Rechercher partout…', 'aria-label': 'Recherche globale' });
-  form.appendChild(box);
+  } }, box);
 
   ctx.render(h('div', null,
-    h('h1', { class: 'page-title' }, 'Ressources'),
+    h('h1', { class: 'page-title' }, 'Plus'),
     form,
+    h('div', { class: 'hub' },
+      hubTile(hrefs.plan(), '🗓️', 'Mon plan', null, 'Calendrier jusqu\'aux épreuves'),
+      hubTile(hrefs.stats(), '📈', 'Mon suivi', null, 'Préparation, activité, notes, diplôme'),
+      hubTile(hrefs.exams(), '🎓', 'Épreuves', null, 'Dates, format, méthode'),
+      hubTile(hrefs.settings(), '⚙️', 'Réglages', null, 'Rythme, sauvegarde, UE préparées')),
+    h('h2', null, 'Ressources'),
     ueChips(cat, ue, (val) => { location.hash = hrefs.resources(val); }),
     h('div', { class: 'hub' },
-      hubTile(hrefs.notes(ue), '📖', 'Fiches de cours', cat.notesFor(ue).length, 'Cours détaillés, reliés aux flashcards'),
       hubTile(hrefs.synth(ue), '🗺️', 'Synthèses et tableaux', cat.synthFor(ue).length, 'Comparatifs, schémas, à retenir'),
-      hubTile(hrefs.cases(ue), '📚', 'Cas pratiques corrigés', cat.casesFor(ue).length, 'S\'entraîner comme à l\'examen'),
       hubTile(hrefs.formulas(ue), '🧩', 'Formulaire', cat.cardsFor(ue, 'formule').length, 'Toutes les formules'),
+      hubTile(hrefs.notes(ue), '📖', 'Fiches de cours', cat.notesFor(ue).length, 'Toutes les fiches, avec recherche'),
       hubTile(hrefs.glossary(ue), '🔤', 'Lexique', cat.glossaryFor(ue).length, 'Définitions de A à Z'),
-      hubTile(hrefs.cards(ue), '🗂️', 'Mes cartes', cat.cardsFor(ue, '', state.custom).length, 'Toutes les flashcards, ajout, sauvegarde'),
-      hubTile(hrefs.exams(), '⏳', 'Épreuves et planning', null, 'Format des épreuves, compte à rebours'),
-      hubTile(hrefs.links(), '🔗', 'Sources officielles', cat.links.length || null, 'BOFiP, Légifrance, ANC, Ordre des experts-comptables'))));
+      hubTile(hrefs.cards(ue), '🗂️', 'Mes cartes', cat.cardsFor(ue, '', state.custom).length, 'Toutes les flashcards, ajout de cartes'),
+      hubTile(hrefs.links(ue), '🔗', 'Sources officielles', cat.links.length || null, 'BOFiP, Légifrance, ANC, Ordre des experts-comptables'))));
   return {};
 }
 
@@ -51,27 +45,29 @@ export function searchView(ctx, params) {
   } }, box);
 
   const LIMIT = 8;
-  const groups = [
-    { label: 'Fiches de cours', items: cat.notes.filter((n) => matches(n.q + ' ' + n.a, term)), title: (n) => n.q, sub: (n) => n.a, more: hrefs.notes('', term) },
-    { label: 'Flashcards', items: cat.cardsFor('', '', state.custom).filter((c) => matches(c.q + ' ' + c.a, term)), title: (c) => c.q, sub: (c) => c.a, more: hrefs.cards('', term) },
-    { label: 'Lexique', items: cat.glossary.filter((g) => matches(g.term + ' ' + g.def, term)), title: (g) => g.term, sub: (g) => g.def, more: hrefs.glossary('', term) },
-    { label: 'Synthèses', items: cat.synth.filter((s) => matches(s.title + ' ' + (s.summary || ''), term)), title: (s) => s.title, sub: (s) => s.summary || '', href: (s) => hrefs.synth(s.ue, s.id) },
-    { label: 'Cas pratiques', items: cat.cases.filter((c) => matches(c.title + ' ' + (c.theme || ''), term)), title: (c) => c.title, sub: (c) => c.theme || '', href: (c) => hrefs.cases(c.ue, c.id) },
-  ];
-
-  const blocks = term ? groups.filter((g) => g.items.length).map((g) => h('div', null,
-    h('h2', null, g.label + ' (' + g.items.length + ')'),
-    h('div', { class: 'card-list' },
-      g.items.slice(0, LIMIT).map((it) => h(g.href ? 'a' : 'div', { class: 'row' + (g.href ? ' link' : ''), href: g.href ? g.href(it) : null },
-        h('div', { class: 'row-main' },
-          h('div', { class: 'flash-ue' }, cat.ueLabel(it.ue)),
-          h('div', null, h('strong', null, g.title(it))),
-          h('div', { class: 'muted clamp' }, g.sub(it))))),
-      g.more && g.items.length > LIMIT ? h('a', { class: 'btn block', href: g.more }, 'Tout voir (' + g.items.length + ')') : null))) : [];
+  const has = (...texts) => matches(texts.join(' '), term);
+  const groups = term ? [
+    { label: 'Chapitres', items: cat.chapters.filter((c) => has(c.title, (c.notions || []).join(' '))), title: (c) => c.title, sub: () => '', href: (c) => hrefs.chapter(c.key) },
+    { label: 'Fiches de cours', items: cat.notes.filter((n) => has(n.q, n.a)), title: (n) => n.q, sub: (n) => n.a, more: hrefs.notes('', term) },
+    { label: 'Synthèses', items: cat.synth.filter((s) => has(s.title, s.summary || '')), title: (s) => s.title, sub: (s) => s.summary || '', href: (s) => hrefs.synth(s.ue, s.id) },
+    { label: 'Lexique', items: cat.glossary.filter((g) => has(g.term, g.def)), title: (g) => g.term, sub: (g) => g.def, more: hrefs.glossary('', term) },
+    { label: 'Flashcards', items: cat.cardsFor('', '', state.custom).filter((c) => has(c.q, c.a)), title: (c) => c.q, sub: (c) => c.a, more: hrefs.cards('', term) },
+    { label: 'Exercices chiffrés', items: cat.gens.filter((g) => has(g.title)), title: (g) => g.title, sub: () => '', href: (g) => hrefs.exercises({ id: g.id }) },
+    { label: 'Cas pratiques', items: cat.cases.filter((c) => has(c.title, c.theme || '')), title: (c) => c.title, sub: (c) => c.theme || '', href: (c) => hrefs.cases({ id: c.id }) },
+  ].filter((g) => g.items.length) : [];
 
   ctx.render(h('div', null,
     h('h1', { class: 'page-title' }, 'Recherche'),
     form,
-    term && !blocks.length ? emptyBox('Aucun résultat pour « ' + term + ' ».') : blocks));
+    term && !groups.length ? emptyBox('Aucun résultat pour « ' + term + ' ».') : null,
+    groups.map((g) => h('section', null,
+      h('h2', null, g.label + ' (' + g.items.length + ')'),
+      h('div', { class: 'card-list' },
+        g.items.slice(0, LIMIT).map((it) => h(g.href ? 'a' : 'div', { class: 'row' + (g.href ? ' link' : ''), href: g.href ? g.href(it) : null },
+          h('div', { class: 'row-main grow' },
+            h('div', { class: 'flash-ue' }, cat.ueShort(it.ue)),
+            h('div', null, h('strong', null, g.title(it))),
+            g.sub(it) ? h('div', { class: 'muted clamp' }, g.sub(it)) : null))),
+        g.more && g.items.length > LIMIT ? h('a', { class: 'btn block', href: g.more }, 'Tout voir (' + g.items.length + ')') : null)))));
   return {};
 }

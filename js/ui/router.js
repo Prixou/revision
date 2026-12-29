@@ -18,19 +18,27 @@ export function hashOf(base, obj) {
 }
 
 export const hrefs = {
-  review: (ue, kind, mode) => hashOf('#/review', { ue, kind, mode }),
-  quiz: (mode, ue) => hashOf('#/quiz', { mode: mode === 'quick' ? '' : mode, ue }),
-  cards: (ue, q) => hashOf('#/cards', { ue, q }),
+  home: () => '#/',
+  plan: () => '#/plan',
+  stats: () => '#/stats',
+  settings: () => '#/settings',
+  programme: (ue) => hashOf('#/prog', { ue }),
+  chapter: (k) => hashOf('#/ch', { k }),
+  review: (p = {}) => hashOf('#/review', p),        // { mode, ue, ch, kind }
+  train: (ue) => hashOf('#/train', { ue }),
+  quiz: (p = {}) => hashOf('#/quiz', p),            // { mode, ue, ch }
+  exercises: (p = {}) => hashOf('#/ex', p),         // { ue, id, seed }
+  cases: (p = {}) => hashOf('#/cases', p),          // { ue, level, id }
+  mocks: (p = {}) => hashOf('#/mock', p),           // { ue, id }
+  resources: (ue) => hashOf('#/res', { ue }),
   notes: (ue, q) => hashOf('#/notes', { ue, q }),
+  synth: (ue, id) => hashOf('#/synth', { ue, id }),
   formulas: (ue, q) => hashOf('#/formulas', { ue, q }),
   glossary: (ue, q) => hashOf('#/glossary', { ue, q }),
-  synth: (ue, id) => hashOf('#/synth', { ue, id }),
-  cases: (ue, id) => hashOf('#/cases', { ue, id }),
-  exams: () => '#/exams',
-  links: () => '#/links',
+  cards: (ue, q) => hashOf('#/cards', { ue, q }),
+  exams: (ue) => hashOf('#/exams', { ue }),
+  links: (ue) => hashOf('#/links', { ue }),
   search: (q) => hashOf('#/search', { q }),
-  resources: (ue) => hashOf('#/res', { ue }),
-  home: () => '#/',
 };
 
 // Redirige les anciennes adresses (#/cards?mode=notes...) vers les nouvelles pages.
@@ -42,7 +50,10 @@ export function legacyRedirect(name, params) {
 
 // Onglet de la barre du bas qui correspond à une route.
 export const TAB_OF = {
-  home: 'home', review: 'review', quiz: 'quiz',
-  res: 'res', cards: 'res', notes: 'res', formulas: 'res', glossary: 'res',
-  synth: 'res', cases: 'res', exams: 'res', links: 'res', search: 'res',
+  home: 'home', plan: 'home',
+  prog: 'prog', ch: 'prog',
+  review: 'review',
+  train: 'train', quiz: 'train', ex: 'train', cases: 'train', mock: 'train',
+  res: 'res', cards: 'res', notes: 'res', formulas: 'res', glossary: 'res', synth: 'res',
+  exams: 'res', links: 'res', search: 'res', stats: 'res', settings: 'res',
 };
