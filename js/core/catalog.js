@@ -50,11 +50,13 @@ export function createCatalog(raw, gens = []) {
   all.cards = all.cards.map(normalizeCard);
   all.gens = gens.filter(known);
 
-  // Une carte sans chapitre hérite de celui de sa fiche de cours.
+  // Une carte sans chapitre hérite du chapitre de sa fiche de cours, et de son statut « hors programme ».
   const noteIndex = new Map(all.notes.map((n) => [n.id, n]));
   all.cards.forEach((c) => {
     const n = c.ch ? null : noteIndex.get(c.n);
-    if (n && n.ch && String(n.ue) === String(c.ue)) { c.ch = n.ch; if (n.hp && c.hp == null) c.hp = n.hp; }
+    if (!n || String(n.ue) !== String(c.ue)) return;
+    if (n.ch) c.ch = n.ch;
+    if (n.hp && c.hp == null) c.hp = n.hp;
   });
 
   // Hors programme (hp) : consultable dans les ressources, mais jamais proposé en révision.

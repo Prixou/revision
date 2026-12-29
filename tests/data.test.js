@@ -27,6 +27,9 @@ test('le catalogue se charge comme dans le navigateur', async () => {
   assert.ok(cat.cardsFor('', 'cloze').every((c) => c.cloze && c.q.includes('[…]') && !c.a.includes('{{')));
   assert.ok(cat.note('ue11-01'));
   assert.equal(cat.cardsFor('99', '').length, 0);
+  // Une fiche hors programme retire aussi ses cartes de la révision ; chaque carte proposée a un chapitre.
+  assert.ok(cat.cards.every((c) => !(cat.note(c.n) || {}).hp || c.ch !== undefined));
+  assert.ok(!cat.cards.some((c) => c.n === 'ue10-30'));
 });
 
 test('normalizeCard dérive q et a des cartes à trous', () => {
