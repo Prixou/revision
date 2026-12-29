@@ -78,10 +78,12 @@ export function rich(text) {
 export function tableNode(t) {
   const cell = (tag, c, i) => h(tag, { class: t.num && i > 0 ? 'num' : null }, rich(c));
   const row = (r) => h('tr', null, r.map((c, i) => cell(i === 0 ? 'th' : 'td', c, i)));
+  // Première colonne étroite quand elle ne contient que des repères (1, 2, 4a, V1…).
+  const codes = t.rows.every((r) => String(r[0]).length <= 4);
   return h('div', { class: 'tbl-wrap' },
     t.caption ? h('div', { class: 'tbl-cap' }, t.caption) : null,
     h('div', { class: 'tbl-scroll' },
-      h('table', { class: 'tbl' },
+      h('table', { class: 'tbl' + (codes ? ' codes' : '') },
         h('thead', null, h('tr', null, t.header.map((c, i) => cell('th', c, i)))),
         h('tbody', null, t.rows.map(row)),
         t.foot ? h('tfoot', null, row(t.foot)) : null)));

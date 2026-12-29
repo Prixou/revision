@@ -62,7 +62,7 @@ function detail(ctx, c) {
       h('h2', null, 'Questions'),
       h('p', { class: 'muted small' }, 'Rédige ta réponse sur une feuille avant d\'ouvrir la correction.'),
       c.questions.map((q, i) => h('div', { class: 'case-q' },
-        h('div', { class: 'case-qt' }, h('strong', null, (i + 1) + '. '), q.q.replace(/^\d+\.\s*/, ''), q.points ? h('span', { class: 'muted' }, ' (' + plural(q.points, 'pt') + ')') : null),
+        h('div', { class: 'case-qt' }, h('strong', null, (i + 1) + '. '), q.q, q.points ? h('span', { class: 'muted' }, ' (' + plural(q.points, 'pt') + ')') : null),
         open.has(i)
           ? h('div', { class: 'case-a' }, blocks(q.a))
           : h('button', { class: 'btn small', type: 'button', onclick: () => { open.add(i); draw(); } }, 'Voir la correction'))),
