@@ -24,10 +24,11 @@ export const MANIFEST_URL = 'data/manifest.json';
 
 // Réglages par défaut ; l'utilisateur les change dans « Réglages ».
 export const DEFAULT_SETTINGS = {
-  minutes: 60,          // temps de travail visé par jour
+  minutes: 120,         // temps de travail visé par jour (six UE en cinq mois demandent environ 2 h)
   rest: [0],            // jours de repos (0 = dimanche)
   retention: 0.9,       // probabilité de se souvenir visée au moment de la révision
   newPerDay: 0,         // 0 = automatique (calculé d'après la date des épreuves)
+  practice: 2,          // cas pratiques ou sujets blancs par semaine pendant l'apprentissage
   ues: null,            // UE préparées (null = toutes)
 };
 

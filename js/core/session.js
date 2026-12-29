@@ -7,7 +7,7 @@ import { mastery } from './mastery.js';
 import { isWeak } from './quiz.js';
 import { QUIZ_SIZE } from '../config.js';
 
-const PRACTICE_MIN = { case: 50, mock: 180, weak: 25, recap: 40 }; // durée indicative d'une tâche (minutes)
+const PRACTICE_MIN = { case: 60, mock: 180, weak: 25, recap: 40 }; // durée d'une tâche sans support conseillé (minutes)
 
 // UE préparées par l'utilisateur (toutes par défaut).
 export function activeUes(cat, settings) {
@@ -38,7 +38,7 @@ export function studyContext(cat, store, now) {
   const unseen = cards.filter((c) => isNew(state.progress, c.id)).length;
   const newPerDay = settings.newPerDay || autoNewPerDay(unseen + newIntroducedToday(state.progress, now), daysForNewCards(t, start, exams));
   const plan = buildPlan({
-    today: t, start, exams, rest: settings.rest, done: state.chapters, newPerDay, doneToday: dayOf(state, now).chapters || 0,
+    today: t, start, exams, rest: settings.rest, done: state.chapters, newPerDay, practice: settings.practice, doneToday: dayOf(state, now).chapters || 0,
     chapters: cat.chapters.filter((c) => ues.includes(c.ue)),
   });
   // Dans les trois dernières semaines, on vise une mémoire un peu plus sûre.
@@ -90,9 +90,26 @@ export function todayTasks(cat, store, study) {
   const practice = { case: 'cases', mock: 'mocks' };
   day.items.filter((i) => i.type !== 'chapter').forEach((item) => {
     const ok = practice[item.type] ? !!done[practice[item.type]] : false;
-    add({ id: item.type, item, ok, min: ok ? 0 : PRACTICE_MIN[item.type] || 0 });
+    const pick = ok ? null : item.type === 'case' ? suggestCase(cat, state, item.ue) : item.type === 'mock' ? suggestMock(cat, state, item.ue) : null;
+    add({ id: item.type, item, pick, ok, min: ok ? 0 : (pick && pick.minutes) || PRACTICE_MIN[item.type] || 0 });
   });
   return { tasks, queue: q, rest: day.rest };
+}
+
+// Cas conseillé pour une UE : jamais fait, puis à retravailler ; à égalité, un chapitre déjà étudié et un niveau simple.
+export function suggestCase(cat, state, ue) {
+  const score = (c) => {
+    const r = state.cases[c.id];
+    const studied = [c.ch].concat(c.chs || []).some((id) => state.chapters[c.ue + ':' + id]);
+    return (r ? (r.ok ? 200 : 100) : 0) + (studied ? 0 : 10) + c.level;
+  };
+  return cat.casesFor(ue).slice().sort((a, b) => score(a) - score(b))[0] || null;
+}
+
+// Prochain sujet blanc d'une UE ; null quand ils sont tous faits.
+export function suggestMock(cat, state, ue) {
+  const done = new Set(state.mocks.map((m) => m.id));
+  return cat.examsFor(ue).find((x) => !done.has(x.id)) || null;
 }
 
 // Exercice chiffré conseillé : d'abord ceux des chapitres commencés, jamais réussis deux fois de suite.

@@ -66,6 +66,19 @@ test('plan : chaque UE a au moins un sujet blanc et l\'entraînement tourne', ()
   assert.deepEqual(flat(later, 'mock'), mocks);
 });
 
+test('plan : cas et sujets blancs répartis également entre les UE, quel que soit le rythme', () => {
+  const spread = (list) => { const n = {}; list.forEach((x) => { n[x.ue] = (n[x.ue] || 0) + 1; }); const v = ['2', '4', '6', '7', '10', '11'].map((ue) => n[ue] || 0); return Math.max(...v) - Math.min(...v); };
+  [1, 2, 3].forEach((practice) => {
+    const p = buildPlan({ today: T, exams: EXAMS, chapters: CHAPTERS, practice });
+    assert.ok(spread(flat(p, 'case')) <= 1, 'cas, rythme ' + practice);
+    assert.ok(spread(flat(p, 'mock')) <= 1, 'sujets, rythme ' + practice);
+    const weeks = p.days.filter((d) => d.day <= p.learnEnd).length / 7;
+    assert.ok(Math.abs(flat(p, 'case').length + flat(p, 'mock').filter((m) => m.day <= p.learnEnd).length - practice * weeks) <= practice);
+    const later = buildPlan({ today: addDays(T, 17), start: T, exams: EXAMS, chapters: CHAPTERS, practice });
+    assert.deepEqual(flat(later, 'case').filter((x) => x.day > addDays(T, 21)), flat(p, 'case').filter((x) => x.day > addDays(T, 21)));
+  });
+});
+
 test('plan : la dernière ligne droite suit l\'ordre des épreuves', () => {
   const p = buildPlan({ today: T, exams: EXAMS, chapters: CHAPTERS, rest: [0] });
   const day = (d) => p.days.find((x) => x.day === d).items;

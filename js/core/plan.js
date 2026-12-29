@@ -2,17 +2,18 @@
 // de ce qui reste à faire : un retard (ou une avance) est donc absorbé sans intervention.
 //
 // Trois phases, calées sur la première épreuve :
-//   learn        apprentissage : tous les chapitres, UE alternées, un cas pratique par semaine
+//   learn        apprentissage : tous les chapitres, UE alternées, un à trois entraînements par semaine
 //   consolidate  consolidation : points faibles, deux sujets blancs par semaine
 //   final        dernière ligne droite : formulaire, synthèses, erreurs, dans l'ordre des épreuves
 import { addDays, daysBetween, weekday } from './dates.js';
 
 export const SESSION_MIN = 30;   // durée d'une séance de chapitre (minutes)
 const NEW_CARD_MIN = 1.6;        // coût moyen d'une nouvelle carte, révisions ultérieures comprises (minutes)
-const FIRST_MOCK_WEEK = 6;       // à partir de cette semaine, un sujet blanc remplace un cas pratique sur deux
+const DAILY_MIN = 15;            // QCM et exercice chiffré du jour (minutes)
+const FIRST_MOCK_WEEK = 6;       // à partir de cette semaine, un sujet blanc remplace un cas, une semaine sur deux
 
 export const PHASES = {
-  learn: { label: 'Apprentissage', tip: 'Avance chapitre par chapitre, révise tes cartes chaque jour et fais un cas pratique par semaine.' },
+  learn: { label: 'Apprentissage', tip: 'Avance chapitre par chapitre, révise tes cartes chaque jour et fais chaque semaine les cas pratiques prévus.' },
   consolidate: { label: 'Consolidation', tip: 'Le programme est vu : travaille tes points faibles et enchaîne deux sujets blancs par semaine.' },
   final: { label: 'Dernière ligne droite', tip: 'Plus de nouveau chapitre : formulaire, synthèses, erreurs et cartes fragiles, dans l\'ordre des épreuves.' },
   over: { label: 'Épreuves terminées', tip: 'Bravo, c\'est fini.' },
@@ -64,9 +65,13 @@ function range(from, to) {
   return out;
 }
 
+// Nombre de sujets blancs prévus avant la semaine w de l'apprentissage.
+const mocksBefore = (w) => Math.max(0, Math.ceil((w - FIRST_MOCK_WEEK) / 2));
+
 // exams : [{ ue, date }] ; chapters : [{ key, ue, load }] dans l'ordre du programme ; done : { clé: { s, done } }
+// practice : entraînements (cas ou sujets blancs) par semaine pendant l'apprentissage.
 // doneToday : séances de chapitre déjà faites aujourd'hui (elles comptent dans le quota du jour).
-export function buildPlan({ today, start = today, exams, chapters, done = {}, rest = [], newPerDay = 0, doneToday = 0 }) {
+export function buildPlan({ today, start = today, exams, chapters, done = {}, rest = [], newPerDay = 0, doneToday = 0, practice = 1 }) {
   const list = exams.filter((e) => e.date >= today).sort((a, b) => (a.date + (a.start || '') < b.date + (b.start || '') ? -1 : 1));
   if (!list.length) return { phase: 'over', days: [], rank: {}, exams: [], pace: { sessions: 0, days: 0, perDay: 0, minutes: 0 } };
   const ues = list.map((e) => String(e.ue));
@@ -87,8 +92,8 @@ export function buildPlan({ today, start = today, exams, chapters, done = {}, re
   const quota = sessions.length + doneToday;
   sessions.forEach((s, i) => { studyDays[Math.floor((i + doneToday) * studyDays.length / quota)].items.push(s); });
 
-  // 2. Entraînement : un cas pratique par semaine, puis des sujets blancs. Les rotations d'UE sont calées sur le
-  //    numéro de semaine ou de jour depuis le début du plan : elles ne changent pas quand le plan est recalculé.
+  // 2. Entraînement : des cas pratiques, puis des sujets blancs. Les rotations d'UE sont calées sur le numéro de
+  //    semaine ou de jour depuis le début du plan : elles ne changent pas quand le plan est recalculé.
   const origin = start < today ? start : today;
   const at = (i) => ues[((i % ues.length) + ues.length) % ues.length];
   const weeks = {};
@@ -96,17 +101,21 @@ export function buildPlan({ today, start = today, exams, chapters, done = {}, re
     const w = Math.floor(daysBetween(origin, d.day) / 7);
     (weeks[w] = weeks[w] || []).push(d);
   });
+  const learnWeeks = Math.floor((daysBetween(origin, marks.learnEnd) + 1) / 7);
   Object.keys(weeks).map(Number).forEach((w) => {
     const days = weeks[w];
     const end = days[days.length - 1];
     if (end.phase === 'learn') {
       const mock = w >= FIRST_MOCK_WEEK && (w - FIRST_MOCK_WEEK) % 2 === 0;
-      end.items.push(mock ? { type: 'mock', ue: at((w - FIRST_MOCK_WEEK) / 2) } : { type: 'case', ue: at(w) });
+      const n = Math.min(practice, days.length);
+      for (let k = 1; k < n || (k === n && !mock); k++) days[Math.round(k * days.length / n) - 1].items.push({ type: 'case', ue: at(w * practice - mocksBefore(w) + k - 1) });
+      if (mock) end.items.push({ type: 'mock', ue: at(mocksBefore(w)) });
       return;
     }
     const mid = days[Math.floor((days.length - 1) / 2)];
-    if (mid !== end) mid.items.push({ type: 'mock', ue: at(2 * w) });
-    end.items.push({ type: 'mock', ue: at(2 * w + 1) });
+    const i = mocksBefore(Math.min(w, learnWeeks)) + 2 * Math.max(0, w - learnWeeks);
+    if (mid !== end) mid.items.push({ type: 'mock', ue: at(i) });
+    end.items.push({ type: 'mock', ue: at(i + 1) });
   });
   all.filter((d) => d.phase === 'consolidate' && free(d.day) && !d.items.length).forEach((d) => {
     const i = daysBetween(origin, d.day);
@@ -136,7 +145,7 @@ export function buildPlan({ today, start = today, exams, chapters, done = {}, re
   const perDay = quota / studyDays.length;
   return {
     phase: byDay[today].phase, first, last, ...marks, exams: list, days: all, rank,
-    pace: { sessions: sessions.length, days: studyDays.length, perDay, minutes: Math.round(perDay * SESSION_MIN + newPerDay * NEW_CARD_MIN) },
+    pace: { sessions: sessions.length, days: studyDays.length, perDay, minutes: Math.round(perDay * SESSION_MIN + newPerDay * NEW_CARD_MIN + DAILY_MIN) },
   };
 }
 

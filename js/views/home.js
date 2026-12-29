@@ -85,7 +85,7 @@ function describe(ctx, study, t) {
       const g = t.ok ? null : suggestGen(ctx.cat, ctx.state, study);
       return { icon: '🧮', title: 'Un exercice chiffré', sub: g ? 'UE ' + g.ue + ' · ' + g.title : plural(t.done, 'exercice fait', 'exercices faits'), href: hrefs.exercises(g ? { id: g.id } : {}) };
     }
-    default: return itemInfo(ctx.cat, t.item);
+    default: return itemInfo(ctx.cat, t.item, t.pick);
   }
 }
 
