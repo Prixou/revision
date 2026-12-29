@@ -38,6 +38,7 @@ export const hrefs = {
   cards: (ue, q) => hashOf('#/cards', { ue, q }),
   exams: (ue) => hashOf('#/exams', { ue }),
   links: (ue) => hashOf('#/links', { ue }),
+  memos: (ue) => hashOf('#/memos', { ue }),
   search: (q) => hashOf('#/search', { q }),
 };
 
@@ -55,5 +56,5 @@ export const TAB_OF = {
   review: 'review',
   train: 'train', quiz: 'train', ex: 'train', cases: 'train', mock: 'train',
   res: 'res', cards: 'res', notes: 'res', formulas: 'res', glossary: 'res', synth: 'res',
-  exams: 'res', links: 'res', search: 'res', stats: 'res', settings: 'res',
+  exams: 'res', links: 'res', memos: 'res', search: 'res', stats: 'res', settings: 'res',
 };

@@ -2,6 +2,7 @@
 import { h } from '../ui/dom.js';
 import { blocks, correction, datedNote, emptyBox, flagButton, minutesLabel, notice, plural, tableNode, ueChips } from '../ui/components.js';
 import { hrefs } from '../ui/router.js';
+import { MISTAKES, memoBox } from '../ui/memo.js';
 import { elapsedMs, gradeMock, markSteps, maxPoints, pauseDraft, resumeDraft, startDraft } from '../core/mock.js';
 import { track } from '../core/journal.js';
 import { frDay, pad, today } from '../core/dates.js';
@@ -122,6 +123,7 @@ function exam(ctx, x) {
       h('p', { class: 'muted' }, (used ? 'Temps utilisé : ' + minutesLabel(used) + '. ' : '') + 'Compare avec ta copie et choisis les points obtenus. Sois exigeant : un résultat sans justification ne vaut pas la totalité.'),
       subject(true, refresh),
       x.conseil ? h('div', { class: 'info' }, h('strong', null, '💡 Conseils du correcteur'), blocks(x.conseil)) : null,
+      memoBox(ctx, x.id, MISTAKES),
       h('div', { class: 'card-tools' }, flagButton(ctx, x.id), h('button', { class: 'btn-text', type: 'button', onclick: () => { if (confirm('Abandonner cette correction sans enregistrer de note ?')) { save(null); intro(); } } }, 'Abandonner')),
       h('div', { class: 'dock' }, h('div', { class: 'center' }, live), h('button', { class: 'btn primary big block', type: 'button', onclick: finish }, 'Enregistrer ma note'))));
     refresh();
@@ -139,6 +141,7 @@ function exam(ctx, x) {
         h('p', { class: 'muted' }, g.note >= 10 ? 'Au-dessus de la moyenne : consolide les questions manquées.' : g.note >= 6 ? 'La moyenne est à portée : reprends les chapitres ci-dessous.' : 'Sous la note éliminatoire de 6 : reprends le cours avant de refaire un sujet.')),
       h('div', { class: 'card-list' }, g.dossiers.map((d) => h('div', { class: 'row' }, h('div', { class: 'row-main grow' }, h('strong', null, d.title)), h('div', { class: 'ue-pct' }, String(d.got).replace('.', ',') + '/' + String(d.max).replace('.', ','))))),
       chapters.length ? [h('h2', null, 'À retravailler'), h('div', { class: 'card-list' }, chapters.map((c) => h('a', { class: 'row link', href: hrefs.chapter(c.key) }, h('div', { class: 'row-main grow' }, h('strong', null, c.title)))))] : null,
+      memoBox(ctx, x.id, MISTAKES),
       h('div', { class: 'stack' }, h('a', { class: 'btn primary big block', href: hrefs.home() }, 'Ma séance du jour'), h('a', { class: 'btn block', href: hrefs.stats() }, 'Mon suivi'))));
   }
 

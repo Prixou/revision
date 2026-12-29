@@ -1,5 +1,5 @@
 {
- "version": "f935f86ae1",
+ "version": "f50a42f65e",
  "shell": [
   "./",
   "index.html",
@@ -17,6 +17,7 @@
   "js/core/ics.js",
   "js/core/journal.js",
   "js/core/mastery.js",
+  "js/core/memos.js",
   "js/core/mock.js",
   "js/core/plan.js",
   "js/core/quiz.js",
@@ -41,6 +42,7 @@
   "js/ui/dom.js",
   "js/ui/files.js",
   "js/ui/items.js",
+  "js/ui/memo.js",
   "js/ui/router.js",
   "js/ui/updates.js",
   "js/views/cases.js",
@@ -49,6 +51,7 @@
   "js/views/home.js",
   "js/views/links.js",
   "js/views/lists.js",
+  "js/views/memos.js",
   "js/views/mocks.js",
   "js/views/plan.js",
   "js/views/programme.js",

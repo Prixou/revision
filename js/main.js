@@ -22,6 +22,7 @@ import { cardsView, formulasView, glossaryView, notesView } from './views/lists.
 import { synthView } from './views/synth.js';
 import { examsView } from './views/exams.js';
 import { linksView } from './views/links.js';
+import { memosView } from './views/memos.js';
 import { statsView } from './views/stats.js';
 import { settingsView } from './views/settings.js';
 
@@ -31,7 +32,7 @@ const VIEWS = {
   review: reviewView,
   train: trainView, quiz: quizView, ex: exercisesView, cases: casesView, mock: mocksView,
   res: resourcesView, search: searchView, notes: notesView, synth: synthView, formulas: formulasView,
-  glossary: glossaryView, cards: cardsView, exams: examsView, links: linksView, stats: statsView, settings: settingsView,
+  glossary: glossaryView, cards: cardsView, exams: examsView, links: linksView, memos: memosView, stats: statsView, settings: settingsView,
 };
 
 async function fetchJson(path) {

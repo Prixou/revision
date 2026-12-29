@@ -4,6 +4,7 @@ import { inDays, today, daysBetween, dayStr, addDays, weekday, frDay, frHour, fr
 import { clozeParts, maskCloze, revealCloze, countBlanks } from '../js/core/cloze.js';
 import { withShuffledChoices, scoreExam, recordAnswer, isWeak, pickQuestions } from '../js/core/quiz.js';
 import { createStore, emptyState, isValidBackup, migrate } from '../js/core/store.js';
+import { memosFor, setMemo } from '../js/core/memos.js';
 import { seeded, shuffle } from '../js/core/random.js';
 import { matches, normalize } from '../js/core/search.js';
 import { sumDays, track } from '../js/core/journal.js';
@@ -104,9 +105,11 @@ test('store : valeurs par défaut, sauvegarde, import et réinitialisation', () 
   assert.equal(createStore(storage, 'k').settings.minutes, 90);
   assert.equal(createStore(storage, 'k').settings.retention, 0.9); // réglage par défaut complété
   s.state.custom.push({ id: 'c-1' });
+  s.state.memos['2:1.1'] = { t: 'à revoir', at: '2027-01-05' };
   s.resetProgress();
   assert.deepEqual(s.state.progress, {});
   assert.equal(s.state.custom.length, 1);
+  assert.equal(s.state.memos['2:1.1'].t, 'à revoir'); // le carnet n'est pas de la progression
   assert.equal(s.settings.minutes, 90);
   assert.equal(isValidBackup({ custom: [] }), true);
   assert.equal(isValidBackup({ progress: {} }), false);
@@ -116,6 +119,21 @@ test('store : valeurs par défaut, sauvegarde, import et réinitialisation', () 
   const full = createStore({ getItem: () => null, setItem: () => { throw new Error('quota'); } });
   full.save();
   assert.equal(full.failed, true); // l'interface peut prévenir que rien n'est enregistré
+});
+
+test('carnet : une note par élément, retrouvée par UE, effacée si elle est vide', () => {
+  const chapters = { '2:1.1': { ue: '2', title: 'Le juge' } };
+  const cat = { chapterByKey: (k) => chapters[k] || null, cases: [{ id: 'cp7-001', ue: 7, title: 'Un cas' }], exams: [{ id: 'ex7-001', ue: 7, title: 'Un sujet' }] };
+  const state = emptyState();
+  setMemo(state, '2:1.1', '  délais d\'appel ', '2027-01-05');
+  setMemo(state, 'cp7-001', 'définir les termes', '2027-02-01');
+  setMemo(state, 'ex7-001', 'finir la conclusion', '2027-03-01');
+  setMemo(state, 'cp7-999', 'élément supprimé', '2027-01-01');
+  assert.deepEqual(state.memos['2:1.1'], { t: 'délais d\'appel', at: '2027-01-05' });
+  assert.deepEqual(memosFor(cat, state).map((m) => m.type), ['mock', 'case', 'chapter', '']);
+  assert.deepEqual(memosFor(cat, state, '7').map((m) => m.key), ['ex7-001', 'cp7-001']);
+  setMemo(state, '2:1.1', '   ', '2027-01-06');
+  assert.equal('2:1.1' in state.memos, false);
 });
 
 test('store : une sauvegarde de la version 1 est convertie sans perte', () => {

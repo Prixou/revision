@@ -104,6 +104,11 @@ a { color: var(--primary); }
 .stack { display: grid; gap: 10px; margin-top: 12px; }
 kbd { display: none; }
 
+/* Carnet personnel */
+.memo { padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.memo h2 { margin: 4px 0 8px; font-size: 1rem; }
+.memo p { margin: 6px 0 0; }
+
 /* Barre d'actions collée au-dessus des onglets */
 .dock {
   position: fixed; left: 0; right: 0; z-index: 15;
@@ -211,6 +216,7 @@ textarea { resize: vertical; }
 .form { display: grid; gap: 10px; margin-top: 12px; }
 details.add { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0 14px; margin-bottom: 12px; }
 details.add[open] { padding-bottom: 14px; }
+.card-list + details.add { margin-top: 12px; }
 details.add summary { min-height: 52px; padding: 8px 0; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
 
 /* Tablette / ordinateur : un peu d'air, raccourcis clavier visibles */

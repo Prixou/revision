@@ -3,6 +3,7 @@ import { h } from '../ui/dom.js';
 import { ueChips, emptyBox, hubTile } from '../ui/components.js';
 import { hrefs } from '../ui/router.js';
 import { matches } from '../core/search.js';
+import { memosFor } from '../core/memos.js';
 
 export function resourcesView(ctx, params) {
   const { cat, state } = ctx;
@@ -30,6 +31,7 @@ export function resourcesView(ctx, params) {
       hubTile(hrefs.notes(ue), '📖', 'Fiches de cours', cat.notesFor(ue).length, 'Toutes les fiches, avec recherche'),
       hubTile(hrefs.glossary(ue), '🔤', 'Lexique', cat.glossaryFor(ue).length, 'Définitions de A à Z'),
       hubTile(hrefs.cards(ue), '🗂️', 'Mes cartes', cat.cardsFor(ue, '', state.custom).length, 'Toutes les flashcards, ajout de cartes'),
+      hubTile(hrefs.memos(ue), '✍️', 'Mon carnet', memosFor(cat, state, ue).length || null, 'Tes notes et tes erreurs à relire'),
       hubTile(hrefs.links(ue), '🔗', 'Sources et annales', cat.links.length || null, 'Textes officiels, sujets zéro, anciens sujets'))));
   return {};
 }
@@ -47,6 +49,7 @@ export function searchView(ctx, params) {
   const LIMIT = 8;
   const has = (...texts) => matches(texts.join(' '), term);
   const groups = term ? [
+    { label: 'Mon carnet', items: memosFor(cat, state).filter((m) => has(m.title, m.text)), title: (m) => m.title, sub: (m) => m.text, href: () => hrefs.memos() },
     { label: 'Chapitres', items: cat.chapters.filter((c) => has(c.title, (c.notions || []).join(' '))), title: (c) => c.title, sub: () => '', href: (c) => hrefs.chapter(c.key) },
     { label: 'Fiches de cours', items: cat.notes.filter((n) => has(n.q, n.a)), title: (n) => n.q, sub: (n) => n.a, more: hrefs.notes('', term) },
     { label: 'Synthèses', items: cat.synth.filter((s) => has(s.title, s.summary || '')), title: (s) => s.title, sub: (s) => s.summary || '', href: (s) => hrefs.synth(s.ue, s.id) },

@@ -7,6 +7,8 @@ import { daysBetween, frDay, today, frSlot } from '../core/dates.js';
 import { cardStats, mastery, qcmStats, readiness } from '../core/mastery.js';
 import { SESSION_MIN, sessionsFor } from '../core/plan.js';
 import { track } from '../core/journal.js';
+import { memosFor } from '../core/memos.js';
+import { memoBox } from '../ui/memo.js';
 import { ueWeakPoints } from '../core/session.js';
 
 const STATUS = { none: ['○', 'à étudier'], started: ['◐', 'en cours'], done: ['●', 'étudié'] };
@@ -71,11 +73,13 @@ function chapterRow(ctx, c, day) {
 
 function weakBlock(ctx, study, ue) {
   const w = ueWeakPoints(ctx.cat, ctx.state, ctx.store.settings, ue, study.today);
+  const memos = memosFor(ctx.cat, ctx.state, ue).length;
   const links = [
     w.cards && [hrefs.review({ mode: 'hard', ue }), '🔥 ' + plural(w.cards, 'carte difficile', 'cartes difficiles')],
     w.qcm && [hrefs.quiz({ mode: 'errors', ue }), '❌ ' + w.qcm + ' QCM à reprendre'],
     w.gens && [hrefs.exercises({ ue }), '🧮 ' + plural(w.gens, 'exercice') + ' à refaire'],
     w.chapter && [hrefs.chapter(w.chapter.key), '📖 ' + w.chapter.title],
+    memos && [hrefs.memos(ue), '✍️ ' + plural(memos, 'note') + ' à relire'],
     study.left <= 14 && w.seen && [hrefs.review({ mode: 'final', ue }), '🧠 Cartes les plus fragiles pour le jour J'],
   ].filter(Boolean);
   if (!links.length) return null;
@@ -142,6 +146,7 @@ export function chapterView(ctx, params) {
       qcm.length ? practiceRow(hrefs.quiz({ ue: c.ue, ch: c.id }), '✅', 'QCM', qs.known + '/' + qs.total + ' acquis') : null,
       gens.map((g) => practiceRow(hrefs.exercises({ id: g.id }), '🧮', g.title, genStatus(state.gen[g.id]))),
       cases.map((x) => practiceRow(hrefs.cases({ id: x.id }), '📚', x.title, (state.cases[x.id] ? (state.cases[x.id].ok ? 'réussi' : 'à retravailler') : 'cas pratique') + (x.minutes ? ' · ' + x.minutes + ' min' : '')))),
+    memoBox(ctx, c.key),
     done && next ? h('p', null, h('a', { class: 'btn block', href: hrefs.chapter(next.key) }, 'Chapitre suivant : ' + next.title)) : null,
     done ? h('p', { class: 'center' }, h('button', { class: 'btn-text', type: 'button', onclick: reopen }, 'Remettre ce chapitre « à étudier »')) : null,
     done ? null : h('div', { class: 'dock' }, h('button', { class: 'btn primary big block', type: 'button', onclick: markSession },

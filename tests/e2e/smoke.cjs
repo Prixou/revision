@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 
 const KEY = 'dcg-revision-v1';
 const VIEWS = ['#/', '#/plan', '#/stats', '#/settings', '#/prog', '#/prog?ue=2', '#/ch?k=2:3.2b', '#/train', '#/train?ue=6', '#/ex', '#/ex?ue=11', '#/ex?id=g10-lineaire&seed=4',
-  '#/cases', '#/cases?ue=4', '#/mock', '#/mock?id=ex2-001', '#/res', '#/notes?ue=2', '#/synth', '#/formulas', '#/glossary?ue=7', '#/cards?ue=6', '#/exams', '#/links', '#/search?q=tva', '#/quiz?ue=7', '#/review?mode=hard', '#/inconnue'];
+  '#/cases', '#/cases?ue=4', '#/mock', '#/mock?id=ex2-001', '#/res', '#/notes?ue=2', '#/synth', '#/formulas', '#/glossary?ue=7', '#/cards?ue=6', '#/exams', '#/links', '#/memos', '#/search?q=tva', '#/quiz?ue=7', '#/review?mode=hard', '#/inconnue'];
 
 (async () => {
   const base = process.env.BASE || 'http://localhost:8000/';
@@ -60,6 +60,13 @@ const VIEWS = ['#/', '#/plan', '#/stats', '#/settings', '#/prog', '#/prog?ue=2',
   await open('#/ch?k=2:1.1');
   await page.click('.dock .btn');
   expect(((await state()).chapters || {})['2:1.1'], 'la séance de chapitre doit être enregistrée');
+
+  // Carnet : une note écrite sous un cours se retrouve dans « Mon carnet »
+  await page.click('summary:has-text("Mes notes")');
+  await page.fill('textarea', 'délais à revoir');
+  await page.locator('textarea').blur();
+  await open('#/memos?ue=2');
+  expect((await page.innerText('#app')).includes('délais à revoir'), 'la note personnelle doit être dans le carnet');
 
   // Sujet blanc : départ, correction, note
   await open('#/mock?id=ex2-001');

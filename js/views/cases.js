@@ -2,6 +2,7 @@
 import { h } from '../ui/dom.js';
 import { blocks, chipRow, correction, ueChips, datedNote, flagButton, tableNode, emptyBox, plural } from '../ui/components.js';
 import { hrefs } from '../ui/router.js';
+import { MISTAKES, memoBox } from '../ui/memo.js';
 import { today } from '../core/dates.js';
 import { track } from '../core/journal.js';
 
@@ -73,6 +74,7 @@ function detail(ctx, c) {
       h('div', { class: 'duo' },
         h('button', { class: 'btn again', type: 'button', onclick: () => mark(false) }, '🔁 À retravailler'),
         h('button', { class: 'btn good', type: 'button', onclick: () => mark(true) }, '✅ Réussi')),
+      memoBox(ctx, c.id, MISTAKES),
       chapters.length ? [h('h2', null, chapters.length > 1 ? 'Les cours à revoir' : 'Le cours à revoir'),
         h('div', { class: 'card-list' }, chapters.map((x) => h('a', { class: 'row link', href: hrefs.chapter(x.key) }, h('div', { class: 'row-main grow' }, h('strong', null, x.title)))))] : null), true);
   }

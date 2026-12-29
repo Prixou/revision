@@ -17,6 +17,7 @@ export function emptyState() {
     exams: {},       // dates d'épreuves modifiées par l'utilisateur
     hidden: {},      // cartes suspendues
     flags: {},       // éléments signalés : { id: commentaire }
+    memos: {},       // carnet personnel (voir memos.js)
     notes20: {},     // notes déjà acquises (simulateur)
     settings: {},
     backupAt: '',
@@ -57,7 +58,7 @@ export function createStore(storage, key = STORAGE_KEY) {
     },
     replace(data) { state = migrate(data); this.save(); },
     resetProgress() {
-      const keep = { custom: state.custom, exams: state.exams, settings: state.settings, notes20: state.notes20, flags: state.flags };
+      const keep = { custom: state.custom, exams: state.exams, settings: state.settings, notes20: state.notes20, flags: state.flags, memos: state.memos };
       state = Object.assign(emptyState(), keep);
       this.save();
     },

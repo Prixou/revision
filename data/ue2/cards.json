@@ -292,7 +292,7 @@
   {"id":"c2-016","ue":2,"kind":"cloze","t":"Les limitations de pouvoirs du gérant de SARL sont {{inopposables}} aux tiers.","n":"ue2-12"},
   {"id":"c2-017","ue":2,"kind":"cloze","t":"Gérant {{majoritaire}} de SARL : régime des TNS ; gérant {{minoritaire}} : assimilé salarié.","n":"ue2-120"},
   {"id":"c2-018","ue":2,"kind":"cloze","t":"En SARL, l'agrément de cession à un tiers est donné par la majorité des associés représentant au moins la {{moitié}} des parts.","n":"ue2-13"},
-  {"id":"c2-019","ue":2,"kind":"cloze","t":"En SARL, la modification des statuts exige la majorité des {{2/3}} des parts détenues par les associés participant au vote.","n":"ue2-14","a":"En SARL, la modification des statuts exige la majorité des 2/3 des parts détenues par les associés participant au vote (quorum du 1/4 des parts, puis du 1/5).","d":"Art. L223-30 C. com."},
+  {"id":"c2-019","ue":2,"kind":"cloze","t":"En SARL, la modification des statuts exige la majorité des {{2/3}} des parts détenues par les associés participant au vote.","n":"ue2-14","d":"Art. L223-30 C. com."},
   {"id":"c2-020","ue":2,"kind":"cloze","t":"En SARL, les comptes sont approuvés dans les {{6 mois}} de la clôture de l'exercice.","n":"ue2-14"},
   {"id":"c2-021","ue":2,"kind":"cloze","t":"Le conseil d'administration d'une SA compte de {{3 à 18}} membres ; le directoire de {{2 à 5}} membres (7 si cotée).","n":"ue2-15"},
   {"id":"c2-022","ue":2,"kind":"cloze","t":"Les administrateurs de SA sont nommés par l'AGO pour {{6 ans}} maximum et sont révocables {{ad nutum}}.","n":"ue2-122"},

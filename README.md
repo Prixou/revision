@@ -30,6 +30,7 @@ Types de flashcards : 1844 questions, 316 à trous, 316 calculs, 117 écritures 
 - **Cartes** à répétition espacée (algorithme FSRS-5) : chaque carte revient juste avant l'oubli.
 - **S'entraîner** : QCM, exercices chiffrés à valeurs changeantes corrigés pas à pas, cas pratiques, sujets blancs chronométrés avec barème.
 - **Suivi** : indice de préparation par UE, courbes, points faibles, calendrier d'activité.
+- **Carnet** : tes notes et tes erreurs, écrites sous un cours, un cas ou un sujet, puis regroupées par UE pour la relecture finale.
 - **Ressources** : synthèses, formulaire, lexique, recherche, format des épreuves, tri des anciennes annales, textes officiels.
 - **Pastille 📅** : toute règle qui dépend d'une année ou d'un texte affiche sa date.
 
@@ -45,9 +46,10 @@ js/core/                                  logique pure, sans DOM, testée
   plan     plan jusqu'aux épreuves                       session     séance du jour, conseils
   mastery  maîtrise et indice de préparation             journal     activité par jour
   quiz, mock  QCM et sujets blancs                       store       état, migrations, sauvegarde
+  memos    carnet personnel
 js/gen/                                   exercices chiffrés : un générateur par type de calcul
   rates.js                                TOUS les taux et barèmes fiscaux utilisés par les exercices
-js/ui/                                    briques d'interface : dom (h), composants, graphiques, routeur
+js/ui/                                    briques d'interface : dom (h), composants, graphiques, routeur, notes, mises à jour
 js/views/                                 une vue par écran
 data/                                     tout le contenu, en JSON
 tools/                                    outils Node, sans dépendance
