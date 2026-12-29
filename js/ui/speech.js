@@ -4,6 +4,7 @@ import { minutesLabel } from './components.js';
 import { speechMinutes } from '../core/speech.js';
 
 const RATES = [1, 1.25, 1.5, 0.8];
+const RESTART = 80; // ms : une phrase relancée juste après une coupure est parfois perdue
 let rate = RATES[0]; // gardée d'un cours à l'autre
 
 function frenchVoice(synth) {
@@ -16,7 +17,7 @@ function frenchVoice(synth) {
 export function speechPlayer(parts, onPart) {
   const synth = window.speechSynthesis;
   if (!synth || !parts.length) return null;
-  let index = 0, playing = false, utterance = null, lock = null;
+  let index = 0, playing = false, utterance = null, lock = null, timer = 0;
 
   const main = h('button', { class: 'btn grow', type: 'button', onclick: () => (playing ? pause() : play()) });
   const speed = h('button', { class: 'btn', type: 'button', onclick: nextRate });
@@ -49,6 +50,7 @@ export function speechPlayer(parts, onPart) {
   }
 
   function silence() {
+    clearTimeout(timer);
     utterance = null;
     if (synth.speaking || synth.pending) synth.cancel();
   }
@@ -64,7 +66,7 @@ export function speechPlayer(parts, onPart) {
   function play() { playing = true; silence(); speak(); keepAwake(true); paint(); }
   function pause() { playing = false; silence(); keepAwake(false); paint(); }
   function stop() { index = 0; pause(); onPart(null); }
-  function nextRate() { rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; if (playing) { silence(); speak(); } paint(); }
+  function nextRate() { rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; if (playing) { silence(); timer = setTimeout(speak, RESTART); } paint(); }
 
   paint();
   return { node, stop };
