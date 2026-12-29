@@ -11,7 +11,7 @@ const ASSETS = [['une machine-outil', '2154', '28154'], ['un matériel de condit
 
 export default [
   {
-    id: 'g10-cout-entree', ue: 10, ch: '1.1', title: 'Coût d\'entrée d\'une immobilisation acquise', level: 1,
+    id: 'g10-cout-entree', ue: 10, ch: '2.2a', title: 'Coût d\'entrée d\'une immobilisation acquise', level: 1,
     make(r) {
       const p = r.int(40, 180) * k, rem = r.pick([0.02, 0.05, 0.1]), tr = r.int(8, 30) * 100, ins = r.int(15, 60) * 100, hon = r.int(5, 20) * 100, essai = r.int(4, 18) * 100, form = r.int(10, 40) * 100, adm = r.int(5, 25) * 100, dem = r.pick([0, 0, 5, 8]) * k, net = p * (1 - rem), c = net + tr + ins + hon + essai + dem;
       return {
@@ -27,7 +27,7 @@ export default [
     },
   },
   {
-    id: 'g10-production-immo', ue: 10, ch: '1.1', title: 'Immobilisation produite par l\'entreprise', level: 2,
+    id: 'g10-production-immo', ue: 10, ch: '2.2a', title: 'Immobilisation produite par l\'entreprise', level: 2,
     make(r) {
       const mp = r.int(30, 90) * k, mod = r.int(25, 80) * k, ind = r.int(15, 50) * k, pf = r.pick([0.2, 0.25, 0.3, 0.4]), sa = r.pick([0.1, 0.15, 0.2]), adm = r.int(4, 15) * k, E = r.int(10, 30) * 10 * k, t = r.int(30, 60, 5) / 1000, m = r.int(4, 9), fix = ind * pf, exc = fix * sa, it = E * t * m / 12, c = mp + mod + ind - exc + it;
       return {
@@ -44,7 +44,7 @@ export default [
     },
   },
   {
-    id: 'g10-lineaire', ue: 10, ch: '1.1', title: 'Amortissement linéaire avec prorata et valeur résiduelle', level: 1,
+    id: 'g10-lineaire', ue: 10, ch: '2.2b', title: 'Amortissement linéaire avec prorata et valeur résiduelle', level: 1,
     make(r) {
       const n = r.pick([4, 5, 8, 10]), da = r.int(3, 20) * 1200, vr = r.pick([0, 0, 2, 3, 5]) * k, V = da * n + vr, [d, m] = r.pick(STARTS), d1 = da * m / 12, [a, c] = r.pick(ASSETS);
       return {
@@ -61,7 +61,7 @@ export default [
     },
   },
   {
-    id: 'g10-derogatoire', ue: 10, ch: '1.1', title: 'Amortissement dégressif fiscal et amortissement dérogatoire', level: 3,
+    id: 'g10-derogatoire', ue: 10, ch: '2.2b', title: 'Amortissement dégressif fiscal et amortissement dérogatoire', level: 3,
     make(r) {
       const [n, co] = r.pick([[5, 1.75], [8, 2.25], [10, 2.25]]), V = r.int(4, 20) * 100 * n * 12 / 2, [d, m] = r.pick(STARTS), l = V / n, tx = co / n, e1 = l * m / 12, f1 = V * tx * m / 12, f2 = (V - f1) * tx, x1 = f1 - e1, x2 = f2 - l;
       return {
@@ -80,7 +80,7 @@ export default [
     },
   },
   {
-    id: 'g10-composants', ue: 10, ch: '1.1', title: 'Décomposition d\'une immobilisation et remplacement d\'un composant', level: 2,
+    id: 'g10-composants', ue: 10, ch: '2.2c', title: 'Décomposition d\'une immobilisation et remplacement d\'un composant', level: 2,
     make(r) {
       const ns = r.pick([10, 12, 15]), nc = r.pick([4, 5, 6]), s = r.int(5, 25) * k * ns, c = r.int(3, 12) * k * nc, y = nc - 1, nv = Math.round(c * r.int(104, 118) / 100 / 100) * 100, vnc = c - y * c / nc, old = (s + c) / ns;
       return {
@@ -98,7 +98,7 @@ export default [
     },
   },
   {
-    id: 'g10-depreciation', ue: 10, ch: '1.1', title: 'Dépréciation d\'une immobilisation et nouveau plan d\'amortissement', level: 2,
+    id: 'g10-depreciation', ue: 10, ch: '2.2b', title: 'Dépréciation d\'une immobilisation et nouveau plan d\'amortissement', level: 2,
     make(r) {
       const n = r.pick([8, 10]), y = r.int(3, 5), l = r.int(6, 24) * 600, V = l * n, vnc = V - y * l, rest = n - y, va = Math.round(vnc * r.int(65, 88) / 100 / 100) * 100, vv = r.chance(0.5) ? va : va - r.int(5, 30) * 100, vu = vv === va ? va - r.int(5, 30) * 100 : va, dep = vnc - va;
       return {
@@ -116,7 +116,7 @@ export default [
     },
   },
   {
-    id: 'g10-cession', ue: 10, ch: '1.1', title: 'Cession d\'une immobilisation', level: 2,
+    id: 'g10-cession', ue: 10, ch: '2.2d', title: 'Cession d\'une immobilisation', level: 2,
     make(r) {
       const n = r.pick([5, 8, 10]), l = r.int(4, 20) * 600, V = l * n, y = r.int(2, 3), [d, m] = r.pick(ENDS), [a, c, ca] = r.pick(ASSETS), dc = l * m / 12, cum = y * l + dc, vnc = V - cum, p = Math.round(vnc * r.int(70, 130) / 100 / 100) * 100, res = p - vnc;
       return {
@@ -134,7 +134,7 @@ export default [
     },
   },
   {
-    id: 'g10-subvention', ue: 10, ch: '2.2', title: 'Subvention d\'investissement virée au résultat', level: 2,
+    id: 'g10-subvention', ue: 10, ch: '4.1e', title: 'Subvention d\'investissement virée au résultat', level: 2,
     make(r) {
       const n = r.pick([4, 5, 8, 10]), l = r.int(4, 20) * 1200, V = l * n, ts = r.pick([0.2, 0.25, 0.3, 0.4, 0.5]), S = V * ts, [d, m] = r.pick(STARTS), d1 = l * m / 12, q1 = d1 * ts, q2 = l * ts;
       return {
@@ -152,7 +152,7 @@ export default [
     },
   },
   {
-    id: 'g10-devises', ue: 10, ch: '1.3', title: 'Créances et dettes en devises à la clôture', level: 2,
+    id: 'g10-devises', ue: 10, ch: '3.2b', title: 'Créances et dettes en devises à la clôture', level: 2,
     make(r) {
       const A = r.int(5, 40) * k, B = r.int(5, 40) * k, h1 = r.int(84, 96) / 100, h2 = r.int(84, 96) / 100;
       let c = r.int(83, 97) / 100;
@@ -174,7 +174,7 @@ export default [
     },
   },
   {
-    id: 'g10-titres', ue: 10, ch: '1.2', title: 'Titres à l\'inventaire et résultat de cession', level: 2,
+    id: 'g10-titres', ue: 10, ch: '2.4a', title: 'Titres à l\'inventaire et résultat de cession', level: 2,
     make(r) {
       const L = [['Titres de participation Orion', r.int(5, 20) * 100, r.int(40, 90), 'valeur d\'utilité'], ['VMP Astra', r.int(2, 9) * 100, r.int(20, 60), 'cours moyen de décembre'], ['VMP Boréal', r.int(2, 9) * 100, r.int(20, 60), 'cours moyen de décembre']], v = L.map((l, i) => l[2] + (i === 2 ? r.int(1, 8) : r.pick([-1, -1, -1, 1]) * r.int(2, 9))), dep = L.map((l, i) => Math.max(0, l[1] * (l[2] - v[i]))), q = L[1][1] / 2, pc = L[1][2] + r.int(-6, 9) || 1, res = q * (pc - L[1][2]);
       return {
@@ -190,7 +190,7 @@ export default [
     },
   },
   {
-    id: 'g10-affectation', ue: 10, ch: '2.1', title: 'Affectation du résultat d\'une SA', level: 2,
+    id: 'g10-affectation', ue: 10, ch: '3.1c', title: 'Affectation du résultat d\'une SA', level: 2,
     make(r) {
       const n = r.int(5, 20) * k, vn = r.pick([10, 20, 50]), C = n * vn, rl = Math.round(C * r.int(40, 100) / 1000 / 100) * 100, ran = r.pick([-1, 1, 1]) * Math.round(C * r.int(5, 40) / 1000 / 100) * 100, B = Math.round(C * r.int(12, 40) / 100 / 100) * 100, base = B + Math.min(0, ran), dot = Math.min(base * 0.05, Math.max(0, C * 0.1 - rl)), bd = B + ran - dot, ti = 0.05, pd = C * ti, rf = Math.round((bd - pd) * r.int(20, 40) / 100 / k) * k, sd = Math.floor((bd - pd - rf) / n * 10) / 10, div = pd + sd * n, reste = bd - rf - div;
       return {
@@ -208,7 +208,7 @@ export default [
     },
   },
   {
-    id: 'g10-augmentation-capital', ue: 10, ch: '2.1', title: 'Augmentation de capital en numéraire et droit de souscription', level: 2,
+    id: 'g10-augmentation-capital', ue: 10, ch: '3.1b', title: 'Augmentation de capital en numéraire et droit de souscription', level: 2,
     make(r) {
       const ratio = r.pick([2, 3, 4, 5]), N1 = r.int(5, 20) * 100, N0 = N1 * ratio, vn = r.pick([10, 20, 50]), V = vn * r.int(18, 30) / 10 + r.int(1, 9), E = Math.round(vn + (V - vn) * r.int(35, 75) / 100), post = (N0 * V + N1 * E) / (N0 + N1), ds = V - post, vers = N1 * (vn / 4 + E - vn);
       return {
@@ -226,7 +226,7 @@ export default [
     },
   },
   {
-    id: 'g10-incorporation', ue: 10, ch: '2.1', title: 'Incorporation de réserves et droit d\'attribution', level: 1,
+    id: 'g10-incorporation', ue: 10, ch: '3.1b', title: 'Incorporation de réserves et droit d\'attribution', level: 1,
     make(r) {
       const ratio = r.pick([2, 3, 4, 5, 8]), N1 = r.int(3, 15) * 100, N0 = N1 * ratio, vn = r.pick([10, 20, 25]), V = vn * r.int(14, 32) / 10, post = N0 * V / (N0 + N1);
       return {
@@ -242,7 +242,7 @@ export default [
     },
   },
   {
-    id: 'g10-obligations', ue: 10, ch: '2.3', title: 'Emprunt obligataire remboursé in fine', level: 3,
+    id: 'g10-obligations', ue: 10, ch: '3.2c', title: 'Emprunt obligataire remboursé in fine', level: 3,
     make(r) {
       const n = r.int(4, 30) * 100, vn = r.pick([500, 1000]), pe = vn * r.pick([0.97, 0.98, 0.99, 1]), pr = vn * r.pick([1.01, 1.02, 1.03]), t = r.int(25, 55, 5) / 1000, y = r.pick([4, 5, 8]), [d, m] = r.pick(STARTS), prime = n * (pr - pe), ic = n * vn * t * m / 12, am = prime / y * m / 12;
       return {
@@ -260,7 +260,7 @@ export default [
     },
   },
   {
-    id: 'g10-contrat', ue: 10, ch: '1.4', title: 'Contrat à long terme : avancement et perte à terminaison', level: 3,
+    id: 'g10-contrat', ue: 10, ch: '4.1b', title: 'Contrat à long terme : avancement et perte à terminaison', level: 3,
     make(r) {
       const P = r.int(30, 120) * 10 * k, loss = r.chance(0.45), C = Math.round(P * (loss ? r.int(103, 112) : r.int(80, 93)) / 100 / k) * k, a = r.pick([0.2, 0.25, 0.3, 0.4, 0.6]), inc = C * a, ca = P * a, res = P - C, prov = loss ? -res * (1 - a) : 0;
       return {
@@ -277,7 +277,7 @@ export default [
     },
   },
   {
-    id: 'g10-valeur-titre', ue: 10, ch: '3.1', title: 'Valeur mathématique d\'une action', level: 2,
+    id: 'g10-valeur-titre', ue: 10, ch: '2.4b', title: 'Valeur mathématique d\'une action', level: 2,
     make(r) {
       const n = r.int(5, 30) * k, cp = r.int(60, 250) * 10 * k, pv = r.int(10, 60) * 5 * k, af = r.int(2, 20) * k, div = r.int(5, 40) * k, sub = r.int(0, 8) * 5 * k, tx = 0.25, an = cp - af - sub * tx - div, ic = an + pv * (1 - tx);
       return {
@@ -292,7 +292,7 @@ export default [
     },
   },
   {
-    id: 'g10-stock', ue: 10, ch: '1.2', title: 'Stock de produits finis : sous-activité et dépréciation', level: 2,
+    id: 'g10-stock', ue: 10, ch: '2.3a', title: 'Stock de produits finis : sous-activité et dépréciation', level: 2,
     make(r) {
       const N = r.int(20, 60) * 100, a = r.pick([0.8, 0.85, 0.9]), Q = Math.round(N * a), cv = r.int(15, 45), f = r.int(8, 25), CF = N * f, adm = r.int(5, 20) * k, cu = cv + f, S = Math.round(Q * r.int(10, 25) / 100 / 10) * 10, pv = cu + r.int(-6, 8), fd = r.int(1, 4), va = pv - fd, dep = Math.max(0, S * (cu - va));
       return {
@@ -309,7 +309,7 @@ export default [
     },
   },
   {
-    id: 'g10-credit-bail', ue: 10, ch: '2.3', title: 'Crédit-bail dans les comptes individuels et levée de l\'option', level: 2,
+    id: 'g10-credit-bail', ue: 10, ch: '2.2f', title: 'Crédit-bail dans les comptes individuels et levée de l\'option', level: 2,
     make(r) {
       const L = r.int(6, 30) * 600, y = r.pick([3, 4]), [d, m] = r.pick(STARTS), po = r.int(4, 20) * 600, life = r.pick([2, 3, 4]), ch = L * m / 12, cca = L - ch, dot = po / life;
       return {
@@ -326,7 +326,7 @@ export default [
     },
   },
   {
-    id: 'g10-provision', ue: 10, ch: '2.2', title: 'Ajustement des provisions à l\'inventaire', level: 1,
+    id: 'g10-provision', ue: 10, ch: '3.2a', title: 'Ajustement des provisions à l\'inventaire', level: 1,
     make(r) {
       const g0 = r.int(8, 30) * 500, ca = r.int(10, 60) * 50 * k, t = r.int(8, 20, 2) / 1000, g1 = ca * t, l0 = r.int(5, 25) * k, l1 = r.pick([0, Math.round(l0 * r.int(50, 90) / 100 / 500) * 500, Math.round(l0 * r.int(120, 180) / 100 / 500) * 500]), dg = g1 - g0, dl = l1 - l0;
       return {
@@ -342,7 +342,7 @@ export default [
     },
   },
   {
-    id: 'g10-actions-propres', ue: 10, ch: '2.1', title: 'Rachat et annulation d\'actions propres', level: 2,
+    id: 'g10-actions-propres', ue: 10, ch: '2.4b', title: 'Rachat et annulation d\'actions propres', level: 2,
     make(r) {
       const N = r.int(10, 50) * k, vn = r.pick([10, 20, 50]), n = N * r.pick([0.02, 0.05, 0.1]), p = vn + r.int(4, 30), diff = n * (p - vn);
       return {

@@ -9,7 +9,7 @@ const YES = ['Oui', 'Non'];
 
 export default [
   {
-    id: 'g4-exigibilite', ue: 4, ch: '2.1', title: 'Exigibilité de la TVA : sur quelle déclaration ?', level: 1,
+    id: 'g4-exigibilite', ue: 4, ch: '2.1b', title: 'Exigibilité de la TVA : sur quelle déclaration ?', level: 1,
     make(r) {
       const M = ['mars', 'avril', 'mai', 'juin'], ans = [...M, 'pas de TVA à déclarer'];
       const pool = [
@@ -31,7 +31,7 @@ export default [
     },
   },
   {
-    id: 'g4-territorialite', ue: 4, ch: '2.1', title: 'TVA et échanges internationaux : quel traitement ?', level: 2,
+    id: 'g4-territorialite', ue: 4, ch: '2.1a', title: 'TVA et échanges internationaux : quel traitement ?', level: 2,
     make(r) {
       const ans = ['TVA française facturée au client', 'Livraison exonérée, facture sans TVA', 'TVA autoliquidée par l\'acheteur français', 'Hors du champ de la TVA française : le client étranger autoliquide'];
       const pool = [
@@ -53,7 +53,7 @@ export default [
     },
   },
   {
-    id: 'g4-tva', ue: 4, ch: '2.1', title: 'TVA à payer au titre d\'un mois', level: 2,
+    id: 'g4-tva', ue: 4, ch: '2.1e', title: 'TVA à payer au titre d\'un mois', level: 2,
     make(r) {
       const t = TVA.normal, v = r.int(60, 200) * k, ex = r.int(10, 60) * k, sf = r.int(8, 30) * k, se = r.int(5, 25) * k, ac = r.int(2, 12) * k, a = r.int(25, 90) * k, aic = r.int(5, 30) * k, hon = r.int(2, 9) * k, m = r.int(5, 40) * k, auto = r.int(18, 32) * k, cr = r.pick([0, 0, r.int(3, 30) * 100]);
       const col = (v + se + ac + aic) * t, dI = m * t, dA = (a + aic) * t, net = col - dI - dA - cr;
@@ -73,7 +73,7 @@ export default [
     },
   },
   {
-    id: 'g4-coefficient', ue: 4, ch: '2.1', title: 'Coefficient de déduction d\'une entreprise partiellement redevable', level: 2,
+    id: 'g4-coefficient', ue: 4, ch: '2.1d', title: 'Coefficient de déduction d\'une entreprise partiellement redevable', level: 2,
     make(r) {
       const tx = r.int(300, 900) * k, exo = r.int(60, 600) * k, exp = r.int(0, 8) * 10 * k, raw = (tx + exp) / (tx + exp + exo), c = Math.ceil(raw * 100 - 1e-9) / 100, A = r.int(10, 60) * k, B = r.int(5, 30) * k, C = r.int(10, 80) * k, d = (A + C * c) * TVA.normal;
       return {
@@ -90,7 +90,7 @@ export default [
     },
   },
   {
-    id: 'g4-regularisation', ue: 4, ch: '2.1', title: 'Régularisation globale lors de la vente d\'un immeuble', level: 3,
+    id: 'g4-regularisation', ue: 4, ch: '2.1c', title: 'Régularisation globale lors de la vente d\'un immeuble', level: 3,
     make(r) {
       const p = r.int(30, 150) * 10 * k, y0 = r.int(2012, 2019), y1 = r.int(Math.max(y0 + 6, 2024), 2027), n = y1 - y0 + 1, tv = p * TVA.normal, rev = tv * (20 - n) / 20, opt = r.chance(0.3), pv = Math.round(p * r.int(105, 150) / 100 / k) * k;
       return {
@@ -106,7 +106,7 @@ export default [
     },
   },
   {
-    id: 'g4-is', ue: 4, ch: '2.3', title: 'Calcul et solde de l\'impôt sur les sociétés', level: 1,
+    id: 'g4-is', ue: 4, ch: '2.3c', title: 'Calcul et solde de l\'impôt sur les sociétés', level: 1,
     make(r) {
       const small = r.chance(0.7), b = r.int(60, 420) * k + r.int(0, 9) * 100, is = corporateTax(b, small), low = small ? Math.min(b, IS.plafondReduit) : 0, ac = Math.round(is * r.int(60, 112) / 100 / 100) * 100, red = r.pick([0, 0, 12, 24, 36]) * 100, solde = is - red - ac;
       return {
@@ -122,7 +122,7 @@ export default [
     },
   },
   {
-    id: 'g4-acomptes', ue: 4, ch: '2.3', title: 'Acomptes d\'IS et régularisation du deuxième acompte', level: 2,
+    id: 'g4-acomptes', ue: 4, ch: '2.3c', title: 'Acomptes d\'IS et régularisation du deuxième acompte', level: 2,
     make(r) {
       const b2 = r.int(60, 200) * k, b1 = r.int(Math.ceil(b2 / k * 0.7), 260) * k, b0 = r.int(80, 300) * k, [i2, i1, i0] = [b2, b1, b0].map((b) => corporateTax(b, true)), a1 = i2 / 4, a2 = i1 / 2 - a1, a3 = i1 / 4, solde = i0 - i1;
       return {
@@ -141,7 +141,7 @@ export default [
     },
   },
   {
-    id: 'g4-resultat-fiscal', ue: 4, ch: '2.3', title: 'Du résultat comptable au résultat fiscal (IS)', level: 3,
+    id: 'g4-resultat-fiscal', ue: 4, ch: '2.3b', title: 'Du résultat comptable au résultat fiscal (IS)', level: 3,
     make(r) {
       const is = r.int(8, 40) * k, dv = r.int(5, 40) * k, pv = r.int(10, 80) * k, a = () => r.int(2, 60) * 100, X = Array.from({ length: 6 }, a), auto = r.int(26, 45) * k, pl = 18300, y = 5;
       const pool = [
@@ -170,7 +170,7 @@ export default [
     },
   },
   {
-    id: 'g4-vehicule', ue: 4, ch: '2.3', title: 'Amortissement d\'un véhicule de tourisme', level: 2,
+    id: 'g4-vehicule', ue: 4, ch: '2.2b', title: 'Amortissement d\'un véhicule de tourisme', level: 2,
     make(r) {
       const p = r.int(24, 60) * k, co = r.pick([0, 15, 35, 45, 95, 120, 150, 170, 190]), lim = VEHICULES.plafonds.find(([max]) => co < max)[1], y = r.pick([4, 5]), [d, m] = r.pick([['1er janvier', 12], ['1er avril', 9], ['1er juillet', 6], ['1er octobre', 3]]), dot = p / y * m / 12, ex = Math.max(0, p - lim) / y * m / 12;
       return {
@@ -188,7 +188,7 @@ export default [
     },
   },
   {
-    id: 'g4-mecenat', ue: 4, ch: '2.3', title: 'Réduction d\'impôt pour mécénat', level: 2,
+    id: 'g4-mecenat', ue: 4, ch: '2.3c', title: 'Réduction d\'impôt pour mécénat', level: 2,
     make(r) {
       const ca = r.int(10, 160) * 100 * k, lim = Math.max(MECENAT.plafond, ca * MECENAT.fractionCA), don = Math.round(lim * r.int(40, 160) / 100 / 100) * 100, base = Math.min(don, lim), b = r.int(80, 300) * k, is = corporateTax(b, false);
       return {
@@ -205,7 +205,7 @@ export default [
     },
   },
   {
-    id: 'g4-participations', ue: 4, ch: '2.3', title: 'Dividendes et cession de titres de participation', level: 2,
+    id: 'g4-participations', ue: 4, ch: '2.3b', title: 'Dividendes et cession de titres de participation', level: 2,
     make(r) {
       const dv = r.int(10, 90) * k, n = r.int(5, 40) * 100, pa = r.int(30, 80), pc = pa + r.int(10, 60), pv = n * (pc - pa), rf = r.int(100, 400) * k, q1 = dv * IS.quotePartDividendes, q2 = pv * IS.quotePartTitres, res = rf - dv + q1 - pv + q2;
       return {
@@ -222,7 +222,7 @@ export default [
     },
   },
   {
-    id: 'g4-interets-associes', ue: 4, ch: '2.3', title: 'Intérêts des comptes courants d\'associés', level: 2,
+    id: 'g4-interets-associes', ue: 4, ch: '2.3b', title: 'Intérêts des comptes courants d\'associés', level: 2,
     make(r) {
       const C = r.int(20, 120) * k, t = r.int(45, 80, 5) / 1000, tm = r.int(38, 60) / 1000, lib = r.chance(0.8), it = C * t, dd = lib ? C * Math.min(t, tm) : 0;
       return {
@@ -238,7 +238,7 @@ export default [
     },
   },
   {
-    id: 'g4-deficits', ue: 4, ch: '2.3', title: 'Report en avant d\'un déficit fiscal', level: 2,
+    id: 'g4-deficits', ue: 4, ch: '2.4a', title: 'Report en avant d\'un déficit fiscal', level: 2,
     make(r) {
       const big = r.chance(0.6), b = big ? r.int(12, 40) * 100 * k : r.int(2, 9) * 100 * k, df = Math.round((big ? r.int(110, 180) / 100 * (1e6 + (b - 1e6) / 2) : b * r.int(40, 150) / 100) / k) * k, lim = b <= 1e6 ? b : 1e6 + (b - 1e6) * 0.5, imp = Math.min(df, lim), net = b - imp;
       return {
@@ -255,7 +255,7 @@ export default [
     },
   },
   {
-    id: 'g4-carry-back', ue: 4, ch: '2.3', title: 'Report en arrière du déficit (carry-back)', level: 3,
+    id: 'g4-carry-back', ue: 4, ch: '2.4a', title: 'Report en arrière du déficit (carry-back)', level: 3,
     make(r) {
       const b = r.int(100, 500) * k, div = Math.round(b * r.pick([0, 0.2, 0.3, 0.4]) / k) * k, df = r.int(60, 600) * k, base = b - div, imp = Math.min(df, base, IS.carryBackMax), cre = imp * IS.normal;
       return {
@@ -273,7 +273,7 @@ export default [
     },
   },
   {
-    id: 'g4-ir', ue: 4, ch: '3.1', title: 'Impôt sur le revenu : quotient familial et plafonnement', level: 2,
+    id: 'g4-ir', ue: 4, ch: '3.1e', title: 'Impôt sur le revenu : quotient familial et plafonnement', level: 2,
     make(r) {
       const m = r.chance(0.75), kids = r.int(0, 3), base = m ? 2 : 1, parts = base + (kids <= 2 ? kids / 2 : kids - 1), extra = (parts - base) * 2, tax = (x, p) => byBrackets(x / p, IR.tranches) * p;
       let R, tn;
@@ -293,7 +293,7 @@ export default [
     },
   },
   {
-    id: 'g4-salaires', ue: 4, ch: '3.2', title: 'Salaires : déduction de 10 % ou frais réels', level: 1,
+    id: 'g4-salaires', ue: 4, ch: '3.1b', title: 'Salaires : déduction de 10 % ou frais réels', level: 1,
     make(r) {
       const S = r.int(24, 60) * k, dist = r.pick([12, 18, 25, 32, 38, 46, 55]), kept = Math.min(dist, 40), days = r.int(200, 220), rate = r.int(35, 55) / 100, meal = r.int(0, 60) * 20, km = kept * 2 * days, real = km * rate + meal, f10 = S * 0.1, best = Math.max(real, f10);
       return {
@@ -310,7 +310,7 @@ export default [
     },
   },
   {
-    id: 'g4-dividendes', ue: 4, ch: '3.2', title: 'Dividendes : prélèvement forfaitaire ou barème', level: 2,
+    id: 'g4-dividendes', ue: 4, ch: '3.1c', title: 'Dividendes : prélèvement forfaitaire ou barème', level: 2,
     make(r) {
       const D = r.int(2, 40) * 500, t = r.pick([0.11, 0.3, 0.41]), a = D * CAPITAL.pfuIR, ps = D * CAPITAL.ps, b = D * (1 - CAPITAL.abattementDividendes) * t, best = b < a;
       return {
@@ -328,7 +328,7 @@ export default [
     },
   },
   {
-    id: 'g4-foncier', ue: 4, ch: '3.2', title: 'Revenus fonciers : micro-foncier ou régime réel', level: 1,
+    id: 'g4-foncier', ue: 4, ch: '3.1c', title: 'Revenus fonciers : micro-foncier ou régime réel', level: 1,
     make(r) {
       const L = r.int(60, 180) * 100, tf = r.int(6, 16) * 100, ass = r.int(15, 40) * 10, ges = Math.round(L * 0.06 / 10) * 10, tr = r.int(0, 30) * 100, it = r.int(0, 25) * 100, ch = tf + ass + ges + tr + it, real = L - ch, can = L <= FONCIER.microMax, micro = L * (1 - FONCIER.abattement), useReal = !can || real < micro;
       return {
@@ -345,7 +345,7 @@ export default [
     },
   },
   {
-    id: 'g4-deficit-foncier', ue: 4, ch: '3.2', title: 'Déficit foncier : imputation et report', level: 3,
+    id: 'g4-deficit-foncier', ue: 4, ch: '3.1c', title: 'Déficit foncier : imputation et report', level: 3,
     make(r) {
       const L = r.int(60, 140) * 100, it = Math.round(L * r.int(20, 140) / 100 / 100) * 100, oth = Math.max(L - Math.min(it, L), 0) + r.int(20, 220) * 100, def = it + oth - L, defI = Math.max(0, it - L), defO = def - defI, glob = Math.min(defO, FONCIER.deficitGlobal), rep = def - glob;
       return {
@@ -363,7 +363,7 @@ export default [
     },
   },
   {
-    id: 'g4-pv-pro', ue: 4, ch: '2.2', title: 'Plus-value professionnelle d\'un entrepreneur individuel', level: 2,
+    id: 'g4-pv-pro', ue: 4, ch: '2.2c', title: 'Plus-value professionnelle d\'un entrepreneur individuel', level: 2,
     make(r) {
       const n = r.pick([5, 8, 10]), l = r.int(3, 15) * k, V = l * n, kind = r.pick(['loss', 'ct', 'mix', 'mix']), y = r.int(kind === 'mix' ? 2 : 1, 4), cum = l * y, vnc = V - cum, p = kind === 'loss' ? vnc - r.int(1, Math.max(1, Math.floor(vnc / k / 3))) * k : kind === 'ct' ? vnc + Math.round(cum * r.int(20, 90) / 100 / 100) * 100 : V + r.int(1, 12) * k, pv = p - vnc, long = y >= 2, ct = !long || pv <= cum ? pv : cum, lt = pv - ct;
       return {
@@ -379,7 +379,7 @@ export default [
     },
   },
   {
-    id: 'g4-micro', ue: 4, ch: '2.2', title: 'Régime micro ou régime réel', level: 1,
+    id: 'g4-micro', ue: 4, ch: '2.2a', title: 'Régime micro ou régime réel', level: 1,
     make(r) {
       const [act, reg, max, ab] = r.pick(MICRO.regimes), ca = Math.round(max * r.int(45, 125) / 100 / 100) * 100, ch = Math.round(ca * (ab + r.int(-20, 15) / 100) / 100) * 100, can = ca <= max, micro = ca * (1 - ab), real = ca - ch, useMicro = can && micro < real;
       return {
@@ -396,7 +396,7 @@ export default [
     },
   },
   {
-    id: 'g4-enregistrement', ue: 4, ch: '2.4', title: 'Droits d\'enregistrement : fonds, parts sociales ou actions', level: 2,
+    id: 'g4-enregistrement', ue: 4, ch: '1.1b', title: 'Droits d\'enregistrement : fonds, parts sociales ou actions', level: 2,
     make(r) {
       const p = r.int(6, 60) * 10 * k, part = r.pick([0.4, 0.5, 0.6, 1]), pt = p * part, f = byBrackets(p, ENREGISTREMENT.fonds), ab = ENREGISTREMENT.abattementParts * part, s = Math.max(0, pt - ab) * ENREGISTREMENT.parts, a = pt * ENREGISTREMENT.actions;
       return {

@@ -15,7 +15,7 @@ export function normal(t) {
 
 export default [
   {
-    id: 'g11-centres', ue: 11, ch: '1.1', title: 'Centres d\'analyse avec prestations réciproques', level: 2,
+    id: 'g11-centres', ue: 11, ch: '2.3a', title: 'Centres d\'analyse avec prestations réciproques', level: 2,
     make(r) {
       const x = r.int(20, 60) * 1000, y = r.int(20, 60) * 1000, [ab, ba] = r.pick([[0.1, 0.2], [0.2, 0.1], [0.1, 0.1], [0.05, 0.2]]), PA = x - ba * y, PB = y - ab * x;
       const P = [r.int(20, 60), r.int(90, 200), r.int(30, 80)].map((v) => v * 1000), ka = [0.2, 0.5, 0.3 - ab], kb = [0.1, 0.6, 0.3 - ba], T = P.map((p, i) => p + ka[i] * x + kb[i] * y), uo = [r.int(20, 60) * 100, r.int(30, 80) * 100, r.int(10, 40) * 100], cu = T.map((t, i) => t / uo[i]);
@@ -34,7 +34,7 @@ export default [
     },
   },
   {
-    id: 'g11-stocks', ue: 11, ch: '1.1', title: 'Valorisation des stocks : CUMP et PEPS', level: 1,
+    id: 'g11-stocks', ue: 11, ch: '2.3a', title: 'Valorisation des stocks : CUMP et PEPS', level: 1,
     make(r) {
       const q0 = r.int(3, 9) * 100, p0 = r.int(80, 140) / 10, q1 = r.int(8, 20) * 100, p1 = roundTo(p0 + r.int(3, 18) / 10, 1), out = r.int(5, Math.floor((q0 + q1) / 100) - 2) * 100;
       const val = q0 * p0 + q1 * p1, cump = val / (q0 + q1), sf = q0 + q1 - out, peps = out <= q0 ? out * p0 : q0 * p0 + (out - q0) * p1;
@@ -52,7 +52,7 @@ export default [
     },
   },
   {
-    id: 'g11-cout-complet', ue: 11, ch: '1.1', title: 'Du coût d\'achat au résultat analytique', level: 2,
+    id: 'g11-cout-complet', ue: 11, ch: '2.3a', title: 'Du coût d\'achat au résultat analytique', level: 2,
     make(r) {
       const Q = r.int(8, 25) * 100, km = r.pick([1.5, 2, 2.5]), pm = r.int(60, 140) / 10, h = r.pick([0.4, 0.5, 0.75, 1]), th = r.int(24, 34), uo = r.int(14, 32), V = Q - r.int(0, 3) * 100, dist = r.int(3, 8), appro = r.int(5, 15) / 10;
       const ca = pm + appro, cp = km * ca + h * th + h * uo, cr = cp + dist, pv = Math.round(cr * r.int(94, 130) / 100), res = V * (pv - cr);
@@ -70,7 +70,7 @@ export default [
     },
   },
   {
-    id: 'g11-couts-partiels', ue: 11, ch: '1.2', title: 'Marge sur coûts spécifiques : faut-il abandonner un produit ?', level: 2,
+    id: 'g11-couts-partiels', ue: 11, ch: '2.3d', title: 'Marge sur coûts spécifiques : faut-il abandonner un produit ?', level: 2,
     make(r) {
       const names = ['A', 'B', 'C'], q = names.map(() => r.int(10, 40) * 100), p = names.map(() => r.int(40, 90)), v = p.map((x) => Math.round(x * r.int(50, 68) / 100)), mcv = q.map((x, i) => x * (p[i] - v[i]));
       const fs = mcv.map((m) => Math.round(m * r.int(25, 60) / 100 / 1000) * 1000), bad = r.int(0, 2), sunk = r.chance(0.4);
@@ -88,7 +88,7 @@ export default [
     },
   },
   {
-    id: 'g11-imputation', ue: 11, ch: '1.2', title: 'Imputation rationnelle des charges fixes', level: 1,
+    id: 'g11-imputation', ue: 11, ch: '2.3c', title: 'Imputation rationnelle des charges fixes', level: 1,
     make(r) {
       const N = r.int(10, 40) * 100, k = r.pick([0.7, 0.75, 0.8, 0.85, 0.9, 1.05, 1.1, 1.2]), R = Math.round(N * k), CF = r.int(30, 150) * 1000, cv = r.int(12, 45), imp = CF * k, d = CF - imp;
       return {
@@ -105,7 +105,7 @@ export default [
     },
   },
   {
-    id: 'g11-cout-marginal', ue: 11, ch: '1.2', title: 'Coût marginal, optimum technique et optimum économique', level: 3,
+    id: 'g11-cout-marginal', ue: 11, ch: '2.3e', title: 'Coût marginal, optimum technique et optimum économique', level: 3,
     make(r) {
       const a = r.pick([0.5, 1, 2]), q0 = r.int(20, 60), b = r.int(10, 40), c = a * q0 * q0, q1 = q0 + r.int(5, 25), p = 2 * a * q1 + b, C = (q) => a * q * q + b * q + c, B = p * q1 - C(q1);
       return {
@@ -121,7 +121,7 @@ export default [
     },
   },
   {
-    id: 'g11-commande', ue: 11, ch: '1.2', title: 'Accepter ou refuser une commande supplémentaire', level: 2,
+    id: 'g11-commande', ue: 11, ch: '2.3e', title: 'Accepter ou refuser une commande supplémentaire', level: 2,
     make(r) {
       const capa = r.int(30, 60) * 100, act = capa - r.int(6, 14) * 100, cv = r.int(20, 45), CF = r.int(40, 120) * 1000, pv = Math.round(cv * 1.9 + CF / act), n = r.int(3, 6) * 100, po = cv + r.int(-3, 14), sp = r.int(0, 5) * 1000, dr = n * (po - cv) - sp, cu = cv + CF / act;
       return {
@@ -138,7 +138,7 @@ export default [
     },
   },
   {
-    id: 'g11-abc', ue: 11, ch: '1.3', title: 'Coûts à base d\'activités (ABC)', level: 2,
+    id: 'g11-abc', ue: 11, ch: '2.3b', title: 'Coûts à base d\'activités (ABC)', level: 2,
     make(r) {
       const q = [r.int(40, 90) * 100, r.int(4, 12) * 100], lots = [r.int(5, 12), r.int(14, 30)], ref = [r.int(4, 10), r.int(12, 30)], mh = [r.pick([0.2, 0.25, 0.3]), r.pick([0.3, 0.4, 0.5])];
       const vol = [sum(lots), sum(ref), sum(q.map((x, i) => x * mh[i]))], cu = [r.int(250, 700), r.int(100, 400), r.int(18, 45)], tot = vol.map((v, i) => v * cu[i]);
@@ -158,7 +158,7 @@ export default [
     },
   },
   {
-    id: 'g11-cout-cible', ue: 11, ch: '1.3', title: 'Coût cible et effort de réduction', level: 1,
+    id: 'g11-cout-cible', ue: 11, ch: '4.2b', title: 'Coût cible et effort de réduction', level: 1,
     make(r) {
       const pttc = r.int(60, 300), ht = pttc / 1.2, m = r.int(12, 30) / 100, cible = ht * (1 - m), est = Math.round(cible * r.int(104, 125) / 100), gap = est - cible;
       return {
@@ -175,7 +175,7 @@ export default [
     },
   },
   {
-    id: 'g11-ecart-matiere', ue: 11, ch: '2.3', title: 'Écarts sur charges directes', level: 1,
+    id: 'g11-ecart-matiere', ue: 11, ch: '3.3b', title: 'Écarts sur charges directes', level: 1,
     make(r) {
       const Q = r.int(8, 30) * 100, qs = r.pick([1.2, 1.5, 2, 2.5]), ps = r.int(60, 180) / 10, qr = Math.round(Q * qs * r.int(94, 108) / 100), pr = roundTo(ps + r.int(-8, 8) / 10 || ps + 0.3, 1), pre = Q * qs * ps, reel = qr * pr, eq = (qr - Q * qs) * ps, ep = (pr - ps) * qr;
       return {
@@ -194,7 +194,7 @@ export default [
     },
   },
   {
-    id: 'g11-ecart-centre', ue: 11, ch: '2.3', title: 'Écarts sur charges indirectes d\'un centre', level: 3,
+    id: 'g11-ecart-centre', ue: 11, ch: '3.3b', title: 'Écarts sur charges indirectes d\'un centre', level: 3,
     make(r) {
       const An = r.int(20, 60) * 100, cv = r.int(6, 18), cf = r.int(8, 24), CF = An * cf, cs = cv + cf, uo = r.pick([0.5, 1, 2]), Ar = Math.round(An * r.pick([88, 90, 92, 95, 104, 106]) / 100), Q = Math.round(Ar * r.int(94, 104) / 100 / uo / 10) * 10, As = Q * uo;
       const bf = cv * Ar + CF, reel = Math.round(bf * r.int(96, 105) / 100 / 10) * 10, eb = reel - bf, ea = bf - Ar * cs, er = (Ar - As) * cs, g = reel - As * cs;
@@ -213,7 +213,7 @@ export default [
     },
   },
   {
-    id: 'g11-ecart-ca', ue: 11, ch: '2.3', title: 'Écart sur chiffre d\'affaires : prix, composition, volume', level: 3,
+    id: 'g11-ecart-ca', ue: 11, ch: '3.3a', title: 'Écart sur chiffre d\'affaires : prix, composition, volume', level: 3,
     make(r) {
       const qb = [r.int(10, 30) * 100, r.int(10, 30) * 100], pb = [r.int(20, 45), r.int(50, 90)], qr = qb.map((q) => Math.round(q * r.int(82, 118) / 100 / 10) * 10), pr = pb.map((p) => p + r.pick([-3, -2, -1, 1, 2, 3]));
       const CB = sum(qb.map((q, i) => q * pb[i])), CR = sum(qr.map((q, i) => q * pr[i])), CP = sum(qr.map((q, i) => q * pb[i])), Tb = sum(qb), Tr = sum(qr), pm = CB / Tb, pmr = CP / Tr, ep = CR - CP, ec = CP - pm * Tr, ev = (Tr - Tb) * pm;
@@ -233,7 +233,7 @@ export default [
     },
   },
   {
-    id: 'g11-prevision', ue: 11, ch: '2.2', title: 'Prévision des ventes : tendance et saisonnalité', level: 2,
+    id: 'g11-prevision', ue: 11, ch: '3.2a', title: 'Prévision des ventes : tendance et saisonnalité', level: 2,
     make(r) {
       const n = r.pick([5, 6]), a0 = r.int(4, 15), b0 = r.int(90, 220), y = Array.from({ length: n }, (_, i) => b0 + a0 * (i + 1) + r.int(-6, 6)), x = y.map((_, i) => i + 1), mx = sum(x) / n, my = sum(y) / n, sxy = sum(x.map((v, i) => v * y[i])), sxx = sum(x.map((v) => v * v)), a = (sxy - n * mx * my) / (sxx - n * mx * mx), b = my - a * mx, k = n + 1, t = a * k + b, cs = r.pick([0.75, 0.85, 1.1, 1.25, 1.4]);
       return {
@@ -251,7 +251,7 @@ export default [
     },
   },
   {
-    id: 'g11-wilson', ue: 11, ch: '2.2', title: 'Quantité économique de commande (modèle de Wilson)', level: 2,
+    id: 'g11-wilson', ue: 11, ch: '3.2d', title: 'Quantité économique de commande (modèle de Wilson)', level: 2,
     make(r) {
       const D = r.int(20, 90) * 100, cl = r.int(30, 90), pu = r.int(12, 60), tx = r.int(8, 15) / 100, cp = pu * tx, Q = Math.sqrt(2 * D * cl / cp), N = D / Q, cost = Math.sqrt(2 * D * cl * cp), days = r.int(5, 15), ss = r.int(1, 4) * 20, pc = D / 360 * days + ss;
       return {
@@ -268,7 +268,7 @@ export default [
     },
   },
   {
-    id: 'g11-programme', ue: 11, ch: '2.2', title: 'Programme de production optimal (deux contraintes)', level: 3,
+    id: 'g11-programme', ue: 11, ch: '3.2b', title: 'Programme de production optimal (deux contraintes)', level: 3,
     make(r) {
       const x = r.int(3, 9) * 10, y = r.int(3, 9) * 10, [a1, b1, a2, b2] = r.pick([[3, 1, 1, 2], [2, 1, 1, 3], [4, 2, 1, 2], [3, 2, 1, 2], [2, 1, 1, 2]]), H1 = a1 * x + b1 * y, H2 = a2 * x + b2 * y;
       // pente de la marge strictement comprise entre celles des deux contraintes : l'optimum est leur intersection
@@ -287,7 +287,7 @@ export default [
     },
   },
   {
-    id: 'g11-goulot', ue: 11, ch: '2.2', title: 'Choix des productions avec un goulot d\'étranglement', level: 2,
+    id: 'g11-goulot', ue: 11, ch: '3.2b', title: 'Choix des productions avec un goulot d\'étranglement', level: 2,
     make(r) {
       const n = ['A', 'B', 'C'];
       let m, h, k;
@@ -309,7 +309,7 @@ export default [
     },
   },
   {
-    id: 'g11-budget-production', ue: 11, ch: '2.2', title: 'Budget de production et d\'approvisionnement', level: 2,
+    id: 'g11-budget-production', ue: 11, ch: '3.1', title: 'Budget de production et d\'approvisionnement', level: 2,
     make(r) {
       const v = [r.int(8, 20), r.int(8, 20), r.int(8, 20)].map((x) => x * 100), p = r.pick([0.2, 0.25, 0.3, 0.5]), si = r.int(2, 5) * 100, sf1 = p * v[1], sf2 = p * v[2], q1 = v[0] + sf1 - si, q2 = v[1] + sf2 - sf1, km = r.pick([2, 3, 1.5]), smi = r.int(5, 12) * 100, smf = r.int(5, 12) * 100, ach = q1 * km + smf - smi, pm = r.int(4, 15);
       return {
@@ -325,7 +325,7 @@ export default [
     },
   },
   {
-    id: 'g11-cession', ue: 11, ch: '3.1', title: 'Prix de cession interne : zone de négociation', level: 3,
+    id: 'g11-cession', ue: 11, ch: '4.4b', title: 'Prix de cession interne : zone de négociation', level: 3,
     make(r) {
       const cA = r.int(20, 50), pA = cA + r.int(10, 30), full = r.chance(0.5), eco = r.int(1, 5), cB = r.int(15, 40), pB = cA + cB + r.int(12, 55), pe = pA + r.int(-4, 6), min = full ? pA - eco : cA, max = Math.min(pe, pB - cB), deal = max >= min;
       return {
@@ -341,7 +341,7 @@ export default [
     },
   },
   {
-    id: 'g11-loi-normale', ue: 11, ch: '2.2', title: 'Demande aléatoire et loi normale', level: 3,
+    id: 'g11-loi-normale', ue: 11, ch: '2.1b', title: 'Demande aléatoire et loi normale', level: 3,
     make(r) {
       const m = r.int(20, 80) * 100, s = r.int(2, 6) * 100, t = r.pick([-1.5, -1.2, -1, -0.8, -0.5, 0.5, 0.8, 1, 1.2]), sr = m + t * s, mu = r.int(8, 25), CF = sr * mu, p = 1 - normal(t), [z, lvl] = r.pick([[1.645, 95], [1.96, 97.5], [2.33, 99]]), stock = m + z * s, ts = [...new Set([0.5, 0.8, 1, 1.2, 1.5])];
       return {
@@ -357,7 +357,7 @@ export default [
     },
   },
   {
-    id: 'g11-masse-salariale', ue: 11, ch: '2.2', title: 'Masse salariale : effets niveau, masse et report', level: 2,
+    id: 'g11-masse-salariale', ue: 11, ch: '3.2e', title: 'Masse salariale : effets niveau, masse et report', level: 2,
     make(r) {
       const M0 = r.int(40, 150) * 12000, a = r.int(10, 30, 5) / 1000, b = r.int(10, 30, 5) / 1000, [m1, l1] = r.pick([[3, 'avril'], [2, 'mars'], [4, 'mai']]), [m2, l2] = r.pick([[9, 'octobre'], [8, 'septembre'], [6, 'juillet']]), s = M0 / 12, d = s * (1 + a) * (1 + b);
       const MN = m1 * s + (m2 - m1) * s * (1 + a) + (12 - m2) * d, niv = d / s - 1, mas = MN / M0 - 1, rep = 12 * d / MN - 1;

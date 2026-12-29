@@ -2,441 +2,217 @@
  "2": {
   "hours": 150,
   "parts": [
-   {
-    "id": "1",
-    "title": "Le contexte juridique",
-    "hours": 2
-   },
-   {
-    "id": "2",
-    "title": "Le cadre juridique du client",
-    "hours": 48
-   },
-   {
-    "id": "3",
-    "title": "Le cadre adapté à une situation professionnelle",
-    "hours": 85
-   },
-   {
-    "id": "4",
-    "title": "La responsabilité pénale dans les affaires",
-    "hours": 15
-   }
+   {"id": "1", "title": "Le contexte juridique", "hours": 2},
+   {"id": "2", "title": "Le cadre juridique du client", "hours": 48},
+   {"id": "3", "title": "Le cadre adapté à une situation professionnelle", "hours": 85},
+   {"id": "4", "title": "La responsabilité pénale dans les affaires", "hours": 15}
   ],
   "chapters": [
-   {
-    "id": "1.1",
-    "part": "1",
-    "title": "Les sources du droit des affaires",
-    "comp": [
-     "Distinguer les sources du droit des affaires."
-    ],
-    "notions": [
-     "Sources du droit des affaires",
-     "Influence du droit de l'Union européenne (à partir d'exemples)",
-     "Prérequis : contrat, responsabilité civile, commerçant"
-    ],
-    "limits": [
-     "Les grandes évolutions historiques des formes sociétaires et associatives."
-    ]
-   },
-   {
-    "id": "2.1a",
-    "part": "2",
-    "title": "Le contrat de société et sa validité",
-    "comp": [
-     "Vérifier les conditions de validité du contrat de société.",
-     "Déduire les conséquences de l'absence d'une condition de validité."
-    ],
-    "notions": [
-     "Définition du contrat de société (article 1832 du Code civil)",
-     "Conditions générales : consentement, capacité, contenu",
-     "Conditions propres : associés, apports, participation aux résultats, affectio societatis",
-     "Nullité non rétroactive",
-     "Société de fait"
-    ],
-    "limits": [
-     "La distinction entre nullité absolue et nullité relative.",
-     "La régularisation de la nullité.",
-     "La distinction entre société de fait et société créée de fait."
-    ]
-   },
-   {
-    "id": "2.1b",
-    "part": "2",
-    "title": "Les apports et le capital social",
-    "comp": [
-     "Appliquer le régime juridique de chaque type d'apport.",
-     "Mesurer l'influence du régime matrimonial de l'apporteur."
-    ],
-    "notions": [
-     "Transfert de propriété et démembrement",
-     "Formalités propres aux fonds de commerce, brevets, créances et immeubles",
-     "Apport de biens communs : information et revendication du conjoint",
-     "Capital social"
-    ],
-    "limits": [
-     "Les régimes matrimoniaux autres que le régime légal et la séparation de biens."
-    ]
-   },
-   {
-    "id": "2.2",
-    "part": "2",
-    "title": "La personnalité juridique de la société",
-    "comp": [
-     "Accomplir les formalités d'immatriculation.",
-     "Déduire les conséquences d'un acte conclu pendant l'immatriculation.",
-     "Repérer les attributs de la personne morale.",
-     "Apprécier les conséquences de la personnalité morale.",
-     "Caractériser une société sans personnalité juridique."
-    ],
-    "notions": [
-     "Constitution, immatriculation, publicité",
-     "Société en formation, reprise des actes",
-     "Dénomination, siège, nationalité, durée, objet, patrimoine",
-     "Capacité ; responsabilités civile, pénale et fiscale",
-     "Intérêt social (article 1833, alinéa 2, du Code civil)",
-     "Société de fait et société en participation"
-    ],
-    "limits": [
-     "La distinction entre société de fait et société créée de fait."
-    ]
-   },
-   {
-    "id": "2.3a",
-    "part": "2",
-    "title": "Le dirigeant de société",
-    "comp": [
-     "Analyser le statut et le rôle du dirigeant dans le fonctionnement de la société."
-    ],
-    "notions": [
-     "Mandat social, représentant légal, dirigeant de fait",
-     "Statut social : assimilé salarié ou travailleur non salarié",
-     "Nomination et cessation des fonctions : décès, démission, révocation, interdiction",
-     "Rémunération : décision et nature juridique",
-     "Pouvoirs vis-à-vis des tiers et des associés",
-     "Responsabilités civile, pénale et fiscale"
-    ],
-    "limits": [
-     "Les cas complexes de gérance majoritaire (cogérance, parts du conjoint et des enfants mineurs).",
-     "Le contenu du régime social (traité en UE 3).",
-     "Sur la rémunération : savoir seulement que ce n'est ni un salaire ni une convention réglementée."
-    ]
-   },
-   {
-    "id": "2.3b",
-    "part": "2",
-    "title": "Les associés : droits, obligations et abus",
-    "comp": [
-     "Analyser le rôle des associés dans le fonctionnement de la société.",
-     "Apprécier la conformité d'une décision à l'intérêt social et détecter un abus de majorité ou de minorité."
-    ],
-    "notions": [
-     "Droits politiques : information, participation, vote",
-     "Droits financiers : dividendes, réserves, boni, remboursement des apports",
-     "Bénéfice distribuable",
-     "Droits patrimoniaux : cession et transmission",
-     "Obligation aux dettes et contribution aux pertes",
-     "Abus de majorité, abus de minorité"
-    ],
-    "limits": [
-     "La location et le nantissement des parts ou actions."
-    ]
-   },
-   {
-    "id": "2.3c",
-    "part": "2",
-    "title": "Le commissaire aux comptes",
-    "comp": [
-     "Apprécier l'étendue du contrôle du commissaire aux comptes."
-    ],
-    "notions": [
-     "Nomination et durée du mandat",
-     "Missions et prérogatives",
-     "Responsabilités civile et disciplinaire"
-    ],
-    "limits": [
-     "Le détail des missions : il suffit de les énumérer."
-    ]
-   },
-   {
-    "id": "2.4",
-    "part": "2",
-    "title": "La transformation de la société",
-    "comp": [
-     "Analyser les étapes de la transformation.",
-     "Apprécier les effets de la transformation."
-    ],
-    "notions": [
-     "Modalités de décision",
-     "Commissaire à la transformation : désignation et rapport",
-     "Effets sur la personnalité juridique, les contrats, le mandat du dirigeant et la responsabilité des associés"
-    ],
-    "limits": [
-     "Les autres rôles du commissaire à la transformation.",
-     "Les effets sur le contrat de travail et les accords collectifs."
-    ]
-   },
-   {
-    "id": "2.5",
-    "part": "2",
-    "title": "La dissolution et la liquidation",
-    "comp": [
-     "Expliquer le processus de dissolution et de liquidation.",
-     "Apprécier les effets de la dissolution et de la liquidation."
-    ],
-    "notions": [
-     "Causes de dissolution",
-     "Étapes, nomination et rôle du liquidateur",
-     "Responsabilité civile du liquidateur",
-     "Effets sur la personnalité morale, le mandat social et les créanciers",
-     "Boni et mali de liquidation, reprise des apports"
-    ],
-    "limits": [
-     "La responsabilité pénale du liquidateur.",
-     "Les procédures collectives."
-    ]
-   },
-   {
-    "id": "3.1",
-    "part": "3",
-    "title": "Le fonds de commerce et le bail commercial",
-    "comp": [
-     "Repérer les éléments constitutifs du fonds de commerce.",
-     "Expliquer le fonctionnement d'un contrat de bail commercial."
-    ],
-    "notions": [
-     "Fonds de commerce : notion et composition",
-     "Conditions d'application du statut des baux commerciaux",
-     "Déspécialisation",
-     "Droit au renouvellement",
-     "Révision du loyer",
-     "Fin du contrat"
-    ],
-    "limits": [
-     "Les actes de commerce (traités en UE 1).",
-     "La distinction entre prorogation et renouvellement."
-    ]
-   },
-   {
-    "id": "3.2a",
-    "part": "3",
-    "title": "La société en nom collectif (SNC)",
-    "comp": [
-     "Analyser les règles de fonctionnement des sociétés commerciales."
-    ],
-    "notions": [
-     "Associés commerçants, responsabilité indéfinie et solidaire",
-     "Gérance, décisions collectives",
-     "Cession des parts",
-     "Causes de dissolution propres à la SNC"
-    ]
-   },
-   {
-    "id": "3.2b",
-    "part": "3",
-    "title": "La SARL et l'EURL",
-    "comp": [
-     "Analyser les règles de fonctionnement des sociétés commerciales."
-    ],
-    "notions": [
-     "Gérance : nomination, révocation, pouvoirs, rémunération, cumul avec un contrat de travail",
-     "Décisions collectives et majorités",
-     "Droits des associés : information, alerte, questions, expertise de gestion",
-     "Cession de parts et agrément",
-     "Particularités de l'associé unique"
-    ],
-    "limits": [
-     "Le droit de retrait des associés."
-    ]
-   },
-   {
-    "id": "3.2c",
-    "part": "3",
-    "title": "La société anonyme (SA)",
-    "comp": [
-     "Analyser les règles de fonctionnement des sociétés commerciales."
-    ],
-    "notions": [
-     "Conseil d'administration, président, directeur général",
-     "Directoire et conseil de surveillance",
-     "Cumuls : mandats sociaux, mandat et contrat de travail",
-     "Assemblées : quorum et majorité",
-     "Droits des actionnaires : questions, résolutions, alerte, expertise de gestion"
-    ],
-    "limits": [
-     "Les sociétés cotées.",
-     "Les pactes d'associés (traités en DSCG).",
-     "Les exceptions de cumul liées aux filiales."
-    ]
-   },
-   {
-    "id": "3.2d",
-    "part": "3",
-    "title": "La SAS et la SASU",
-    "comp": [
-     "Analyser les règles de fonctionnement des sociétés commerciales."
-    ],
-    "notions": [
-     "Liberté statutaire, président, autres dirigeants",
-     "Décisions collectives obligatoires",
-     "Clauses d'agrément, de préemption, d'inaliénabilité et d'exclusion",
-     "Particularités de l'associé unique"
-    ],
-    "limits": [
-     "Les pactes d'associés (traités en DSCG).",
-     "Le droit de retrait des associés."
-    ]
-   },
-   {
-    "id": "3.2e",
-    "part": "3",
-    "title": "Conventions avec les dirigeants et publicité des comptes",
-    "comp": [
-     "Appliquer la procédure de contrôle des conventions.",
-     "Respecter les obligations de dépôt et de publication des comptes."
-    ],
-    "notions": [
-     "Conventions interdites, réglementées, libres",
-     "Dépôt des comptes annuels, dépôt simplifié",
-     "Confidentialité totale ou partielle",
-     "Sanctions du défaut de dépôt"
-    ]
-   },
-   {
-    "id": "3.2f",
-    "part": "3",
-    "title": "Sociétés civiles, associations et coopératives",
-    "comp": [
-     "Expliquer l'utilité des autres formes sociétaires et groupements."
-    ],
-    "notions": [
-     "Société civile de droit commun",
-     "Contexte libéral : SCM, SCP, SEL",
-     "Contexte agricole : GAEC, EARL",
-     "Économie sociale et solidaire : association et activité économique, sociétés coopératives"
-    ],
-    "limits": [
-     "Le fonctionnement de ces groupements.",
-     "Les GIE et GEIE (traités en DSCG).",
-     "Les associations reconnues d'utilité publique ou agréées."
-    ]
-   },
-   {
-    "id": "3.2g",
-    "part": "3",
-    "title": "Choisir la forme juridique adaptée",
-    "comp": [
-     "Conseiller la forme juridique la plus adaptée à une situation."
-    ],
-    "notions": [
-     "Critères : responsabilité, nombre d'associés, capital, statut du dirigeant, fiscalité, transmission",
-     "Transformation et dissolution propres à chaque forme"
-    ]
-   },
-   {
-    "id": "3.3a",
-    "part": "3",
-    "title": "Augmenter ou réduire le capital",
-    "comp": [
-     "Expliquer les processus d'augmentation et de réduction du capital et leur utilité."
-    ],
-    "notions": [
-     "Actions, actions de préférence, parts sociales",
-     "Augmentation par apports, incorporation de réserves, compensation de créances",
-     "Droit préférentiel de souscription, droit d'attribution, prime d'émission",
-     "Intervention du commissaire aux comptes",
-     "Capitaux propres inférieurs à la moitié du capital"
-    ],
-    "limits": [
-     "Le calcul de la prime d'émission.",
-     "Le rachat par la société de ses propres actions (traité en UE 10).",
-     "Les droits des créanciers.",
-     "Le financement participatif."
-    ]
-   },
-   {
-    "id": "3.3b",
-    "part": "3",
-    "title": "L'emprunt obligataire et le choix du financement",
-    "comp": [
-     "Expliquer l'émission d'un emprunt obligataire et son utilité.",
-     "Comparer les modalités juridiques des modes de financement."
-    ],
-    "notions": [
-     "Contrat d'émission : intérêts, remboursement",
-     "Décision et conditions d'émission",
-     "Création de la masse des obligataires",
-     "Intervention du commissaire aux comptes",
-     "Capital ou emprunt obligataire : comparer"
-    ],
-    "limits": [
-     "Les titres complexes (OCA, ORA, BSA, BSPCE).",
-     "Les formalités auprès de l'AMF.",
-     "Le fonctionnement de la masse des obligataires.",
-     "Les autres modes de financement."
-    ]
-   },
-   {
-    "id": "4.1",
-    "part": "4",
-    "title": "La procédure pénale et les personnes responsables",
-    "comp": [
-     "Déterminer les grandes étapes de la procédure pénale.",
-     "Identifier la personne responsable pénalement."
-    ],
-    "notions": [
-     "Action civile et action publique",
-     "Opportunité des poursuites",
-     "Jugement, voies de recours, individualisation des peines",
-     "Parquet et juge d'instruction",
-     "Procès équitable, présomption d'innocence, contradictoire",
-     "Auteur (personne physique, personne morale) et complice"
-    ],
-    "limits": [
-     "Les officiers de police judiciaire.",
-     "Les procédures alternatives au procès.",
-     "La tentative d'infraction."
-    ]
-   },
-   {
-    "id": "4.2a",
-    "part": "4",
-    "title": "Abus de confiance, escroquerie, faux et recel",
-    "comp": [
-     "Qualifier les éléments constitutifs d'une infraction dans une situation donnée."
-    ],
-    "notions": [
-     "Abus de confiance",
-     "Escroquerie",
-     "Faux et usage de faux",
-     "Recel"
-    ],
-    "limits": [
-     "Les numéros des articles.",
-     "Le montant des peines."
-    ]
-   },
-   {
-    "id": "4.2b",
-    "part": "4",
-    "title": "Infractions propres aux sociétés et au commissaire aux comptes",
-    "comp": [
-     "Qualifier les éléments constitutifs d'une infraction dans une situation donnée."
-    ],
-    "notions": [
-     "Abus de biens et du crédit de la société",
-     "Distribution de dividendes fictifs",
-     "Comptes annuels ne donnant pas une image fidèle",
-     "Majoration frauduleuse des apports en nature",
-     "Infractions commises par le commissaire aux comptes : exercice illégal, violation du secret, informations mensongères, non-révélation",
-     "Infractions à son égard : obstacle au contrôle, défaut de désignation, défaut de convocation"
-    ],
-    "limits": [
-     "Les numéros des articles.",
-     "Le montant des peines."
-    ]
-   }
+   {"id": "1.1", "part": "1", "title": "Les sources du droit des affaires", "comp": ["Distinguer les sources du droit des affaires."], "notions": ["Sources du droit des affaires", "Influence du droit de l'Union européenne (à partir d'exemples)", "Prérequis : contrat, responsabilité civile, commerçant"], "limits": ["Les grandes évolutions historiques des formes sociétaires et associatives."]},
+   {"id": "2.1a", "part": "2", "title": "Le contrat de société et sa validité", "comp": ["Vérifier les conditions de validité du contrat de société.", "Déduire les conséquences de l'absence d'une condition de validité."], "notions": ["Définition du contrat de société (article 1832 du Code civil)", "Conditions générales : consentement, capacité, contenu", "Conditions propres : associés, apports, participation aux résultats, affectio societatis", "Nullité non rétroactive", "Société de fait"], "limits": ["La distinction entre nullité absolue et nullité relative.", "La régularisation de la nullité.", "La distinction entre société de fait et société créée de fait."]},
+   {"id": "2.1b", "part": "2", "title": "Les apports et le capital social", "comp": ["Appliquer le régime juridique de chaque type d'apport.", "Mesurer l'influence du régime matrimonial de l'apporteur."], "notions": ["Transfert de propriété et démembrement", "Formalités propres aux fonds de commerce, brevets, créances et immeubles", "Apport de biens communs : information et revendication du conjoint", "Capital social"], "limits": ["Les régimes matrimoniaux autres que le régime légal et la séparation de biens."]},
+   {"id": "2.2", "part": "2", "title": "La personnalité juridique de la société", "comp": ["Accomplir les formalités d'immatriculation.", "Déduire les conséquences d'un acte conclu pendant l'immatriculation.", "Repérer les attributs de la personne morale.", "Apprécier les conséquences de la personnalité morale.", "Caractériser une société sans personnalité juridique."], "notions": ["Constitution, immatriculation, publicité", "Société en formation, reprise des actes", "Dénomination, siège, nationalité, durée, objet, patrimoine", "Capacité ; responsabilités civile, pénale et fiscale", "Intérêt social (article 1833, alinéa 2, du Code civil)", "Société de fait et société en participation"], "limits": ["La distinction entre société de fait et société créée de fait."]},
+   {"id": "2.3a", "part": "2", "title": "Le dirigeant de société", "comp": ["Analyser le statut et le rôle du dirigeant dans le fonctionnement de la société."], "notions": ["Mandat social, représentant légal, dirigeant de fait", "Statut social : assimilé salarié ou travailleur non salarié", "Nomination et cessation des fonctions : décès, démission, révocation, interdiction", "Rémunération : décision et nature juridique", "Pouvoirs vis-à-vis des tiers et des associés", "Responsabilités civile, pénale et fiscale"], "limits": ["Les cas complexes de gérance majoritaire (cogérance, parts du conjoint et des enfants mineurs).", "Le contenu du régime social (traité en UE 3).", "Sur la rémunération : savoir seulement que ce n'est ni un salaire ni une convention réglementée."]},
+   {"id": "2.3b", "part": "2", "title": "Les associés : droits, obligations et abus", "comp": ["Analyser le rôle des associés dans le fonctionnement de la société.", "Apprécier la conformité d'une décision à l'intérêt social et détecter un abus de majorité ou de minorité."], "notions": ["Droits politiques : information, participation, vote", "Droits financiers : dividendes, réserves, boni, remboursement des apports", "Bénéfice distribuable", "Droits patrimoniaux : cession et transmission", "Obligation aux dettes et contribution aux pertes", "Abus de majorité, abus de minorité"], "limits": ["La location et le nantissement des parts ou actions."]},
+   {"id": "2.3c", "part": "2", "title": "Le commissaire aux comptes", "comp": ["Apprécier l'étendue du contrôle du commissaire aux comptes."], "notions": ["Nomination et durée du mandat", "Missions et prérogatives", "Responsabilités civile et disciplinaire"], "limits": ["Le détail des missions : il suffit de les énumérer."]},
+   {"id": "2.4", "part": "2", "title": "La transformation de la société", "comp": ["Analyser les étapes de la transformation.", "Apprécier les effets de la transformation."], "notions": ["Modalités de décision", "Commissaire à la transformation : désignation et rapport", "Effets sur la personnalité juridique, les contrats, le mandat du dirigeant et la responsabilité des associés"], "limits": ["Les autres rôles du commissaire à la transformation.", "Les effets sur le contrat de travail et les accords collectifs."]},
+   {"id": "2.5", "part": "2", "title": "La dissolution et la liquidation", "comp": ["Expliquer le processus de dissolution et de liquidation.", "Apprécier les effets de la dissolution et de la liquidation."], "notions": ["Causes de dissolution", "Étapes, nomination et rôle du liquidateur", "Responsabilité civile du liquidateur", "Effets sur la personnalité morale, le mandat social et les créanciers", "Boni et mali de liquidation, reprise des apports"], "limits": ["La responsabilité pénale du liquidateur.", "Les procédures collectives."]},
+   {"id": "3.1", "part": "3", "title": "Le fonds de commerce et le bail commercial", "comp": ["Repérer les éléments constitutifs du fonds de commerce.", "Expliquer le fonctionnement d'un contrat de bail commercial."], "notions": ["Fonds de commerce : notion et composition", "Conditions d'application du statut des baux commerciaux", "Déspécialisation", "Droit au renouvellement", "Révision du loyer", "Fin du contrat"], "limits": ["Les actes de commerce (traités en UE 1).", "La distinction entre prorogation et renouvellement."]},
+   {"id": "3.2a", "part": "3", "title": "La société en nom collectif (SNC)", "comp": ["Analyser les règles de fonctionnement des sociétés commerciales."], "notions": ["Associés commerçants, responsabilité indéfinie et solidaire", "Gérance, décisions collectives", "Cession des parts", "Causes de dissolution propres à la SNC"]},
+   {"id": "3.2b", "part": "3", "title": "La SARL et l'EURL", "comp": ["Analyser les règles de fonctionnement des sociétés commerciales."], "notions": ["Gérance : nomination, révocation, pouvoirs, rémunération, cumul avec un contrat de travail", "Décisions collectives et majorités", "Droits des associés : information, alerte, questions, expertise de gestion", "Cession de parts et agrément", "Particularités de l'associé unique"], "limits": ["Le droit de retrait des associés."]},
+   {"id": "3.2c", "part": "3", "title": "La société anonyme (SA)", "comp": ["Analyser les règles de fonctionnement des sociétés commerciales."], "notions": ["Conseil d'administration, président, directeur général", "Directoire et conseil de surveillance", "Cumuls : mandats sociaux, mandat et contrat de travail", "Assemblées : quorum et majorité", "Droits des actionnaires : questions, résolutions, alerte, expertise de gestion"], "limits": ["Les sociétés cotées.", "Les pactes d'associés (traités en DSCG).", "Les exceptions de cumul liées aux filiales."]},
+   {"id": "3.2d", "part": "3", "title": "La SAS et la SASU", "comp": ["Analyser les règles de fonctionnement des sociétés commerciales."], "notions": ["Liberté statutaire, président, autres dirigeants", "Décisions collectives obligatoires", "Clauses d'agrément, de préemption, d'inaliénabilité et d'exclusion", "Particularités de l'associé unique"], "limits": ["Les pactes d'associés (traités en DSCG).", "Le droit de retrait des associés."]},
+   {"id": "3.2e", "part": "3", "title": "Conventions avec les dirigeants et publicité des comptes", "comp": ["Appliquer la procédure de contrôle des conventions.", "Respecter les obligations de dépôt et de publication des comptes."], "notions": ["Conventions interdites, réglementées, libres", "Dépôt des comptes annuels, dépôt simplifié", "Confidentialité totale ou partielle", "Sanctions du défaut de dépôt"]},
+   {"id": "3.2f", "part": "3", "title": "Sociétés civiles, associations et coopératives", "comp": ["Expliquer l'utilité des autres formes sociétaires et groupements."], "notions": ["Société civile de droit commun", "Contexte libéral : SCM, SCP, SEL", "Contexte agricole : GAEC, EARL", "Économie sociale et solidaire : association et activité économique, sociétés coopératives"], "limits": ["Le fonctionnement de ces groupements.", "Les GIE et GEIE (traités en DSCG).", "Les associations reconnues d'utilité publique ou agréées."]},
+   {"id": "3.2g", "part": "3", "title": "Choisir la forme juridique adaptée", "comp": ["Conseiller la forme juridique la plus adaptée à une situation."], "notions": ["Critères : responsabilité, nombre d'associés, capital, statut du dirigeant, fiscalité, transmission", "Transformation et dissolution propres à chaque forme"]},
+   {"id": "3.3a", "part": "3", "title": "Augmenter ou réduire le capital", "comp": ["Expliquer les processus d'augmentation et de réduction du capital et leur utilité."], "notions": ["Actions, actions de préférence, parts sociales", "Augmentation par apports, incorporation de réserves, compensation de créances", "Droit préférentiel de souscription, droit d'attribution, prime d'émission", "Intervention du commissaire aux comptes", "Capitaux propres inférieurs à la moitié du capital"], "limits": ["Le calcul de la prime d'émission.", "Le rachat par la société de ses propres actions (traité en UE 10).", "Les droits des créanciers.", "Le financement participatif."]},
+   {"id": "3.3b", "part": "3", "title": "L'emprunt obligataire et le choix du financement", "comp": ["Expliquer l'émission d'un emprunt obligataire et son utilité.", "Comparer les modalités juridiques des modes de financement."], "notions": ["Contrat d'émission : intérêts, remboursement", "Décision et conditions d'émission", "Création de la masse des obligataires", "Intervention du commissaire aux comptes", "Capital ou emprunt obligataire : comparer"], "limits": ["Les titres complexes (OCA, ORA, BSA, BSPCE).", "Les formalités auprès de l'AMF.", "Le fonctionnement de la masse des obligataires.", "Les autres modes de financement."]},
+   {"id": "4.1", "part": "4", "title": "La procédure pénale et les personnes responsables", "comp": ["Déterminer les grandes étapes de la procédure pénale.", "Identifier la personne responsable pénalement."], "notions": ["Action civile et action publique", "Opportunité des poursuites", "Jugement, voies de recours, individualisation des peines", "Parquet et juge d'instruction", "Procès équitable, présomption d'innocence, contradictoire", "Auteur (personne physique, personne morale) et complice"], "limits": ["Les officiers de police judiciaire.", "Les procédures alternatives au procès.", "La tentative d'infraction."]},
+   {"id": "4.2a", "part": "4", "title": "Abus de confiance, escroquerie, faux et recel", "comp": ["Qualifier les éléments constitutifs d'une infraction dans une situation donnée."], "notions": ["Abus de confiance", "Escroquerie", "Faux et usage de faux", "Recel"], "limits": ["Les numéros des articles.", "Le montant des peines."]},
+   {"id": "4.2b", "part": "4", "title": "Infractions propres aux sociétés et au commissaire aux comptes", "comp": ["Qualifier les éléments constitutifs d'une infraction dans une situation donnée."], "notions": ["Abus de biens et du crédit de la société", "Distribution de dividendes fictifs", "Comptes annuels ne donnant pas une image fidèle", "Majoration frauduleuse des apports en nature", "Infractions commises par le commissaire aux comptes : exercice illégal, violation du secret, informations mensongères, non-révélation", "Infractions à son égard : obstacle au contrôle, défaut de désignation, défaut de convocation"], "limits": ["Les numéros des articles.", "Le montant des peines."]}
+  ]
+ },
+ "4": {
+  "hours": 150,
+  "parts": [
+   {"id": "1", "title": "Accompagner le contribuable dans son environnement fiscal", "hours": 25},
+   {"id": "2", "title": "Conduire les obligations fiscales du cycle d'exploitation d'une entreprise", "hours": 95},
+   {"id": "3", "title": "Conduire les obligations fiscales de la personne physique et de sa famille", "hours": 30}
+  ],
+  "chapters": [
+   {"id": "1.1a", "part": "1", "title": "Les sources du droit fiscal et l'éthique", "comp": ["Appréhender le cadre normatif fiscal."], "notions": ["Principales sources et hiérarchie des normes supranationales et internes", "Lois de finances", "Éthique : CGI, LPF, loi Sapin II (2016), loi relative à la lutte contre la fraude (2018)"], "limits": ["L'étude des conventions internationales."]},
+   {"id": "1.1b", "part": "1", "title": "Panorama des impôts et des taxes", "comp": ["Identifier les impôts et taxes, et les contribuables."], "notions": ["Pour chaque impôt : champ d'application, personnes imposables, assiette, principe de liquidation, paiement", "Impôts de l'activité : IS, IR, TVA", "Impôts du patrimoine : taxe foncière, taxe d'habitation, IFI, contribution économique territoriale (CET)", "Taxe sur les salaires, taxes sur les véhicules de tourisme (CO2), taxe d'apprentissage", "Prélèvements sociaux", "Droits d'enregistrement : cession d'immeuble hors TVA et cession de fonds de commerce"], "limits": ["Les entités publiques et les associations.", "Les autres droits d'enregistrement (parts sociales, donations, successions)."]},
+   {"id": "1.1c", "part": "1", "title": "L'administration fiscale et le contrôle fiscal", "comp": ["Identifier la structure et le rôle de l'administration fiscale."], "notions": ["Administration centrale et locale : SIE et SIP, partenaires de proximité", "Contrôle sur pièces, examen de comptabilité, vérification de comptabilité", "Droits et obligations du contribuable", "Proposition de rectification", "Recours amiables et contentieux"], "limits": ["Le rescrit fiscal."]},
+   {"id": "1.2", "part": "1", "title": "L'agenda fiscal et la veille", "comp": ["Appréhender l'importance de l'agenda fiscal et compléter un agenda.", "Effectuer une veille documentaire."], "notions": ["Échéances de TVA et d'IS, plus une taxe au maximum", "Coût du non-respect des délais (TVA et IS) : intérêts de retard et majorations", "Sources officielles et documentation professionnelle"]},
+   {"id": "2.1a", "part": "2", "title": "TVA : mécanisme, champ d'application, territorialité", "comp": ["Appréhender le mécanisme de la TVA.", "Déterminer le champ d'application et la territorialité de la TVA."], "notions": ["Opérations imposables, exonérées, hors champ, imposables sur option", "Assujettis redevables, assujettis exonérés, non-assujettis", "Règles de territorialité (biens et services)"], "limits": ["Les prestations immatérielles dans un cadre international.", "Le régime des personnes bénéficiant d'un régime dérogatoire et les transports internationaux."]},
+   {"id": "2.1b", "part": "2", "title": "La TVA exigible", "comp": ["Caractériser, analyser et justifier le traitement des opérations en matière de TVA exigible."], "notions": ["Base imposable et taux", "Livraisons de biens et prestations de services : fait générateur, exigibilité, option pour les débits", "Livraisons intracommunautaires, ventes à distance, exportations, acquisitions et importations", "Prestations de services : immeubles, location de moyens de transport de courte durée", "Biens usagés, livraisons à soi-même, locations d'immeubles nus à usage professionnel", "Opérations immobilières : cessions"], "limits": ["Les emballages consignés.", "L'autoliquidation sur la sous-traitance de travaux immobiliers."]},
+   {"id": "2.1c", "part": "2", "title": "La TVA déductible et ses régularisations", "comp": ["Caractériser, analyser et justifier le traitement des opérations en matière de TVA déductible."], "notions": ["Conditions de fond et de forme du droit à déduction", "Exclusions totales ou partielles", "Régularisations globales sur les immobilisations, du côté du cédant"], "limits": ["Les changements d'affectation et de régime.", "Les conséquences pour le cessionnaire."]},
+   {"id": "2.1d", "part": "2", "title": "Assujettis et redevables partiels", "comp": ["Caractériser, analyser et justifier le traitement des opérations dans le cadre d'un régime partiel."], "notions": ["Assujetti partiel et redevable partiel", "Coefficients d'assujettissement, de taxation, d'admission ; coefficient de déduction provisoire puis définitif", "Régularisations annuelles et globales"]},
+   {"id": "2.1e", "part": "2", "title": "Déclarer et payer la TVA, choisir les débits", "comp": ["Analyser le processus de liquidation de la TVA en régime réel normal.", "Établir une analyse préalable à l'option pour les débits."], "notions": ["Régimes d'imposition et options", "Liquidation mensuelle ou trimestrielle, structure de la déclaration", "Solde, recouvrement, crédit de TVA", "Conséquences de l'option : organisation du travail, collecte des données, trésorerie"], "limits": ["La connaissance des seuils de chiffre d'affaires."]},
+   {"id": "2.2a", "part": "2", "title": "Les BIC : activités, personnes et régimes", "comp": ["Repérer les activités et les personnes relevant du régime des BIC."], "notions": ["Nature de l'activité, personnes physiques et morales concernées, options", "Régimes d'imposition (micro, réel)"]},
+   {"id": "2.2b", "part": "2", "title": "Du résultat comptable au résultat fiscal (BIC)", "comp": ["Établir le résultat imposable d'une entreprise individuelle en régime réel."], "notions": ["Produits imposables et non imposables", "Charges déductibles et non déductibles", "Écarts de conversion actif et passif", "Amortissements différés (linéaire, dégressif), amortissements dérogatoires, provision pour hausse des prix"], "limits": ["Les abandons de créances.", "Le rattrapage des amortissements différés par étalement.", "La formule de la provision pour hausse des prix."]},
+   {"id": "2.2c", "part": "2", "title": "Les plus et moins-values professionnelles", "comp": ["Qualifier et imposer les plus ou moins-values à court et à long terme."], "notions": ["Qualification court terme / long terme et compensation", "Régimes particuliers : titres, produits de la propriété industrielle, indemnités de sinistre"], "limits": ["Le ratio nexus, les cessions de contrats de crédit-bail.", "Les exonérations de plus-values des PME."]},
+   {"id": "2.2d", "part": "2", "title": "Le résultat fiscal des sociétés soumises à l'IR", "comp": ["Adapter la détermination et l'imposition du résultat dans un cadre sociétaire."], "notions": ["Résultat fiscal dit « commun » au niveau de la société", "Quote-part de résultat et de plus-value à long terme de chaque associé"]},
+   {"id": "2.3a", "part": "2", "title": "L'IS : champ d'application et territorialité", "comp": ["Repérer les formes juridiques éligibles au régime de l'IS."], "notions": ["Personnes morales imposables de droit et sur option", "Territorialité : grands principes"], "limits": ["Les conventions internationales."]},
+   {"id": "2.3b", "part": "2", "title": "Le résultat fiscal à l'IS", "comp": ["Établir le résultat imposable.", "Établir les produits imposables issus d'opérations spécifiques (PVLT, brevets, OPCVM)."], "notions": ["Produits financiers, régime des sociétés mères et filiales", "Rémunérations des dirigeants et des administrateurs, comptes courants d'associés, abandon de créance financier", "Plus-values, expropriation et sinistre, cession ou concession de brevets", "Titres d'OPCVM : écarts d'évaluation et cessions"], "limits": ["Les dividendes de sociétés étrangères.", "La limitation générale des charges financières nettes.", "Le calcul du ratio nexus."]},
+   {"id": "2.3c", "part": "2", "title": "Liquider et payer l'IS", "comp": ["Liquider l'impôt et gérer son paiement."], "notions": ["IS brut, impôt sur les plus-values à long terme, réductions et crédits d'impôt, IS net", "Acomptes et solde, résultat net comptable", "Lecture des imprimés fiscaux (détermination du résultat, plus-values)"], "limits": ["Les contributions additionnelles et exceptionnelles, le dernier acompte des très grandes entreprises.", "Les échéanciers avec des déficits en N−1 ou N−2."]},
+   {"id": "2.4a", "part": "2", "title": "Gérer un déficit fiscal", "comp": ["Expliquer l'imputation du déficit BIC sur le revenu du foyer.", "Proposer des solutions de gestion du déficit à l'IS."], "notions": ["Déficit BIC professionnel et non professionnel", "Report en avant, option pour le report en arrière et imprimé correspondant"], "limits": ["Les déficits BNC et BA.", "Le report en arrière sur un bénéfice payé par des crédits d'impôt."]},
+   {"id": "2.4b", "part": "2", "title": "IR ou IS, salaire ou dividendes", "comp": ["Identifier les impacts des régimes d'imposition sur l'entité et les personnes liées."], "notions": ["Imposition des résultats à l'IR et à l'IS", "Imposition personnelle des dirigeants : salaires, dividendes, intérêts de comptes courants, rémunération d'administrateur", "Étude d'un arbitrage entre salaire et dividendes"]},
+   {"id": "3.1a", "part": "3", "title": "Le foyer fiscal et le quotient familial", "comp": ["Déterminer le périmètre de l'impôt sur le revenu."], "notions": ["Caractéristiques de l'IR, territorialité et domicile fiscal", "Personnes rattachées de droit et sur option", "Quotient familial et son impact"], "limits": ["Les conventions internationales.", "Le rattachement d'enfants majeurs autres que célibataires."]},
+   {"id": "3.1b", "part": "3", "title": "Les revenus d'activité", "comp": ["Déterminer les revenus nets catégoriels des activités professionnelles."], "notions": ["Traitements et salaires, rémunération des dirigeants", "BIC, BNC, bénéfices agricoles"], "limits": ["Le bénéfice agricole hors régime micro-BA."]},
+   {"id": "3.1c", "part": "3", "title": "Les revenus du capital et des locations", "comp": ["Déterminer les revenus nets catégoriels non professionnels."], "notions": ["Revenus de capitaux mobiliers : prélèvement forfaitaire ou option pour le barème, CSG déductible", "Revenus fonciers : micro-foncier et réel", "Locations meublées non professionnelles (LMNP)"], "limits": ["Les locations meublées professionnelles."]},
+   {"id": "3.1d", "part": "3", "title": "Les plus-values des particuliers", "comp": ["Déterminer les plus-values immobilières et mobilières."], "notions": ["Plus-values immobilières : exonérations, abattements, imposition", "Plus-values mobilières"], "limits": ["Les plus-values sur biens meubles.", "La taxe sur les plus-values immobilières élevées."]},
+   {"id": "3.1e", "part": "3", "title": "Calculer l'impôt sur le revenu", "comp": ["Déterminer le revenu brut global, le revenu net global et le revenu imposable.", "Calculer l'IR et simuler les options."], "notions": ["Déficits catégoriels (avec documentation), charges déductibles du revenu global", "Barème, quotient familial et plafonnement", "Réductions et crédits d'impôt courants", "Choix des options au niveau des revenus et du foyer, déclaration d'IR"], "limits": ["La décote, les contributions supplémentaires.", "La connaissance par cœur des modalités d'imputation des déficits."]},
+   {"id": "3.1f", "part": "3", "title": "Le prélèvement à la source", "comp": ["Expliquer le processus de recouvrement de l'IR."], "notions": ["Champ d'application : salaires, revenus fonciers, revenus des indépendants", "Retenue à la source et acomptes contemporains", "Régularisation"]},
+   {"id": "3.2", "part": "3", "title": "Les prélèvements sociaux", "comp": ["Repérer le champ d'application des prélèvements sociaux.", "Expliquer leurs modalités de recouvrement."], "notions": ["Prélèvements sur les revenus d'activité, du capital, les plus-values", "Recouvrement : salaires, revenus de capitaux mobiliers, plus-values"], "limits": ["Les revenus de remplacement."]},
+   {"id": "3.3", "part": "3", "title": "L'impôt sur la fortune immobilière", "comp": ["Identifier les critères d'imposition et l'assiette.", "Appliquer le mécanisme de calcul, déclarer et payer l'impôt."], "notions": ["Personnes imposables, foyer fiscal IFI", "Assiette, biens exonérés, biens professionnels, dettes déductibles", "Barème, plafonnement, déclaration et paiement"], "limits": ["La territorialité et la décote.", "Le calcul du ratio immobilier (il est fourni, mais il faut savoir l'expliquer)."]}
+  ]
+ },
+ "6": {
+  "hours": 150,
+  "parts": [
+   {"id": "1", "title": "Diagnostiquer la situation financière et extra-financière", "hours": 62},
+   {"id": "2", "title": "Concevoir la politique d'investissement", "hours": 34},
+   {"id": "3", "title": "Optimiser la politique de financement", "hours": 36},
+   {"id": "4", "title": "Gérer la trésorerie à court terme", "hours": 18}
+  ],
+  "chapters": [
+   {"id": "1.1", "part": "1", "title": "La démarche de diagnostic", "comp": ["Expliciter le caractère multidimensionnel du diagnostic d'entreprise.", "Interpréter les états financiers dans l'espace et dans le temps.", "Identifier les parties prenantes du diagnostic, discuter l'intérêt et les limites de l'information."], "notions": ["Définition du diagnostic financier et extra-financier", "Bilan, compte de résultat, annexe : définition et articulation", "Comparaisons dans le temps et avec le secteur", "Prise en compte de l'environnement : opportunités et risques"]},
+   {"id": "1.2a", "part": "1", "title": "Les soldes intermédiaires de gestion", "comp": ["Déterminer, justifier les retraitements, commenter et interpréter les SIG."], "notions": ["Présentation des SIG", "Retraitements : crédit-bail, personnel intérimaire, participation des salariés", "Valeur ajoutée : signification et répartition"], "limits": ["Les autres retraitements."]},
+   {"id": "1.2b", "part": "1", "title": "La capacité d'autofinancement", "comp": ["Déterminer la CAF selon les méthodes additive et soustractive.", "Commenter et interpréter la CAF."], "notions": ["CAF à partir de l'EBE, CAF à partir du résultat", "CAF retraitée du crédit-bail"]},
+   {"id": "1.3a", "part": "1", "title": "Rentabilités et effet de levier", "comp": ["Calculer et distinguer rentabilité économique et rentabilité financière.", "Mettre en évidence l'effet de levier, caractériser le lien rentabilité-risque de l'endettement."], "notions": ["Rentabilité économique, rentabilité financière", "Effet de levier financier"]},
+   {"id": "1.3b", "part": "1", "title": "Risque d'exploitation, solvabilité, liquidité", "comp": ["Lire, établir et utiliser un compte de résultat différentiel.", "Calculer et distinguer la solvabilité, l'autonomie financière et la liquidité."], "notions": ["Charges variables, charges fixes, seuil de rentabilité, point mort", "Marge et indice de sécurité, levier opérationnel", "Solvabilité, autonomie financière, liquidité générale, réduite et immédiate", "Fonds de roulement et besoin en fonds de roulement financiers"], "limits": ["La construction du bilan financier (il est fourni)."]},
+   {"id": "1.4", "part": "1", "title": "Le bilan fonctionnel", "comp": ["Construire un bilan fonctionnel, différencier les cycles.", "Calculer le FRNG, le BFR et la trésorerie nette ; caractériser leur évolution."], "notions": ["Logique emplois-ressources", "FRNG, BFR d'exploitation et hors exploitation, trésorerie nette", "Retraitements du bilan fonctionnel, dont le crédit-bail"], "limits": ["Les effets escomptés non échus."]},
+   {"id": "1.5a", "part": "1", "title": "Le tableau des emplois et des ressources", "comp": ["Construire et interpréter le tableau des emplois et des ressources (trame fournie)."], "notions": ["Emplois stables, ressources durables, variation du FRNG", "Variations du BFR et de la trésorerie", "Retraitements nécessaires"]},
+   {"id": "1.5b", "part": "1", "title": "Les tableaux de flux de trésorerie", "comp": ["Lire et interpréter un tableau de flux de trésorerie, conduire un diagnostic.", "Calculer un excédent de trésorerie d'exploitation (ETE)."], "notions": ["Flux d'activité, d'investissement, de financement", "ETE ou insuffisance de trésorerie d'exploitation (ITE)", "Capacité à supporter la dette et à financer les investissements, risque de défaillance"], "limits": ["La construction du tableau de flux de trésorerie."]},
+   {"id": "1.6", "part": "1", "title": "Les ratios", "comp": ["Déterminer, distinguer et analyser les ratios ; les comparer à ceux du secteur.", "Réaliser un diagnostic à partir de ratios pertinents, en identifier les limites."], "notions": ["Ratios d'activité, de profitabilité, de rentabilité", "Ratios de solvabilité, d'endettement, de liquidité", "Ratios de rotation, d'investissement, de structure"]},
+   {"id": "1.7", "part": "1", "title": "Diagnostic global et performance durable", "comp": ["Conduire un diagnostic à partir de données financières et ESG, proposer une conclusion."], "notions": ["Démarche et outils du diagnostic financier", "Démarche extra-financière : critères environnementaux, sociaux et de gouvernance", "Performance durable"]},
+   {"id": "2.1", "part": "2", "title": "La valeur et le temps", "comp": ["Analyser l'influence du temps sur la valeur ; maîtriser intérêts simples et composés."], "notions": ["Valeur actuelle, valeur future, taux d'actualisation et de capitalisation", "Intérêts simples et composés, annuités", "Taux nominal et taux réel, taux de rendement actuariel", "Évaluation d'un actif par actualisation des flux"]},
+   {"id": "2.2", "part": "2", "title": "Le besoin en fonds de roulement d'exploitation", "comp": ["Déterminer le BFRE normatif, l'analyser et proposer des recommandations."], "notions": ["Approche normative", "Délais d'écoulement et coefficients de structure", "Actions sur les clients, les fournisseurs et les stocks"]},
+   {"id": "2.3a", "part": "2", "title": "Les flux d'un projet d'investissement", "comp": ["Distinguer les types d'investissements, calculer les flux de trésorerie prévisionnels."], "notions": ["Typologie des investissements", "Paramètres : capital investi, durée, flux, valeur résiduelle, récupération du BFR", "Choix du taux d'actualisation en fonction du coût du capital"]},
+   {"id": "2.3b", "part": "2", "title": "Choisir un investissement", "comp": ["Déterminer les critères financiers et non financiers de sélection."], "notions": ["VAN et VAN globale, TRI et TIR global", "Délai de récupération actualisé, indice de profitabilité", "Critères non financiers"]},
+   {"id": "2.4", "part": "2", "title": "Les investissements durables", "comp": ["Analyser une décision d'investissement à l'aide de critères extra-financiers.", "Argumenter un choix entre plusieurs projets."], "notions": ["Objectifs de développement durable (ODD)", "Éligibilité et alignement à la taxonomie verte", "Critères ESG, théorie du donut (Raworth, 2017)", "Transition écologique dans les flux et dans le taux d'actualisation"]},
+   {"id": "3.1", "part": "3", "title": "Les acteurs du financement", "comp": ["Identifier les acteurs du financement intermédié et les apporteurs de capitaux."], "notions": ["Banques, obligataires, prêt participatif (lending crowdfunding)", "Augmentation de capital, business angels, private equity, equity crowdfunding", "Associés et comptes courants", "Acteurs du financement vert (ADEME, organismes de certification)"]},
+   {"id": "3.2", "part": "3", "title": "Les modes de financement", "comp": ["Distinguer les modes de financement selon leur origine et le risque du créancier.", "Valoriser les engagements, identifier une solution de financement."], "notions": ["Autofinancement, emprunts bancaire et obligataire, augmentation de capital", "Crédit-bail, financement participatif", "Financements verts, subventions et financements publics (Bpifrance)"]},
+   {"id": "3.3a", "part": "3", "title": "Le coût de la dette et du crédit-bail", "comp": ["Calculer et comparer les coûts des moyens de financement."], "notions": ["Emprunt bancaire et tableau d'amortissement : in fine, annuité constante, amortissement constant", "Emprunt obligataire classique (in fine)", "Crédit-bail : flux et coût après impôt"]},
+   {"id": "3.3b", "part": "3", "title": "Coût des capitaux propres, CMPC et structure financière", "comp": ["Calculer l'exigence de rentabilité des actionnaires avec le MEDAF.", "Calculer le coût moyen pondéré du capital."], "notions": ["Actualisation du dividende (constant ou en progression), MEDAF", "Modalités financières d'une augmentation de capital", "Coût moyen pondéré du capital", "Incidence de l'endettement : théorie du compromis, financement hiérarchique"], "limits": ["La démonstration du MEDAF.", "Les aspects juridiques des DPS et des droits d'attribution."]},
+   {"id": "3.4", "part": "3", "title": "Les marchés financiers", "comp": ["Expliquer l'organisation des marchés, les produits (dont les titres verts), la notation.", "Justifier la variation des prix des titres."], "notions": ["Marchés réglementés et de gré à gré, indices boursiers", "Taux actuariel de marché, taux nominal et valeur des titres", "Cours des actions et des obligations"]},
+   {"id": "3.5", "part": "3", "title": "Le plan de financement", "comp": ["Élaborer un plan de financement et l'équilibrer.", "Apprécier la cohérence entre financement et investissement."], "notions": ["Objectifs, durée de trois à cinq ans", "Étapes de construction", "Modalités d'équilibrage à moyen terme"]},
+   {"id": "4.1", "part": "4", "title": "Prévoir la trésorerie", "comp": ["Construire un budget de trésorerie, commenter un plan de trésorerie."], "notions": ["Prévisions à quelques mois, avec la TVA", "Équilibrage de la trésorerie"], "limits": ["Les dates de valeur, la gestion de trésorerie au quotidien.", "La construction du plan de trésorerie."]},
+   {"id": "4.2", "part": "4", "title": "Financer un déficit de trésorerie", "comp": ["Distinguer les modalités de financement, calculer leur coût, arbitrer."], "notions": ["Lettre de change, escompte, affacturage, crédit de trésorerie, découvert", "Agios : intérêts et commissions"], "limits": ["Les jours de valeur dans les calculs de coût."]},
+   {"id": "4.3", "part": "4", "title": "Placer un excédent de trésorerie", "comp": ["Déterminer les placements proposés par les banques.", "Comprendre les enjeux de la diversification."], "notions": ["Comptes à terme, OPCVM, NEU CP, bons du Trésor", "Espérance et écart-type de la rentabilité d'une action", "Risque de marché et risque diversifiable"], "limits": ["Le calcul du risque d'un portefeuille."]}
+  ]
+ },
+ "7": {
+  "hours": 200,
+  "parts": [
+   {"id": "1", "title": "Le contexte et les enjeux du management", "hours": 40},
+   {"id": "2", "title": "Le management stratégique", "hours": 30},
+   {"id": "3", "title": "Le management organisationnel", "hours": 80},
+   {"id": "4", "title": "Le management opérationnel", "hours": 50}
+  ],
+  "chapters": [
+   {"id": "1.1", "part": "1", "title": "Buts, performance et rôles du manager", "comp": ["Identifier les buts et objectifs d'une organisation, expliquer leurs interdépendances et paradoxes.", "Distinguer les niveaux de management et les rôles du dirigeant, du manager et de l'entrepreneur."], "notions": ["Action collective, organisation, buts et objectifs", "Performance et performance globale", "Management stratégique, organisationnel, opérationnel", "Rôles et fonctions : Fayol, Drucker, Mintzberg ; entrepreneur : Schumpeter"]},
+   {"id": "1.2a", "part": "1", "title": "Les formes d'organisations", "comp": ["Caractériser une organisation et mettre en évidence ses spécificités.", "Justifier la création et l'évolution d'une organisation."], "notions": ["Organisations privées à but lucratif ou non, publiques, de l'ESS ; marchandes et non marchandes", "Facteurs de contingence internes : forme, finalité, raison d'être, métier, ressources, périmètre"], "limits": ["La connaissance exhaustive des types d'organisations."]},
+   {"id": "1.2b", "part": "1", "title": "L'environnement et la contingence", "comp": ["Caractériser l'environnement actuel, expliquer les influences réciproques.", "Relever des problématiques managériales actuelles."], "notions": ["Mondialisation, complexité, incertitude, risque, durabilité, digitalisation, IA, concurrence", "Contingence du management, approche systémique", "Théorie évolutionniste (Nelson et Winter)"]},
+   {"id": "1.3a", "part": "1", "title": "Parties prenantes et gouvernance", "comp": ["Identifier les parties prenantes, leurs intérêts et leur influence.", "Décrire leur prise en compte et caractériser la gouvernance."], "notions": ["Freeman, Clarkson, Mitchell : pouvoir, légitimité, urgence", "Gouvernance et types de gouvernance, théorie de l'agence (Jensen et Meckling)", "Formes de prise en compte des parties prenantes"], "limits": ["L'analyse de la gouvernance (seule sa caractérisation est attendue)."]},
+   {"id": "1.3b", "part": "1", "title": "RSE, éthique et risques", "comp": ["Analyser les dispositifs de RSE, expliquer la prise en compte du risque.", "Repérer les enjeux éthiques d'une décision."], "notions": ["RSE, critères ESG, matrice de matérialité", "Management du risque : fréquence, gravité, évitement, prévention, réduction, acceptation", "Écoblanchiment, blanchiment social", "Approches éthique et utilitariste"], "limits": ["La construction d'une matrice de matérialité."]},
+   {"id": "2.1a", "part": "2", "title": "Le diagnostic externe", "comp": ["Présenter un diagnostic stratégique externe à l'aide des outils proposés."], "notions": ["Démarche stratégique, macro et micro-environnement, industrie, filière", "PESTEL, 5+1 forces de Porter", "Cycle de vie de la technologie, typologie des technologies", "Facteurs clés de succès"], "limits": ["Le choix des outils (ils sont indiqués par le sujet)."]},
+   {"id": "2.1b", "part": "2", "title": "Le diagnostic interne et la synthèse", "comp": ["Présenter un diagnostic interne et une synthèse du diagnostic."], "notions": ["Ressources et compétences, compétences distinctives", "Chaîne de valeur interne et globale (Porter), activités principales et de soutien", "SWOT"]},
+   {"id": "2.2a", "part": "2", "title": "Les choix stratégiques", "comp": ["Présenter la stratégie en distinguant ses deux niveaux, identifier l'avantage concurrentiel.", "Évaluer la pertinence des choix sur la base du diagnostic."], "notions": ["Stratégies d'ensemble : spécialisation, diversification", "Domaine d'activité stratégique, stratégies génériques de Porter", "Avantage concurrentiel"], "limits": ["Les sous-types de diversification."]},
+   {"id": "2.2b", "part": "2", "title": "La croissance et ses théories", "comp": ["Expliquer l'évolution stratégique d'une organisation."], "notions": ["Croissance interne, externe, conjointe", "Approche par les ressources et compétences (RBV)", "Coûts de transaction (Coase, Williamson)"]},
+   {"id": "3.1a", "part": "3", "title": "L'humain dans les théories du management", "comp": ["Justifier les comportements humains au travail."], "notions": ["École classique : Taylor, Weber, Fayol", "École des relations humaines : Mayo, McGregor, Maslow", "Approche sociologique : Crozier et Friedberg"]},
+   {"id": "3.1b", "part": "3", "title": "Motivation, implication, satisfaction", "comp": ["Justifier les comportements individuels au travail."], "notions": ["Personnalité, émotions, intérêts, rôles sociaux", "Motivation : théories de contenu et de processus (Maslow, Herzberg, Vroom, Adams)", "Implication et satisfaction (Thévenet, Etzioni)"], "limits": ["La liste des types de personnalités."]},
+   {"id": "3.1c", "part": "3", "title": "Groupes, culture et styles de direction", "comp": ["Identifier et apprécier les modes d'animation."], "notions": ["Dynamique de groupe (Lewin), phénomènes d'influence", "Culture organisationnelle, communication, confiance", "Styles de direction : Lewin, Likert, Blake et Mouton"], "limits": ["Le détail des phénomènes d'influence."]},
+   {"id": "3.1d", "part": "3", "title": "Conflits, crises et résilience", "comp": ["Expliquer un conflit dans une situation donnée."], "notions": ["Conflits, de l'émergence à la résolution (Follett)", "Crise et résilience organisationnelle"]},
+   {"id": "3.2a", "part": "3", "title": "La structure de l'organisation", "comp": ["Identifier et caractériser la structure d'une organisation."], "notions": ["Division du travail, coordination, centralisation, formalisation", "Structures entrepreneuriale, fonctionnelle, divisionnelle, matricielle, réseau, projet ou adhocratique", "Intrapreneuriat"], "limits": ["Les configurations de Mintzberg (utiles, mais non exigées)."]},
+   {"id": "3.2b", "part": "3", "title": "La contingence structurelle", "comp": ["Analyser la pertinence d'une structure à partir des facteurs de contingence.", "Repérer les tensions et les paradoxes organisationnels."], "notions": ["Facteurs de contingence internes et externes", "Woodward, Burns et Stalker, Lawrence et Lorsch, Chandler, Mintzberg"]},
+   {"id": "3.3a", "part": "3", "title": "Décider : types et modèles", "comp": ["Repérer les niveaux de décision, caractériser les processus décisionnels."], "notions": ["Décisions stratégique, tactique, opérationnelle ; programmable ou non ; individuelle ou collective", "Modèle IMC (Simon), modèle de la poubelle (Cohen, March, Olsen), modèle comportemental (Cyert et March)"]},
+   {"id": "3.3b", "part": "3", "title": "Biais, numérique et IA dans la décision", "comp": ["Identifier les facteurs explicatifs d'une décision.", "Apprécier le rôle du numérique et de l'IA dans la décision."], "notions": ["Biais cognitifs, facteurs organisationnels, environnementaux, informationnels", "Recours à l'IA et au numérique dans le processus de décision"], "limits": ["La liste des types de biais cognitifs."]},
+   {"id": "3.4", "part": "3", "title": "Pouvoir, autorité, leadership", "comp": ["Distinguer pouvoir, autorité et leadership, identifier les sources du pouvoir.", "Repérer les relations de pouvoir et leurs risques."], "notions": ["Légitimité, formes d'autorité (Weber), zones d'incertitude (Crozier et Friedberg)", "Enracinement, harcèlement, influence et soumission"], "limits": ["Les théories de l'enracinement, l'angle juridique du harcèlement."]},
+   {"id": "4.1a", "part": "4", "title": "Marketing, vente et communication", "comp": ["Caractériser l'activité, ses moyens, ses risques et son évolution."], "notions": ["Marketing et vente : missions, démarches, outils", "Communication interne et externe non commerciale", "Impact du numérique, de l'IA et de la durabilité ; spécificités des services"], "limits": ["L'exhaustivité des outils."]},
+   {"id": "4.1b", "part": "4", "title": "Production, logistique, approvisionnement", "comp": ["Caractériser l'activité, ses moyens, ses risques et son évolution."], "notions": ["Production, logistique, approvisionnement : missions, démarches, outils", "Fondamentaux et tendances actuelles", "Impact du numérique, de l'IA et de la durabilité ; servuction"]},
+   {"id": "4.1c", "part": "4", "title": "La gestion des ressources humaines", "comp": ["Caractériser l'activité, ses moyens, ses risques et son évolution."], "notions": ["Missions, démarches et outils de la GRH", "Risques humains, qualité de vie au travail", "Impact du numérique, de l'IA et de la durabilité"]},
+   {"id": "4.1d", "part": "4", "title": "R&D, système d'information, finance et contrôle", "comp": ["Caractériser l'activité, ses moyens, ses risques et son évolution."], "notions": ["Recherche et développement, système d'information, finance et contrôle de gestion", "Missions, démarches, outils et risques", "Impact du numérique, de l'IA et de la durabilité"]},
+   {"id": "4.2", "part": "4", "title": "Chaîne de valeur et modèle économique", "comp": ["Expliquer la contribution des activités à la création de valeur.", "Apprécier la cohérence des moyens opérationnels avec la stratégie et l'organisation."], "notions": ["Chaîne de valeur de Porter, approches de la valeur", "Modèle Canvas (interprétation)", "Problématiques : qualité, innovation, risques, durabilité, IA"], "limits": ["La construction d'un Canvas, l'analyse détaillée des coûts."]}
+  ]
+ },
+ "10": {
+  "hours": 170,
+  "parts": [
+   {"id": "1", "title": "Le PCG dans le contexte de la normalisation internationale", "hours": 10},
+   {"id": "2", "title": "Les transactions relatives à l'actif", "hours": 70},
+   {"id": "3", "title": "Les transactions relatives au passif", "hours": 40},
+   {"id": "4", "title": "Le rattachement des charges et des produits", "hours": 30},
+   {"id": "5", "title": "La cohérence des états financiers", "hours": 10},
+   {"id": "6", "title": "Le secteur non lucratif", "hours": 10}
+  ],
+  "chapters": [
+   {"id": "1.1", "part": "1", "title": "Normalisation, principes comptables et IFRS", "comp": ["Identifier les normalisateurs et leur rôle.", "Identifier les principes fondamentaux et justifier le rôle d'un cadre conceptuel.", "Citer les référentiels comptables applicables en France."], "notions": ["IASB, ANC, AMF", "Image fidèle, régularité, sincérité, comparabilité, continuité, prudence, permanence des méthodes", "Non-compensation, coût historique, importance relative, indépendance des exercices, intangibilité du bilan d'ouverture", "Notion de groupe et référentiel des comptes consolidés", "Juste valeur et prééminence de la réalité sur l'apparence"], "limits": ["Le fonctionnement détaillé des normalisateurs, les procédures d'adoption des normes."]},
+   {"id": "2.1", "part": "2", "title": "Définir et évaluer les actifs", "comp": ["Caractériser les catégories d'actifs, exposer les conditions d'activation et les principes d'évaluation."], "notions": ["Définition d'un actif, conditions d'inscription", "Actifs acquis à titre onéreux et actifs produits", "Évaluation à l'entrée, à l'inventaire, au bilan"], "limits": ["Les actifs acquis à titre gratuit ou par échange."]},
+   {"id": "2.2a", "part": "2", "title": "L'entrée des immobilisations", "comp": ["Exposer et appliquer les règles d'inscription, d'évaluation et d'enregistrement."], "notions": ["Coût d'acquisition, coût de production, frais incorporés ou exclus", "Coûts de démantèlement, d'enlèvement et de remise en état (constitution, sans actualisation)", "Clause de réserve de propriété", "TVA non déductible ou autoliquidée (précisée par le sujet)"]},
+   {"id": "2.2b", "part": "2", "title": "Amortissement et dépréciation", "comp": ["Évaluer, comptabiliser et contrôler les amortissements et les dépréciations."], "notions": ["Amortissement comptable, fiscal, dérogatoire", "Dépréciation et incidence sur le plan d'amortissement"], "limits": ["Le calcul de l'amortissement dégressif et la connaissance des règles fiscales (fournis).", "Le calcul de la valeur d'usage (fournie)."]},
+   {"id": "2.2c", "part": "2", "title": "L'approche par composants", "comp": ["Analyser et comptabiliser les composants."], "notions": ["Composants de première catégorie (remplacement) et de seconde catégorie (gros entretien)", "Composants de première catégorie non identifiés à l'origine"]},
+   {"id": "2.2d", "part": "2", "title": "Cessions, sinistres et réévaluation", "comp": ["Comptabiliser les sorties et les opérations particulières sur immobilisations."], "notions": ["Cession, frais de cession, régularisations de TVA (montant fourni)", "Sinistres : biens détruits et biens réparés", "Réévaluation libre"], "limits": ["L'imposition de la plus-value de sinistre."]},
+   {"id": "2.2e", "part": "2", "title": "Les immobilisations incorporelles", "comp": ["Traiter les cas particuliers des immobilisations incorporelles."], "notions": ["Recherche et développement", "Brevets et marques, solutions informatiques", "Fonds commercial : amortissement et dépréciation"], "limits": ["L'identification des éléments du fonds commercial."]},
+   {"id": "2.2f", "part": "2", "title": "Le crédit-bail", "comp": ["Comptabiliser un crédit-bail mobilier ou immobilier, du contrat à la levée de l'option."], "notions": ["Divergences entre PCG et IFRS, justification", "Redevances, levée de l'option, amortissement dérogatoire (crédit-bail immobilier)", "Information en annexe"]},
+   {"id": "2.3a", "part": "2", "title": "Les stocks", "comp": ["Évaluer, comptabiliser et contrôler les stocks."], "notions": ["Coût d'acquisition, coût de production, coût moyen pondéré, PEPS", "Inventaire permanent et intermittent, dépréciation"]},
+   {"id": "2.3b", "part": "2", "title": "Quotas d'émission, réserve de propriété, sinistres", "comp": ["Traiter les cas particuliers des stocks."], "notions": ["Quotas d'émission de gaz à effet de serre", "Clause de réserve de propriété", "Sinistres sur stocks"], "limits": ["Les écritures sur les instruments assimilés aux quotas."]},
+   {"id": "2.4a", "part": "2", "title": "Les titres : entrée et inventaire", "comp": ["Identifier les catégories d'actifs financiers, évaluer et comptabiliser les titres."], "notions": ["Titres de participation, TIAP, autres titres immobilisés, valeurs mobilières de placement", "Frais d'acquisition, titres partiellement libérés, actions gratuites", "Évaluation à l'inventaire et dépréciation"], "limits": ["Les titres hybrides."]},
+   {"id": "2.4b", "part": "2", "title": "Cessions de titres, obligations, droits et actions propres", "comp": ["Comptabiliser les opérations postérieures à l'entrée des titres."], "notions": ["Cession de titres, de droits de souscription et d'attribution (valeur comptable fournie)", "Obligations : coupon couru", "Rachat de ses propres actions et obligations"]},
+   {"id": "3.1a", "part": "3", "title": "La constitution du capital", "comp": ["Exposer et appliquer les règles relatives aux apports."], "notions": ["Apports en numéraire et en nature", "Apports partiellement libérés, appels ultérieurs, versements anticipés", "Actionnaires retardataires et défaillants", "Frais de constitution"], "limits": ["Les sociétés de personnes.", "Les règles de libération (fournies)."]},
+   {"id": "3.1b", "part": "3", "title": "Augmenter et réduire le capital", "comp": ["Analyser les opportunités et les risques d'une modalité d'augmentation de capital.", "Comptabiliser les variations du capital."], "notions": ["Apports nouveaux, incorporation de réserves, conversion de dettes", "Droits préférentiels de souscription, droits d'attribution, double augmentation", "Réduction de capital, frais liés aux opérations"], "limits": ["Les augmentations simultanées pour le calcul des droits."]},
+   {"id": "3.1c", "part": "3", "title": "L'affectation du résultat", "comp": ["Affecter un résultat et comptabiliser les dividendes."], "notions": ["Réserve légale, réserves, report à nouveau, premier dividende et superdividende", "Paiement du dividende en actions", "Acomptes sur dividendes"]},
+   {"id": "3.1d", "part": "3", "title": "Les provisions réglementées", "comp": ["Définir et comptabiliser les provisions réglementées."], "notions": ["Amortissements dérogatoires", "Provision pour hausse des prix (dotation fournie)"]},
+   {"id": "3.2a", "part": "3", "title": "Provisions, charges à payer et engagements", "comp": ["Caractériser les passifs externes et leurs conditions d'inscription.", "Évaluer et comptabiliser les provisions."], "notions": ["Provisions, dettes, charges à payer, passifs éventuels", "Retraites, restructuration, démantèlement, gros entretien", "Engagements financiers (hors bilan)"], "limits": ["La méthode du corridor.", "L'évaluation des engagements de retraite (fournie)."]},
+   {"id": "3.2b", "part": "3", "title": "Les opérations en devises", "comp": ["Calculer et comptabiliser les écarts de conversion et la provision pour pertes de change."], "notions": ["Écarts de conversion à la clôture", "Provision pour pertes de change et sa reprise", "Limitations : couverture par une opération inverse, position globale de change", "Gains et pertes de change au règlement"], "limits": ["Les achats à terme de devises."]},
+   {"id": "3.2c", "part": "3", "title": "L'emprunt obligataire", "comp": ["Comptabiliser un emprunt obligataire, de l'émission au remboursement."], "notions": ["Émission avec ou sans prime de remboursement, frais d'émission", "Service de l'emprunt in fine, régularisations d'inventaire", "Annulation de ses propres obligations"], "limits": ["Les emprunts convertibles, à coupon zéro ou non in fine.", "L'amortissement non linéaire de la prime et des frais."]},
+   {"id": "4.1a", "part": "4", "title": "Résultat exceptionnel et évènements postérieurs", "comp": ["Justifier la comptabilisation d'une opération en résultat exceptionnel."], "notions": ["Les deux critères du résultat exceptionnel (PCG)", "Évènements postérieurs à la clôture"]},
+   {"id": "4.1b", "part": "4", "title": "Les contrats à long terme", "comp": ["Évaluer et comptabiliser un contrat à long terme."], "notions": ["Méthode à l'avancement, méthode à l'achèvement", "Perte à terminaison"]},
+   {"id": "4.1c", "part": "4", "title": "Participation, intéressement et épargne salariale", "comp": ["Comptabiliser les dispositifs associant le personnel aux performances."], "notions": ["Participation (montant fourni), intéressement, plans d'épargne", "Forfait social, CSG et CRDS (taux fournis)"]},
+   {"id": "4.1d", "part": "4", "title": "La comptabilisation de l'impôt sur les sociétés", "comp": ["Comptabiliser l'IS, son paiement et les crédits d'impôt."], "notions": ["Acomptes, liquidation, solde, contributions additionnelles", "Crédits d'impôt", "Report en arrière du déficit"], "limits": ["Le calcul des montants fiscaux (fournis)."]},
+   {"id": "4.1e", "part": "4", "title": "Subventions, aides à l'emploi, abandons de créances", "comp": ["Comptabiliser les aides aux entreprises."], "notions": ["Subventions d'investissement, d'exploitation, d'équilibre", "Aides à l'emploi : remboursements forfaitaires ou de sommes précises", "Abandons de créances, clause de retour à meilleure fortune"], "limits": ["Les abandons au profit d'une société en procédure collective."]},
+   {"id": "4.1f", "part": "4", "title": "Les changements comptables", "comp": ["Traiter un changement de méthode, d'estimation ou une correction d'erreur."], "notions": ["Changements de méthodes : engagements envers le personnel, stocks, développement, frais incorporables, frais d'émission, contrats à long terme, frais d'augmentation de capital", "Changements d'estimation, corrections d'erreurs"]},
+   {"id": "5.1", "part": "5", "title": "Contrôler les états financiers et l'annexe", "comp": ["Contrôler l'impact des écritures dans le bilan et le compte de résultat.", "Expliquer l'importance de l'annexe, compléter et contrôler ses tableaux."], "notions": ["Règles et méthodes comptables, cas d'exonération de l'annexe", "Tableaux : changements comptables, variations des capitaux propres, engagements hors bilan, crédit-bail", "Évènements postérieurs à la clôture"]},
+   {"id": "6.1a", "part": "6", "title": "Le cadre comptable des associations", "comp": ["Exposer les spécificités propres aux associations."], "notions": ["Cadre légal et réglementaire", "Seuils d'établissement des comptes et de nomination d'un commissaire aux comptes", "Sources de financement et obligations d'information"]},
+   {"id": "6.1b", "part": "6", "title": "Les opérations des associations", "comp": ["Évaluer et comptabiliser les principales opérations."], "notions": ["Fonds propres avec ou sans droit de reprise, fonds dédiés", "Legs et donations, contributions volontaires en nature", "Documents de synthèse, compte d'emploi annuel des ressources"]}
+  ]
+ },
+ "11": {
+  "hours": 200,
+  "parts": [
+   {"id": "1", "title": "La place du contrôle de gestion dans le pilotage", "hours": 30},
+   {"id": "2", "title": "Le résultat et les coûts pour aider aux décisions", "hours": 60},
+   {"id": "3", "title": "La démarche budgétaire", "hours": 50},
+   {"id": "4", "title": "Les outils pour améliorer les performances", "hours": 60}
+  ],
+  "chapters": [
+   {"id": "1.1a", "part": "1", "title": "Le contrôle de gestion et le contrôleur", "comp": ["Identifier les besoins en information et les systèmes qui y répondent.", "Repérer les missions du contrôleur de gestion, leurs évolutions et l'intégration du numérique."], "notions": ["Contrôle de gestion, contrôle stratégique, contrôle opérationnel, autres formes de contrôle", "Sources d'information de la comptabilité de gestion", "Évolutions, outils numériques", "Qualités du contrôleur, relations avec les autres métiers"], "limits": ["L'utilisation de logiciels du marché.", "L'approfondissement du niveau stratégique."]},
+   {"id": "1.1b", "part": "1", "title": "Centres de responsabilités et types d'organisations", "comp": ["Délimiter le périmètre du contrôle de gestion selon la structure.", "Distinguer et caractériser les centres de responsabilités."], "notions": ["Organisations privées, publiques, associatives, clients des cabinets", "Activités productives, commerciales, de service", "Centres de responsabilités, chaîne de valeur, structures"]},
+   {"id": "1.2", "part": "1", "title": "Valeur, performance globale et pilotage", "comp": ["Distinguer valeur, utilité, performance, performance globale, durabilité.", "Délimiter les rôles du contrôle de gestion pour piloter et décider."], "notions": ["Pilotage", "Tableaux de bord : définition et rôle"]},
+   {"id": "2.1a", "part": "2", "title": "Marges et seuil de profitabilité", "comp": ["Mettre en œuvre le modèle coût-volume-profit.", "Calculer et interpréter des seuils et des marges en avenir certain."], "notions": ["Charges variables et fixes, directes et indirectes", "Marge sur coût variable, taux de marge, taux de profitabilité", "Seuil de profitabilité"]},
+   {"id": "2.1b", "part": "2", "title": "Le seuil en avenir aléatoire", "comp": ["Calculer et interpréter un seuil de profitabilité probabilisé."], "notions": ["Loi normale : paramètres, calculs, conditions d'application"], "limits": ["La loi binomiale et la loi de Poisson."]},
+   {"id": "2.2", "part": "2", "title": "Risque d'exploitation et élasticité", "comp": ["Mesurer le risque d'exploitation et proposer des solutions adaptées."], "notions": ["Marge et indice de sécurité, levier opérationnel, point mort", "Élasticité de la demande par rapport au prix"], "limits": ["Les risques autres que le risque d'exploitation."]},
+   {"id": "2.3a", "part": "2", "title": "Les coûts complets par centres d'analyse", "comp": ["Calculer et analyser des coûts, des marges et des résultats."], "notions": ["Répartition primaire et secondaire, unités d'œuvre", "Coûts d'acquisition, de production, de revient", "Déchets et produits résiduels"], "limits": ["Les en-cours."]},
+   {"id": "2.3b", "part": "2", "title": "Les coûts à base d'activités", "comp": ["Calculer des coûts par activités et comparer les méthodes."], "notions": ["Activités, inducteurs de coût", "Intérêts et limites"]},
+   {"id": "2.3c", "part": "2", "title": "L'imputation rationnelle", "comp": ["Imputer rationnellement les charges de structure."], "notions": ["Coefficient d'imputation rationnelle", "Différences d'imputation : coût de sous-activité, boni de suractivité"]},
+   {"id": "2.3d", "part": "2", "title": "Les coûts partiels", "comp": ["Choisir la méthode de coût adaptée à une décision."], "notions": ["Coût variable, coût direct, coût spécifique", "Abandon d'une activité, sous-traitance"]},
+   {"id": "2.3e", "part": "2", "title": "L'approche marginale", "comp": ["Raisonner à la marge pour décider."], "notions": ["Coût marginal, recette marginale", "Commande supplémentaire, optimum"]},
+   {"id": "3.1", "part": "3", "title": "La démarche budgétaire", "comp": ["Délimiter et analyser la démarche budgétaire, ses rôles, ses intérêts et ses limites."], "notions": ["Stratégie, programmes et budgets", "Rôles des acteurs, négociation d'objectifs, communication", "Budget par centre, par activité, par processus"], "limits": ["La construction fine des budgets, les comptes financiers prévisionnels."]},
+   {"id": "3.2a", "part": "3", "title": "Prévoir les ventes", "comp": ["Exploiter les outils de prévision des ventes."], "notions": ["Corrélation et ajustement linéaire (moindres carrés), ajustements exponentiel et puissance", "Variations saisonnières par les rapports à la tendance", "Lissage exponentiel", "Prix psychologique (interprétation)"], "limits": ["Les moyennes mobiles.", "Le calcul du prix psychologique."]},
+   {"id": "3.2b", "part": "3", "title": "Programmer la production", "comp": ["Exploiter les outils de prévision de la production."], "notions": ["Programmation linéaire par la méthode graphique", "Méthode du facteur rare (goulot d'étranglement)"], "limits": ["La méthode du simplexe."]},
+   {"id": "3.2c", "part": "3", "title": "Ordonnancer un projet (MPM)", "comp": ["Construire et exploiter un réseau MPM."], "notions": ["Dates au plus tôt et au plus tard, chemin critique", "Marges totales et marges libres"], "limits": ["Le diagramme de Gantt."]},
+   {"id": "3.2d", "part": "3", "title": "Prévoir les approvisionnements", "comp": ["Exploiter les outils de prévision des approvisionnements."], "notions": ["Modèle de Wilson sans pénurie", "Tarif dégressif", "Avenir aléatoire : stock de sécurité"], "limits": ["La pénurie, le juste-à-temps."]},
+   {"id": "3.2e", "part": "3", "title": "Prévoir la masse salariale", "comp": ["Prévoir la masse salariale et analyser ses écarts."], "notions": ["Prévision et écarts sur masse salariale"], "limits": ["Le calcul des effets (niveau, masse, report)."]},
+   {"id": "3.3a", "part": "3", "title": "Les écarts sur chiffre d'affaires et marge", "comp": ["Réaliser un contrôle budgétaire et expliquer les résultats."], "notions": ["Écarts sur chiffre d'affaires et sur marge : prix, quantité, composition", "Écart de résultat"]},
+   {"id": "3.3b", "part": "3", "title": "Les écarts sur coûts", "comp": ["Calculer et analyser les écarts sur coûts, proposer des améliorations."], "notions": ["Écarts sur charges directes : quantité et coût", "Écarts sur charges indirectes : budget, activité, rendement", "Indicateurs de suivi"]},
+   {"id": "4.1a", "part": "4", "title": "Les tableaux de bord", "comp": ["Analyser, interpréter et concevoir un tableau de bord de gestion."], "notions": ["Objectifs, principes de conception, intérêts et limites", "Indicateurs clés, indicateurs par centre de responsabilités et par chaîne de valeur", "Risques liés aux indicateurs et à leur mesure"]},
+   {"id": "4.1b", "part": "4", "title": "Les indicateurs de durabilité", "comp": ["Calculer et analyser des indicateurs financiers et extra-financiers.", "Traduire les normes en indicateurs."], "notions": ["Indicateurs environnementaux, sociaux et de gouvernance (sensibilisation)", "Informations de durabilité"]},
+   {"id": "4.2a", "part": "4", "title": "Coûts cachés et coûts de la qualité", "comp": ["Identifier et analyser les causes d'un dysfonctionnement."], "notions": ["Coûts cachés", "Coûts de la qualité et de la non-qualité"]},
+   {"id": "4.2b", "part": "4", "title": "Analyse de la valeur et coût cible", "comp": ["Mettre en œuvre une démarche de coût cible."], "notions": ["Introduction à l'analyse de la valeur", "Coût cible, coût estimé, écart à combler"]},
+   {"id": "4.3", "part": "4", "title": "Piloter la qualité", "comp": ["Mettre en œuvre et interpréter les outils de gestion de la qualité."], "notions": ["Outils de la qualité et risques associés", "Loi normale, estimation, intervalle de confiance d'une moyenne"], "limits": ["Les tests d'hypothèse.", "L'intervalle de confiance d'une proportion ou d'une variance."]},
+   {"id": "4.4a", "part": "4", "title": "Améliorer la performance globale", "comp": ["Identifier des pistes d'amélioration, proposer des indicateurs, améliorer un tableau de bord."], "notions": ["Indicateurs de la performance globale", "Évaluation d'un centre de responsabilités"]},
+   {"id": "4.4b", "part": "4", "title": "Les prix de cession interne", "comp": ["Choisir et évaluer un prix de cession interne."], "notions": ["Prix de marché, coût standard, coût réel (partiel ou complet)", "Effets sur les centres et sur l'entreprise"], "limits": ["Les prix de transfert."]}
   ]
  }
 }

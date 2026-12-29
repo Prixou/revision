@@ -44,7 +44,7 @@ export default [
     },
   },
   {
-    id: 'g6-emprunt-annuites', ue: 6, ch: '2.1', title: 'Emprunt remboursé par annuités constantes', level: 2,
+    id: 'g6-emprunt-annuites', ue: 6, ch: '3.3a', title: 'Emprunt remboursé par annuités constantes', level: 2,
     make(r) {
       const K = r.int(8, 60) * 10000, t = r.int(25, 60, 5) / 1000, n = r.int(4, 8);
       const a = K / annuity(t, n);
@@ -64,7 +64,7 @@ export default [
     },
   },
   {
-    id: 'g6-emprunt-amort', ue: 6, ch: '2.1', title: 'Emprunt à amortissements constants', level: 1,
+    id: 'g6-emprunt-amort', ue: 6, ch: '3.3a', title: 'Emprunt à amortissements constants', level: 1,
     make(r) {
       const n = r.int(4, 8), am = r.int(4, 25) * 5000, K = n * am, t = r.int(25, 60, 5) / 1000;
       const rows = range(n, (i) => { const d = K - (i - 1) * am; return [String(i), d, d * t, am, am + d * t, d - am]; });
@@ -81,7 +81,7 @@ export default [
     },
   },
   {
-    id: 'g6-fnt', ue: 6, ch: '2.1', title: 'Flux nets de trésorerie d\'un projet', level: 2,
+    id: 'g6-fnt', ue: 6, ch: '2.3a', title: 'Flux nets de trésorerie d\'un projet', level: 2,
     make(r) {
       const n = r.pick([4, 5]), dap = r.int(20, 60) * 1000, I = n * dap, CA = Math.round(I * r.int(130, 190) / 100 / 1000) * 1000;
       const tv = r.int(35, 50) / 100, CV = CA * tv, CF = Math.round(CA * r.int(12, 20) / 100 / 1000) * 1000, days = r.pick([30, 36, 45, 60]);
@@ -103,7 +103,7 @@ export default [
     },
   },
   {
-    id: 'g6-van', ue: 6, ch: '2.1', title: 'VAN, indice de profitabilité et délai de récupération', level: 2,
+    id: 'g6-van', ue: 6, ch: '2.3b', title: 'VAN, indice de profitabilité et délai de récupération', level: 2,
     make(r) {
       const n = 5, t = r.int(6, 11) / 100, base = r.int(30, 90) * 1000, F = range(n, (i) => base + r.int(-6, 8) * 1000 + i * 1000);
       const va = F.map((f, i) => f * (1 + t) ** -(i + 1)), tot = sum(va), good = r.chance(0.7);
@@ -125,7 +125,7 @@ export default [
     },
   },
   {
-    id: 'g6-tri', ue: 6, ch: '2.1', title: 'Taux de rentabilité interne (TRI)', level: 2,
+    id: 'g6-tri', ue: 6, ch: '2.3b', title: 'Taux de rentabilité interne (TRI)', level: 2,
     make(r) {
       const n = r.int(4, 6), target = r.int(70, 165) / 1000, F = r.int(20, 80) * 1000, I = Math.round(F * annuity(target, n) / 1000) * 1000;
       const van = (t) => F * annuity(t, n) - I;
@@ -146,7 +146,7 @@ export default [
     },
   },
   {
-    id: 'g6-sig', ue: 6, ch: '1.1', title: 'Soldes intermédiaires de gestion', level: 2,
+    id: 'g6-sig', ue: 6, ch: '1.2a', title: 'Soldes intermédiaires de gestion', level: 2,
     make(r) {
       const k = 1000, vm = r.int(300, 900) * k, am = Math.round(vm * r.int(55, 68) / 100 / k) * k, dsm = r.int(-9, 9) * k, pv = r.int(500, 1500) * k, ps = r.int(-15, 15) * k;
       const mp = Math.round(pv * r.int(25, 35) / 100 / k) * k, dmp = r.int(-8, 8) * k, ext = r.int(90, 180) * k, imp = r.int(15, 40) * k, sal = Math.round((vm - am + pv - mp - ext) * r.int(36, 52) / 100 / k) * k, soc = Math.round(sal * 0.42 / k) * k;
@@ -170,7 +170,7 @@ export default [
     },
   },
   {
-    id: 'g6-caf', ue: 6, ch: '1.1', title: 'Capacité d\'autofinancement par les deux méthodes', level: 2,
+    id: 'g6-caf', ue: 6, ch: '1.2b', title: 'Capacité d\'autofinancement par les deux méthodes', level: 2,
     make(r) {
       const k = 1000, ebe = r.int(180, 420) * k, dap = r.int(60, 110) * k, dpv = r.int(4, 18) * k, rep = r.int(2, 12) * k, vnc = r.int(5, 25) * k, pc = r.int(5, 35) * k, qp = r.int(2, 9) * k;
       const pf = r.int(1, 8) * k, cf = r.int(8, 26) * k, di = r.int(0, 5) * k, base = ebe + rep + pc + qp + pf - dap - dpv - vnc - cf - di, is = Math.round(base * 0.25), rn = base - is;
@@ -190,7 +190,7 @@ export default [
     },
   },
   {
-    id: 'g6-bilan', ue: 6, ch: '1.2', title: 'Bilan fonctionnel : FRNG, BFR et trésorerie nette', level: 2,
+    id: 'g6-bilan', ue: 6, ch: '1.4', title: 'Bilan fonctionnel : FRNG, BFR et trésorerie nette', level: 2,
     make(r) {
       const k = 1000, cp = r.int(500, 900) * k, am = r.int(200, 450) * k, df = r.int(200, 500) * k, st = r.int(80, 220) * k, cl = r.int(150, 400) * k, ac = r.int(10, 45) * k, fo = r.int(110, 260) * k, fs = r.int(50, 120) * k, dim = r.int(5, 40) * k, cb = r.int(0, 60) * k;
       const bfre = st + cl - fo - fs, bfrhe = ac - dim, tn = r.int(-40, 90) * k, tn2 = Math.max(tn, -cb), dispo = tn2 + cb, frng = bfre + bfrhe + tn2, immo = cp + am + df - frng;
@@ -209,7 +209,7 @@ export default [
     },
   },
   {
-    id: 'g6-rotation', ue: 6, ch: '1.2', title: 'Délais de paiement et rotation des stocks', level: 1,
+    id: 'g6-rotation', ue: 6, ch: '1.6', title: 'Délais de paiement et rotation des stocks', level: 1,
     make(r) {
       const CA = r.int(12, 60) * 100000, ach = Math.round(CA * r.int(40, 58) / 100 / 1000) * 1000, dc = r.int(35, 75), dfo = r.int(30, 70), ds = r.int(20, 80);
       const eff = r.int(0, 3) * 10000, cli = Math.round(CA * 1.2 * dc / 360 / 100) * 100 - eff, fou = Math.round(ach * 1.2 * dfo / 360 / 100) * 100, cout = Math.round(ach * r.int(97, 103) / 100 / 1000) * 1000, stock = Math.round(cout * ds / 360 / 100) * 100;
@@ -228,7 +228,7 @@ export default [
     },
   },
   {
-    id: 'g6-bfr-normatif', ue: 6, ch: '3.1', title: 'BFR d\'exploitation normatif en jours de chiffre d\'affaires', level: 3,
+    id: 'g6-bfr-normatif', ue: 6, ch: '2.2', title: 'BFR d\'exploitation normatif en jours de chiffre d\'affaires', level: 3,
     make(r) {
       const CA = r.int(12, 48) * 100000, ta = r.int(45, 62) / 100, tsal = r.int(12, 22) / 100, tst = r.int(25, 60), tc = r.pick([30, 45, 60]), tf = r.pick([30, 45, 60]), ts = 15, tvac = 35, tvad = 35;
       const L = [['Stock de marchandises', tst, ta, 1], ['Clients', tc, 1.2, 1], ['TVA déductible sur achats', tvad, 0.2 * ta, 1], ['Fournisseurs', tf, 1.2 * ta, -1], ['Salaires nets à payer', ts, tsal, -1], ['TVA collectée', tvac, 0.2, -1]].map((l) => [...l, roundTo(l[1] * l[2], 2)]);
@@ -247,7 +247,7 @@ export default [
     },
   },
   {
-    id: 'g6-seuil', ue: 6, ch: '1.1', title: 'Seuil de rentabilité et levier opérationnel', level: 1,
+    id: 'g6-seuil', ue: 6, ch: '1.3b', title: 'Seuil de rentabilité et levier opérationnel', level: 1,
     make(r) {
       const CA = r.int(8, 40) * 100000, tv = r.int(45, 70) / 100, mcv = CA * (1 - tv), res = Math.round(mcv * r.int(12, 40) / 100 / 1000) * 1000, CF = mcv - res, sr = CF / (1 - tv), lo = mcv / res, dv = r.pick([5, 10, -5, -10]);
       return {
@@ -264,7 +264,7 @@ export default [
     },
   },
   {
-    id: 'g6-levier', ue: 6, ch: '1.2', title: 'Rentabilité économique, rentabilité financière et effet de levier', level: 2,
+    id: 'g6-levier', ue: 6, ch: '1.3a', title: 'Rentabilité économique, rentabilité financière et effet de levier', level: 2,
     make(r) {
       const AE = r.int(8, 40) * 100000, part = r.pick([0.3, 0.4, 0.5, 0.6]), D = AE * part, CP = AE - D, i = r.int(25, 60, 5) / 1000, re = AE * r.int(30, 150) / 1000;
       const int = D * i, rn = (re - int) * (1 - IS), Re = re * (1 - IS) / AE, Rf = rn / CP, id = i * (1 - IS), up = Rf >= Re;
@@ -283,7 +283,7 @@ export default [
     },
   },
   {
-    id: 'g6-cmpc', ue: 6, ch: '2.2', title: 'Coût des capitaux propres (MEDAF) et coût moyen pondéré du capital', level: 2,
+    id: 'g6-cmpc', ue: 6, ch: '3.3b', title: 'Coût des capitaux propres (MEDAF) et coût moyen pondéré du capital', level: 2,
     make(r) {
       const rf = r.int(20, 36, 2) / 1000, pm = r.int(45, 65, 5) / 1000, b = r.int(80, 150, 5) / 100, i = r.int(35, 60, 5) / 1000, CP = r.int(20, 90) * 100000, D = Math.round(CP * r.int(30, 90) / 100 / 100000) * 100000;
       const kc = rf + b * pm, kd = i * (1 - IS), V = CP + D, k = (CP * kc + D * kd) / V;
@@ -301,7 +301,7 @@ export default [
     },
   },
   {
-    id: 'g6-obligation', ue: 6, ch: '2.2', title: 'Valeur théorique d\'une obligation', level: 2,
+    id: 'g6-obligation', ue: 6, ch: '3.3a', title: 'Valeur théorique d\'une obligation', level: 2,
     make(r) {
       const N = 1000, c = r.int(20, 55, 5) / 1000, n = r.int(3, 7);
       let m = c; while (Math.abs(m - c) < 0.004) m = r.int(15, 65, 5) / 1000;
@@ -319,7 +319,7 @@ export default [
     },
   },
   {
-    id: 'g6-portefeuille', ue: 6, ch: '2.2', title: 'Rentabilité et risque d\'un portefeuille de deux titres', level: 3,
+    id: 'g6-portefeuille', ue: 6, ch: '4.3', title: 'Rentabilité et risque d\'un portefeuille de deux titres', level: 3,
     make(r) {
       const a = r.int(40, 80, 5) / 1000, b = r.int(90, 140, 5) / 1000, sa = r.int(60, 120, 10) / 1000, sb = r.int(160, 280, 10) / 1000, x = r.int(3, 7) / 10, rho = r.pick([-0.3, -0.1, 0.1, 0.2, 0.4, 0.6]);
       const e = x * a + (1 - x) * b, cov = rho * sa * sb, v = x * x * sa * sa + (1 - x) ** 2 * sb * sb + 2 * x * (1 - x) * cov, s = Math.sqrt(v), avg = x * sa + (1 - x) * sb;
@@ -337,7 +337,7 @@ export default [
     },
   },
   {
-    id: 'g6-credit-bail', ue: 6, ch: '2.2', title: 'Achat au comptant ou crédit-bail', level: 3,
+    id: 'g6-credit-bail', ue: 6, ch: '3.3a', title: 'Achat au comptant ou crédit-bail', level: 3,
     make(r) {
       const n = r.pick([4, 5]), V = n * r.int(10, 40) * 1000, t = r.int(3, 6) / 100, L = Math.round(V / annuity(t + r.int(-1, 5) / 100, n) / 100) * 100;
       const f = annuity(t, n), ec = V / n * IS, A = V - ec * f, B = L * (1 - IS) * f, cb = B < A;
@@ -355,7 +355,7 @@ export default [
     },
   },
   {
-    id: 'g6-plan-financement', ue: 6, ch: '2.3', title: 'Plan de financement sur trois ans', level: 2,
+    id: 'g6-plan-financement', ue: 6, ch: '3.5', title: 'Plan de financement sur trois ans', level: 2,
     make(r) {
       const k = 1000, inv = [r.int(250, 420), r.int(20, 90), r.int(10, 60)].map((x) => x * k), bfr = [r.int(15, 45), r.int(5, 25), r.int(4, 18)].map((x) => x * k), div = [r.int(0, 20), r.int(10, 30), r.int(10, 35)].map((x) => x * k);
       const n = 5, caf = [r.int(60, 110), r.int(85, 135), r.int(100, 160)].map((x) => x * k), ces = [r.int(0, 20) * k, 0, 0], app = [r.int(2, 8) * 10 * k, 0, 0], t0 = r.int(5, 40) * k;
@@ -375,7 +375,7 @@ export default [
     },
   },
   {
-    id: 'g6-escompte', ue: 6, ch: '3.2', title: 'Coût réel de l\'escompte face au découvert', level: 2,
+    id: 'g6-escompte', ue: 6, ch: '4.2', title: 'Coût réel de l\'escompte face au découvert', level: 2,
     make(r) {
       const M = r.int(8, 60) * 1000, j = r.pick([30, 40, 45, 60, 75, 90]), t = r.int(45, 80, 5) / 1000, com = r.int(8, 30), td = r.int(70, 125, 5) / 1000;
       const es = M * t * j / 360, ag = es + com, net = M - ag, real = ag * 360 / (net * j), dec = net * td * j / 360, best = ag < dec;
@@ -393,7 +393,7 @@ export default [
     },
   },
   {
-    id: 'g6-budget-tresorerie', ue: 6, ch: '3.1', title: 'Budget de trésorerie avec TVA', level: 3,
+    id: 'g6-budget-tresorerie', ue: 6, ch: '4.1', title: 'Budget de trésorerie avec TVA', level: 3,
     make(r) {
       const k = 1000, V = [r.int(80, 160), r.int(80, 160), r.int(80, 160)].map((x) => x * k), A = V.map((v) => Math.round(v * r.int(40, 55) / 100 / k) * k), p = r.pick([0.2, 0.3, 0.4]), sal = r.int(14, 28) * k, fg = r.int(4, 10) * k, t0 = r.int(-10, 30) * k;
       const enc = p * V[1] * 1.2 + (1 - p) * V[0] * 1.2, enc3 = p * V[2] * 1.2 + (1 - p) * V[1] * 1.2, dec2 = A[0] * 1.2 + sal + fg, tva1 = 0.2 * (V[0] - A[0]), tva2 = 0.2 * (V[1] - A[1]), T2 = t0 + enc - dec2 - tva1, T3 = T2 + enc3 - A[1] * 1.2 - sal - fg - tva2;
@@ -410,7 +410,7 @@ export default [
     },
   },
   {
-    id: 'g6-flux', ue: 6, ch: '1.3', title: 'Tableau de flux de trésorerie simplifié', level: 2,
+    id: 'g6-flux', ue: 6, ch: '1.5b', title: 'Tableau de flux de trésorerie simplifié', level: 2,
     make(r) {
       const k = 1000, caf = r.int(120, 300) * k, db = r.int(-30, 80) * k, inv = r.int(80, 260) * k, ces = r.int(0, 30) * k, emp = r.int(0, 15) * 10 * k, rem = r.int(20, 80) * k, div = r.int(10, 60) * k, cap0 = r.pick([0, 0, 50, 80]) * k, t0 = r.int(10, 90) * k;
       const A = caf - db, B = ces - inv, C = emp + cap0 - rem - div, d = A + B + C;

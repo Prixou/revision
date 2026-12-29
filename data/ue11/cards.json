@@ -148,7 +148,7 @@
   {"id":"f11-147","ue":11,"q":"Risque d'une rémunération variable mal liée aux indicateurs ?","a":"Comportements court-termistes ou manipulation.","n":"ue11-139"},
   {"id":"f11-148","ue":11,"q":"Citer 3 qualités de la communication du contrôleur de gestion.","a":"Clarté, synthèse, pédagogie.","n":"ue11-140"},
   {"id":"f11-149","ue":11,"q":"Citer 3 exemples d'indicateurs d'un tableau de bord ESG.","a":"CO2 par euro de CA, taux de fréquence des accidents, formations éthique.","n":"ue11-158","d":"Indicateurs ESG ajoutés au programme 2027"},
-  {"id":"f11-150","ue":11,"q":"Durée de l'épreuve de l'UE 11 ?","a":"4 heures.","d":"Session 2027"},
+  {"id":"f11-150","ue":11,"hp":1,"q":"Durée de l'épreuve de l'UE 11 ?","a":"4 heures.","d":"Session 2027"},
   {"id":"f11-151","ue":11,"kind":"calc","q":"CA 200 000 €, charges variables 120 000 € : MCV et taux de MCV ?","a":"MCV = 200 000 − 120 000 = 80 000 € ; taux = 80 000 ÷ 200 000 = 40 %.","n":"ue11-01"},
   {"id":"f11-152","ue":11,"kind":"calc","q":"Charges fixes 60 000 €, taux de MCV 40 % : seuil de rentabilité ?","a":"SR = 60 000 ÷ 0,40 = 150 000 €.","n":"ue11-02"},
   {"id":"f11-153","ue":11,"kind":"calc","q":"CA 200 000 €, SR 150 000 € : marge de sécurité et indice de sécurité ?","a":"Marge de sécurité = 50 000 € ; indice = 50 000 ÷ 200 000 = 25 %.","n":"ue11-03"},
