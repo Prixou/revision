@@ -4,6 +4,16 @@ import { account, cap, choice, company, entry, eur, fr, frx, num, pct, table } f
 
 const k = 1000;
 const sum = (list) => list.reduce((a, b) => a + b, 0);
+const year = (i) => (i ? 'N + ' + i : 'N');
+// Plan d'amortissement dégressif en années pleines, avec passage au linéaire sur la durée restante.
+function degressive(value, years, coef) {
+  let left = value;
+  return Array.from({ length: years }, (_, i) => {
+    const a = i === years - 1 ? left : Math.round(left * Math.max(coef / years, 1 / (years - i)));
+    left -= a;
+    return a;
+  });
+}
 // Dates de début en milieu d'année : [libellé, nombre de mois jusqu'au 31 décembre]
 const STARTS = [['1er mars', 10], ['1er avril', 9], ['1er mai', 8], ['1er juillet', 6], ['1er septembre', 4], ['1er octobre', 3]];
 const ENDS = [['31 mars', 3], ['30 avril', 4], ['30 juin', 6], ['31 août', 8], ['30 septembre', 9]];
@@ -61,20 +71,21 @@ export default [
     },
   },
   {
-    id: 'g10-derogatoire', ue: 10, ch: '2.2b', title: 'Amortissement dégressif fiscal et amortissement dérogatoire', level: 3,
+    id: 'g10-derogatoire', ue: 10, ch: '2.2b', title: 'Amortissements dérogatoires', level: 3,
     make(r) {
-      const [n, co] = r.pick([[5, 1.75], [8, 2.25], [10, 2.25]]), V = r.int(4, 20) * 100 * n * 12 / 2, [d, m] = r.pick(STARTS), l = V / n, tx = co / n, e1 = l * m / 12, f1 = V * tx * m / 12, f2 = (V - f1) * tx, x1 = f1 - e1, x2 = f2 - l;
+      const [n, co] = r.pick([[5, 1.75], [8, 2.25], [10, 2.25]]), l = r.int(8, 40) * 500, V = l * n, tax = degressive(V, n, co), gap = tax.map((a) => a - l), bal = gap.map((_, i) => sum(gap.slice(0, i + 1))), first = gap.findIndex((x) => x < 0), years = tax.map((_, i) => year(i));
       return {
-        enonce: ['Le ' + d + ' N, une entreprise acquiert et met en service un matériel industriel neuf de ' + eur(V) + ' HT. Amortissement comptable linéaire sur ' + n + ' ans ; elle opte pour l\'amortissement dégressif fiscal sur la même durée (coefficient ' + frx(co) + ').'],
-        fields: [num('Amortissement économique (linéaire) de N', e1), num('Annuité dégressive fiscale de N', f1), num('Dotation dérogatoire de N', x1), num('Annuité dégressive fiscale de N + 1', f2), num('Dotation (+) ou reprise (−) dérogatoire de N + 1', x2), account('Compte de provision réglementée', '145')],
+        enonce: ['Le 1er janvier N, une entreprise met en service un matériel industriel neuf de ' + eur(V) + ' HT. Amortissement comptable linéaire sur ' + n + ' ans. Elle applique aussi l\'amortissement dégressif, admis par la règle fiscale. Le plan fiscal est fourni :', table(['Année', 'Annuité fiscale'], tax.map((a, i) => [years[i], a]), { foot: ['Total', V] }), 'Le matériel serait vendu le 1er janvier N + 3.'],
+        fields: [num('Annuité comptable', l), num('Dotation dérogatoire de N', gap[0]), num('Solde du compte 145 au 31 décembre N + 1', bal[1]), choice('Sans vente, première année de reprise', years, first), num('Reprise à constater lors de la vente', bal[2]), account('Compte débité pour la dotation dérogatoire', '68725', '6872')],
         solution: [
-          'Taux linéaire : ' + pct(1 / n) + ' ; taux dégressif : ' + pct(1 / n) + ' × ' + frx(co) + ' = ' + pct(tx) + '.',
-          'Année N, ' + m + ' mois (le dégressif part du premier jour du mois d\'acquisition) : linéaire ' + fr(V) + ' × ' + pct(1 / n) + ' × ' + m + ' / 12 = **' + eur(e1) + '** ; dégressif ' + fr(V) + ' × ' + pct(tx) + ' × ' + m + ' / 12 = **' + eur(f1) + '**.',
-          'Dérogatoire de N : ' + fr(f1) + ' − ' + fr(e1) + ' = **' + eur(x1) + '**.',
-          'Année N + 1 : dégressif sur la valeur nette fiscale : (' + fr(V) + ' − ' + fr(f1) + ') × ' + pct(tx) + ' = **' + eur(f2) + '** ; linéaire : ' + eur(l) + ' ; différence : **' + eur(x2) + '**, ' + (x2 >= 0 ? 'une dotation.' : 'une reprise.'),
-          entry('31 décembre N', [['68112', 'Dotations aux amortissements', e1, 0], ['28154', 'Amortissements du matériel industriel', 0, e1]]),
-          entry('31 décembre N', [['68725', 'Dotations aux amortissements dérogatoires', x1, 0], ['145', 'Amortissements dérogatoires', 0, x1]]),
-          { w: 'On passe au linéaire sur la durée restante dès que ce taux dépasse le taux dégressif. La somme des dotations dérogatoires est toujours égale à la somme des reprises.' },
+          { f: 'Amortissement dérogatoire = annuité fiscale − annuité comptable' },
+          'Annuité comptable : ' + fr(V) + ' / ' + n + ' = **' + eur(l) + '**.',
+          table(['Année', 'Annuité fiscale', 'Annuité comptable', 'Dotation (+) ou reprise (−)', 'Solde du 145'], tax.map((a, i) => [years[i], a, l, gap[i], bal[i]])),
+          entry('31 décembre N', [['68112', 'Dotations aux amortissements, immobilisations corporelles', l, 0], ['28154', 'Amortissements du matériel industriel', 0, l]]),
+          entry('31 décembre N', [['68725', 'Dotations aux amortissements dérogatoires', gap[0], 0], ['145', 'Amortissements dérogatoires', 0, gap[0]]]),
+          'À partir de **' + years[first] + '**, l\'annuité fiscale devient plus faible que l\'annuité comptable : l\'écart est repris (débit 145, crédit 78725).',
+          'En cas de vente début N + 3, le bien disparaît : tout le solde du compte 145, soit **' + eur(bal[2]) + '**, est repris.',
+          { w: 'À l\'examen, le plan dégressif est toujours fourni. Seul l\'amortissement comptable réduit la valeur nette du bien : le compte 145 est au passif, dans les capitaux propres.' },
         ],
       };
     },
@@ -183,8 +194,8 @@ export default [
         solution: [
           table(['Ligne', 'Coût', 'Valeur d\'inventaire', 'Différence', 'Dépréciation'], L.map((l, i) => [l[0], l[1] * l[2], l[1] * v[i], l[1] * (v[i] - l[2]), dep[i]])),
           'On raisonne ligne par ligne : les plus-values latentes ne sont ni comptabilisées, ni compensées avec les moins-values d\'autres lignes.',
-          sum(dep) ? entry('31 décembre N', [['6866', 'Dotations pour dépréciations des éléments financiers', sum(dep), 0], ['2961', 'Dépréciations des titres de participation', 0, dep[0]], ['590', 'Dépréciations des valeurs mobilières de placement', 0, dep[1] + dep[2]]]) : 'Aucune dépréciation à comptabiliser.',
-          'Cession : ' + fr(q) + ' × (' + fr(pc) + ' − ' + fr(L[1][2]) + ') = **' + eur(res) + '**. ' + (res >= 0 ? 'Le gain net est crédité au compte 767.' : 'La perte nette est débitée au compte 667.') + (dep[1] ? ' La dépréciation des titres vendus est reprise (compte 7866).' : ''),
+          sum(dep) ? entry('31 décembre N', [['68662', 'Dotations pour dépréciations, immobilisations financières', dep[0], 0], ['68665', 'Dotations pour dépréciations, VMP', dep[1] + dep[2], 0], ['2961', 'Dépréciations des titres de participation', 0, dep[0]], ['5903', 'Dépréciations des actions', 0, dep[1] + dep[2]]]) : 'Aucune dépréciation à comptabiliser.',
+          'Cession : ' + fr(q) + ' × (' + fr(pc) + ' − ' + fr(L[1][2]) + ') = **' + eur(res) + '**. ' + (res >= 0 ? 'Le gain net est crédité au compte 7673.' : 'La perte nette est débitée au compte 6673.') + (dep[1] ? ' La dépréciation des titres vendus est reprise (compte 78665).' : ''),
         ],
       };
     },
@@ -252,7 +263,7 @@ export default [
           'Encaissement : ' + fr(n) + ' × ' + fr(pe) + ' = **' + eur(n * pe) + '**. Dette : ' + fr(n) + ' × ' + fr(pr) + ' = **' + eur(n * pr) + '** (valeur de remboursement). Prime : **' + eur(prime) + '**.',
           entry('Émission', [['512', 'Banque', n * pe, 0], ['169', 'Primes de remboursement des emprunts', prime, 0], ['163', 'Autres emprunts obligataires', 0, n * pr]]),
           'Le coupon se calcule sur le **nominal** : ' + fr(n * vn) + ' × ' + pct(t) + ' × ' + m + ' / 12 = **' + eur(ic) + '**.',
-          entry('31 décembre N : intérêts courus', [['661', 'Charges d\'intérêts', ic, 0], ['1688', 'Intérêts courus', 0, ic]]),
+          entry('31 décembre N : intérêts courus', [['6611', 'Intérêts des emprunts et dettes', ic, 0], ['1638', 'Intérêts courus sur autres emprunts obligataires', 0, ic]]),
           'Prime : ' + fr(prime) + ' / ' + y + ' × ' + m + ' / 12 = **' + eur(am) + '**.',
           entry('31 décembre N : prime', [['6861', 'Dotations aux amortissements des primes de remboursement', am, 0], ['169', 'Primes de remboursement des emprunts', 0, am]]),
         ],
@@ -277,16 +288,20 @@ export default [
     },
   },
   {
-    id: 'g10-valeur-titre', ue: 10, ch: '2.4b', title: 'Valeur mathématique d\'une action', level: 2,
+    id: 'g10-coupon', ue: 10, ch: '2.4b', title: 'Obligations achetées avec un coupon couru', level: 2,
     make(r) {
-      const n = r.int(5, 30) * k, cp = r.int(60, 250) * 10 * k, pv = r.int(10, 60) * 5 * k, af = r.int(2, 20) * k, div = r.int(5, 40) * k, sub = r.int(0, 8) * 5 * k, tx = 0.25, an = cp - af - sub * tx - div, ic = an + pv * (1 - tx);
+      const n = r.int(1, 10) * 120, vn = r.pick([200, 500, 1000]), t = r.int(30, 60, 5) / 1000, c = r.pick([0.97, 0.98, 0.99, 1.01, 1.02]), [pay, m] = r.pick([['1er juillet', 6], ['1er août', 5], ['1er septembre', 4], ['1er octobre', 3]]), [buy, before] = r.pick([['1er février', 1], ['1er mars', 2], ['1er avril', 3]]), a = 12 - (12 - m - before), coupon = n * vn * t, cost = n * vn * c, run = coupon * a / 12, end = coupon * m / 12;
       return {
-        enonce: ['Pour évaluer les ' + fr(n) + ' actions de ' + company(r, ['la SA ', 'la SAS ']) + ' au 31 décembre N, on dispose de ces éléments :', table(['Élément', 'Montant (€)'], [['Capitaux propres avant répartition', cp], ['dont subventions d\'investissement', sub], ['Frais d\'établissement et frais d\'émission à étaler nets', af], ['Plus-value latente sur un terrain', pv], ['Dividendes à distribuer au titre de N', div]]), 'Tenir compte de l\'impôt latent à 25 % sur la plus-value et sur les subventions. Évaluation coupon détaché.'],
-        fields: [num('Actif net comptable corrigé', ic), num('Valeur mathématique intrinsèque d\'une action', ic / n, { dec: 2, tol: 0.011 }), num('Plus-value nette d\'impôt latent', pv * (1 - tx))],
+        enonce: ['Le ' + buy + ' N, ' + company(r) + ' achète, pour placer sa trésorerie, ' + fr(n) + ' obligations de ' + eur(vn) + ' de nominal. Cours, hors coupon couru : ' + pct(c) + ' du nominal. Taux d\'intérêt : ' + pct(t) + '. Le coupon annuel est payé chaque ' + pay + '. Prorata en mois.'],
+        fields: [num('Coût d\'entrée des obligations', cost), num('Coupon couru payé au vendeur', run), num('Intérêts courus au 31 décembre N', end), num('Produit financier de N', coupon - run + end), account('Compte des obligations', '506')],
         solution: [
-          table(['Calcul', 'Montant'], [['Capitaux propres', cp], ['− Actifs fictifs', -af], ['− Impôt latent sur subventions (' + pct(tx) + ')', -sub * tx], ['− Dividendes à verser (coupon détaché)', -div], ['+ Plus-value latente nette d\'impôt', pv * (1 - tx)]], { foot: ['Actif net comptable corrigé', ic] }),
-          'Valeur par action : ' + fr(ic) + ' / ' + fr(n) + ' = **' + eur(ic / n, 2) + '**.',
-          { w: '« Coupon attaché » : le dividende à venir reste dans la valeur. « Coupon détaché » (ex-dividende) : on le retire.' },
+          'Coût des titres : ' + fr(n) + ' × ' + fr(vn) + ' × ' + pct(c) + ' = **' + eur(cost) + '**.',
+          'Du dernier coupon (' + pay + ' N − 1) à l\'achat, ' + a + ' mois ont couru : ' + fr(n * vn) + ' × ' + pct(t) + ' × ' + a + ' / 12 = **' + eur(run) + '**. L\'acheteur rembourse cette somme au vendeur : ce n\'est pas un coût des titres.',
+          entry(buy + ' N', [['506', 'Obligations', cost, 0], ['5088', 'Intérêts courus sur obligations', run, 0], ['512', 'Banque', 0, cost + run]]),
+          entry(pay + ' N : coupon encaissé', [['512', 'Banque', coupon, 0], ['5088', 'Intérêts courus sur obligations', 0, run], ['764', 'Revenus des valeurs mobilières de placement', 0, coupon - run]]),
+          'À la clôture, ' + m + ' mois ont couru depuis le coupon : ' + fr(coupon) + ' × ' + m + ' / 12 = **' + eur(end) + '**.',
+          entry('31 décembre N', [['5088', 'Intérêts courus sur obligations', end, 0], ['764', 'Revenus des valeurs mobilières de placement', 0, end]]),
+          'Produit de N : ' + fr(coupon - run) + ' + ' + fr(end) + ' = **' + eur(coupon - run + end) + '**, soit ' + (12 - before) + ' mois de détention.',
         ],
       };
     },
@@ -355,6 +370,118 @@ export default [
           entry('Annulation', [['1013', 'Capital souscrit – appelé, versé', n * vn, 0], ['1068', 'Autres réserves', diff, 0], ['2772', 'Actions propres en voie d\'annulation', 0, n * p]]),
           'Nouveau capital : (' + fr(N) + ' − ' + fr(n) + ') × ' + fr(vn) + ' = **' + eur((N - n) * vn) + '**.',
           { w: 'Si le prix de rachat est inférieur au nominal, la différence est un gain porté dans un compte de prime (104), jamais en résultat.' },
+        ],
+      };
+    },
+  },
+  {
+    id: 'g10-fiche-stock', ue: 10, ch: '2.3a', title: 'Fiche de stock et variation de stock', level: 2,
+    make(r) {
+      const peps = r.chance(0.5), q0 = r.int(4, 12) * 10, p0 = r.int(20, 60), q1 = r.int(5, 15) * 10, p1 = p0 + r.int(1, 6), out1 = q0 + r.int(1, q1 / 10 - 2) * 10, q2 = r.int(3, 9) * 10, p2 = p1 + r.int(1, 4), left1 = q0 + q1 - out1, out2 = r.int(1, (left1 + q2) / 10 - 2) * 10, qf = left1 + q2 - out2, open = r.int(20, 90) * 100;
+      // PEPS : après la première sortie, il ne reste que des unités de l'entrée 1.
+      const c1 = (q0 * p0 + q1 * p1) / (q0 + q1), v1 = peps ? left1 * p1 : left1 * c1, c2 = (v1 + q2 * p2) / (left1 + q2), old = Math.max(0, left1 - out2), vf = peps ? old * p1 + (qf - old) * p2 : qf * c2, varia = open - vf;
+      return {
+        enonce: ['Fiche de stock d\'une marchandise en décembre N. Méthode retenue : ' + (peps ? 'premier entré, premier sorti (PEPS).' : 'coût unitaire moyen pondéré après chaque entrée.'), table(['Mouvement', 'Quantité', 'Coût unitaire (€)'], [['Stock au 1er décembre', q0, p0], ['Entrée du 6 décembre', q1, p1], ['Sortie du 11 décembre', out1, 'à calculer'], ['Entrée du 18 décembre', q2, p2], ['Sortie du 27 décembre', out2, 'à calculer']]), 'L\'entreprise tient un inventaire intermittent. Au bilan du 31 décembre N − 1, ce stock valait ' + eur(open) + '.'],
+        fields: [num('Quantité en stock au 31 décembre N', qf, { unit: 'unités', tol: 0.5 }), num('Valeur du stock au 31 décembre N', vf, { tol: Math.max(2, vf * 0.002) }), num('Montant du stock initial à annuler', open), num('Variation de stock au compte de résultat (charge : +)', varia, { tol: Math.max(2, vf * 0.002) })],
+        solution: [
+          'Après l\'entrée du 6 décembre et la sortie du 11 : il reste ' + fr(left1) + ' unités' + (peps ? ', toutes issues de l\'entrée du 6 décembre, soit ' + eur(v1) + '.' : ' à ' + eur(c1, 2) + ' (' + fr(q0 * p0 + q1 * p1) + ' / ' + fr(q0 + q1) + '), soit ' + eur(v1, 2) + '.'),
+          peps ? 'Après la sortie du 27 : ' + (old ? fr(old) + ' × ' + fr(p1) + ' + ' : '') + fr(qf - old) + ' × ' + fr(p2) + ' = **' + eur(vf) + '**.' : 'Après l\'entrée du 18 : coût moyen de ' + eur(c2, 2) + '. Après la sortie du 27 : ' + fr(qf) + ' × ' + fr(c2, 2) + ' = **' + eur(vf) + '**.',
+          'En inventaire intermittent, on annule le stock du **bilan d\'ouverture** (' + eur(open) + '), et non celui du 1er décembre.',
+          entry('31 décembre N', [['6037', 'Variation des stocks de marchandises', open, 0], ['37', 'Stocks de marchandises', 0, open]]),
+          entry('31 décembre N', [['37', 'Stocks de marchandises', vf, 0], ['6037', 'Variation des stocks de marchandises', 0, vf]]),
+          'Variation : ' + fr(open) + ' − ' + fr(vf) + ' = **' + eur(varia) + '** : ' + (varia >= 0 ? 'une charge de plus, le stock a baissé.' : 'une charge en moins, le stock a augmenté.'),
+        ],
+      };
+    },
+  },
+  {
+    id: 'g10-quotas', ue: 10, ch: '2.3b', title: 'Quotas d\'émission à la clôture', level: 2,
+    make(r) {
+      const free = r.int(40, 120) * 100, buy = r.pick([0, 5, 10, 15, 20]) * 100, p = r.int(55, 80), c = r.int(55, 90), need = free + buy + (buy ? r.int(1, 12) : r.pick([-9, -5, 4, 8])) * 100, miss = Math.max(0, need - free - buy), debt = miss * c;
+      return {
+        enonce: ['Une usine applique le modèle « production ». En N :', { ul: ['quotas alloués gratuitement par l\'État : ' + fr(free) + ' ;', buy ? 'quotas achetés en cours d\'année : ' + fr(buy) + ' à ' + eur(p) + ' l\'un ;' : 'aucun quota acheté ;', 'émissions de l\'année : ' + fr(need) + ' tonnes de CO₂ ;', 'cours du quota au 31 décembre : ' + eur(c) + '.'] }],
+        fields: [num('Quotas manquants au 31 décembre', miss, { unit: 'quotas', tol: 0.5 }), num('Passif à constater', debt), num('Charge totale de N liée aux émissions', buy * p + debt), account('Compte de passif concerné', '449')],
+        solution: [
+          'Un quota couvre une tonne. Les quotas alloués entrent en stock pour **zéro**, les quotas achetés à leur coût.',
+          'Quotas détenus : ' + fr(free) + ' + ' + fr(buy) + ' = ' + fr(free + buy) + '. Émissions : ' + fr(need) + '.',
+          miss ? 'Il manque **' + fr(miss) + '** quotas. L\'usine devra les acheter : passif de ' + fr(miss) + ' × ' + fr(c) + ' = **' + eur(debt) + '**.' : 'Les quotas suffisent : **aucun passif**. Il reste ' + fr(free - need) + ' quotas en stock, pour une valeur nulle.',
+          ...(miss ? [entry('31 décembre N', [['60', 'Achats, quotas d\'émission', debt, 0], ['449', 'Quotas d\'émission à acquérir', 0, debt]])] : []),
+          'Charge de N : quotas achetés et consommés ' + eur(buy * p) + ' + quotas à acquérir ' + eur(debt) + ' = **' + eur(buy * p + debt) + '**.',
+        ],
+      };
+    },
+  },
+  {
+    id: 'g10-participation', ue: 10, ch: '4.1c', title: 'Participation des salariés à la clôture', level: 1,
+    make(r) {
+      const p = r.int(10, 80) * k, fs = 0.2, csg = 0.097, keep = p * csg;
+      return {
+        enonce: ['La participation des salariés au titre de N est calculée : ' + eur(p) + '. L\'entreprise est soumise au forfait social au taux de ' + pct(fs) + '. Le taux de CSG et de CRDS est de ' + pct(csg) + '. Ces taux sont fournis.'],
+        fields: [num('Charge totale pour l\'entreprise en N', p * (1 + fs)), num('CSG et CRDS retenues aux salariés', keep), num('Montant net pour les salariés', p - keep), account('Compte débité pour la participation', '691'), account('Compte crédité pour la participation à la clôture', '4284')],
+        solution: [
+          entry('31 décembre N : participation', [['691', 'Participation des salariés aux résultats', p, 0], ['4284', 'Dettes provisionnées pour participation', 0, p]]),
+          entry('31 décembre N : forfait social (' + fr(p) + ' × ' + pct(fs) + ')', [['6451', 'Cotisations à l\'Urssaf', p * fs, 0], ['4386', 'Organismes sociaux, autres charges à payer', 0, p * fs]]),
+          'Le forfait social est une charge de l\'employeur : charge totale ' + fr(p) + ' + ' + fr(p * fs) + ' = **' + eur(p * (1 + fs)) + '**.',
+          'La CSG et la CRDS sont supportées par les salariés : ' + fr(p) + ' × ' + pct(csg) + ' = **' + eur(keep) + '**. Il leur reste **' + eur(p - keep) + '**.',
+          entry('Après l\'assemblée de N + 1', [['4284', 'Dettes provisionnées pour participation', p, 0], ['4246', 'Réserve spéciale', 0, p - keep], ['431', 'Sécurité sociale', 0, keep]]),
+          { w: 'La charge est rattachée à N, l\'année du bénéfice, même si la somme est versée ou bloquée plus tard.' },
+        ],
+      };
+    },
+  },
+  {
+    id: 'g10-changement-methode', ue: 10, ch: '4.1f', title: 'Changement de méthode : effet à l\'ouverture', level: 2,
+    make(r) {
+      const stock = r.chance(0.5), a = r.int(30, 90) * k, up = r.int(2, 9) * 2 * k * r.pick([1, 1, -1]), close = a + r.int(-8, 12) * k, tx = 0.25, open = stock ? a + up : a, ran = stock ? up * (1 - tx) : -a, charge = stock ? open - close : close - a;
+      const names = stock ? ['37', 'Stocks de marchandises'] : ['1521', 'Provisions pour pensions et obligations similaires'];
+      return {
+        enonce: stock
+          ? ['Au 1er janvier N, une entreprise abandonne le coût moyen pondéré et valorise ses marchandises en PEPS, pour donner une meilleure information. Impôt sur les sociétés : 25 %.', table(['Stock', 'Coût moyen', 'PEPS'], [['Au 1er janvier N', a, open], ['Au 31 décembre N', 'non calculé', close]])]
+          : ['À partir de l\'exercice N, une entreprise provisionne la totalité de ses engagements de retraite, qu\'elle citait seulement en annexe. Engagement au 1er janvier N : ' + eur(a) + ' ; au 31 décembre N : ' + eur(close) + '. Aucun effet d\'impôt à l\'ouverture. Le report à nouveau est créditeur et suffisant.'],
+        fields: [num('Effet sur le report à nouveau à l\'ouverture (diminution : −)', ran), num(stock ? 'Variation de stock de N (charge : +)' : 'Dotation de N (reprise : −)', charge), choice('Nature de la décision', ['Changement de méthode', 'Changement d\'estimation', 'Correction d\'erreur'], 0), choice('Faut-il justifier la décision ?', ['Oui, par une meilleure information', 'Non, c\'est une méthode de référence'], stock ? 0 : 1)],
+        solution: [
+          'Passer d\'une méthode admise à une autre est un **changement de méthode**. L\'effet est calculé à l\'ouverture, comme si la nouvelle méthode avait toujours été appliquée, et porté en **report à nouveau**, net d\'impôt.',
+          stock ? 'Écart à l\'ouverture : ' + fr(open) + ' − ' + fr(a) + ' = ' + eur(up) + '. Net d\'impôt : ' + fr(up) + ' × 75 % = **' + eur(ran) + '**.' : 'Provision à l\'ouverture : **' + eur(a) + '**, qui diminue le report à nouveau.',
+          entry('1er janvier N', stock
+            ? (up > 0 ? [[...names, up, 0], ['444', 'État, impôts sur les bénéfices', 0, up * tx], ['110', 'Report à nouveau, solde créditeur', 0, ran]] : [['110', 'Report à nouveau, solde créditeur', -ran, 0], ['444', 'État, impôts sur les bénéfices', -up * tx, 0], [...names, 0, -up]])
+            : [['110', 'Report à nouveau, solde créditeur', a, 0], [...names, 0, a]]),
+          stock ? 'Variation de N, dans la nouvelle méthode : ' + fr(open) + ' − ' + fr(close) + ' = **' + eur(charge) + '**.' : 'Variation de l\'engagement en N : ' + fr(close) + ' − ' + fr(a) + ' = **' + eur(charge) + '**, ' + (charge >= 0 ? 'une dotation (6815).' : 'une reprise (7815).'),
+          stock ? 'Le changement est volontaire : l\'annexe le justifie et en donne l\'effet.' : 'Provisionner les retraites est la **méthode de référence** : son adoption n\'a pas à être justifiée, mais elle est irréversible. L\'annexe en donne l\'effet.',
+        ],
+      };
+    },
+  },
+  {
+    id: 'g10-is', ue: 10, ch: '4.1d', title: 'Impôt sur les sociétés : acomptes et solde', level: 1,
+    make(r) {
+      const q = r.int(4, 30) * 500, is = q * 4 + r.pick([-1, 1, 1]) * r.int(3, 30) * 100, cir = r.pick([0, 0, 2, 4]) * k, solde = is - cir - 4 * q;
+      return {
+        enonce: ['En N, une société a versé quatre acomptes d\'impôt sur les sociétés de ' + eur(q) + ' chacun. L\'impôt calculé sur le bénéfice de N est de ' + eur(is) + '.' + (cir ? ' Elle a droit à un crédit d\'impôt de ' + eur(cir) + ' au titre de N.' : '')],
+        fields: [num('Total des acomptes au débit du compte 444', 4 * q), num('Charge d\'impôt nette de N', is - cir), num('Solde : à payer (+) ou à récupérer (−)', solde), choice('Au bilan du 31 décembre N, le compte 444 figure', ['à l\'actif, en créance', 'au passif, en dette'], solde > 0 ? 1 : 0)],
+        solution: [
+          entry('Chaque acompte', [['444', 'État, impôts sur les bénéfices', q, 0], ['512', 'Banque', 0, q]]),
+          entry('31 décembre N : impôt de l\'exercice', [['6951', 'Impôts dus en France', is, 0], ['444', 'État, impôts sur les bénéfices', 0, is]]),
+          ...(cir ? [entry('31 décembre N : crédit d\'impôt', [['444', 'État, impôts sur les bénéfices', cir, 0], ['695', 'Impôts sur les bénéfices', 0, cir]])] : []),
+          'Solde : ' + fr(is) + (cir ? ' − ' + fr(cir) : '') + ' − 4 × ' + fr(q) + ' = **' + eur(solde) + '**. ' + (solde > 0 ? 'La société doit encore cette somme : c\'est une dette.' : 'La société a trop versé : c\'est une créance sur l\'État.'),
+          'Un acompte n\'est jamais une charge : c\'est une avance à l\'État.',
+        ],
+      };
+    },
+  },
+  {
+    id: 'g10-fonds-dedies', ue: 10, ch: '6.1b', title: 'Association : fonds dédiés et bénévolat', level: 2,
+    make(r) {
+      const s1 = r.int(20, 90) * k, a = Math.round(s1 * r.int(3, 7) / 10 / 500) * 500, left = s1 - a, b = r.pick([left, Math.round(left * 0.6 / 500) * 500]), h = r.int(4, 20) * 100, w = r.pick([12, 12.5, 13]);
+      return {
+        enonce: ['En N, une association reçoit une subvention de fonctionnement de ' + eur(s1) + ' accordée par la région pour un projet précis. Dépenses engagées pour ce projet : ' + eur(a) + ' en N et ' + eur(b) + ' en N + 1.', 'Ses bénévoles ont donné ' + fr(h) + ' heures en N, estimées à ' + eur(w, 2) + ' l\'heure. L\'association comptabilise les contributions volontaires.'],
+        fields: [num('Report en fonds dédiés au 31 décembre N', left), num('Utilisation des fonds dédiés en N + 1', b), num('Solde des fonds dédiés au 31 décembre N + 1', left - b), num('Bénévolat inscrit en classe 8', h * w), choice('Effet du bénévolat sur le résultat', ['Aucun', 'Une charge', 'Un produit'], 0)],
+        solution: [
+          'Produit de N : ' + eur(s1) + '. Déjà utilisé : ' + eur(a) + '. La part non utilisée, **' + eur(left) + '**, est reportée pour ne pas gonfler le résultat.',
+          entry('31 décembre N', [['6894', 'Reports en fonds dédiés sur subventions d\'exploitation', left, 0], ['194', 'Fonds dédiés sur subventions d\'exploitation', 0, left]]),
+          entry('31 décembre N + 1', [['194', 'Fonds dédiés sur subventions d\'exploitation', b, 0], ['7894', 'Utilisations de fonds dédiés sur subventions d\'exploitation', 0, b]]),
+          'Solde fin N + 1 : ' + fr(left) + ' − ' + fr(b) + ' = **' + eur(left - b) + '**' + (left - b ? '. Si le projet s\'arrête, le financeur peut demander le remboursement ou accepter une autre affectation.' : ' : le projet est terminé.'),
+          entry('Bénévolat (' + fr(h) + ' × ' + frx(w) + ')', [['864', 'Personnel bénévole', h * w, 0], ['875', 'Bénévolat', 0, h * w]]),
+          'Emplois et ressources en nature sont égaux : ils figurent au pied du compte de résultat, sans effet sur le résultat.',
         ],
       };
     },

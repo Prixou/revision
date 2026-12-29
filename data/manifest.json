@@ -1,5 +1,5 @@
 {
- "version": "4ece55d207",
+ "version": "7b145f31de",
  "shell": [
   "./",
   "index.html",
@@ -90,10 +90,12 @@
   "data/ue7/cases.json",
   "data/ue7/synth.json",
   "data/ue7/glossary.json",
+  "data/ue10/lessons.json",
   "data/ue10/notes.json",
   "data/ue10/cards.json",
   "data/ue10/qcm.json",
   "data/ue10/cases.json",
+  "data/ue10/exams.json",
   "data/ue10/synth.json",
   "data/ue10/glossary.json",
   "data/ue11/notes.json",
