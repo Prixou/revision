@@ -1,10 +1,13 @@
 // Épreuves : date, horaire, format, méthode de chaque UE. La date officielle est préremplie et modifiable.
 import { h } from '../ui/dom.js';
-import { notice } from '../ui/components.js';
+import { notice, tableNode } from '../ui/components.js';
 import { hrefs } from '../ui/router.js';
 import { daysBetween, frDay, today, frSlot } from '../core/dates.js';
 
-const FIELDS = [['nature', 'Nature'], ['duree', 'Durée'], ['coefficient', 'Coefficient'], ['heures_ects', 'Volume et crédits']];
+const FIELDS = [['nature', 'Nature'], ['duree', 'Durée'], ['coefficient', 'Coefficient']];
+const row = (label, value) => h('div', { class: 'kv' }, h('span', { class: 'k' }, label), h('span', null, value));
+
+const link = (href, label) => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, label);
 
 export function examsView(ctx, params) {
   const { cat, state, store } = ctx;
@@ -27,10 +30,13 @@ export function examsView(ctx, params) {
         days != null && days >= 0 ? h('span', { class: 'ue-pct' }, 'J-' + days) : null),
       h('div', { class: 'exam-body' },
         ep.intitule ? h('p', null, h('strong', null, ep.intitule)) : null,
-        FIELDS.filter(([k]) => ep[k]).map(([k, label]) => h('div', { class: 'kv' }, h('span', { class: 'k' }, label), h('span', null, ep[k]))),
+        FIELDS.filter(([k]) => ep[k]).map(([k, label]) => row(label, ep[k])),
+        row('Calculatrice', ep.calc ? 'Autorisée, en mode examen' : 'Interdite'),
+        row('Documents', 'Aucun document personnel'),
         ep.format_sujets ? h('p', null, h('strong', null, 'Format des sujets : '), ep.format_sujets) : null,
-        (ep.jury || []).length ? h('div', null, h('strong', null, 'Ce que le jury reproche'), h('ul', { class: 'syn-list' }, ep.jury.map((c) => h('li', null, c)))) : null,
+        (ep.jury || []).length ? h('div', null, h('strong', null, 'Ce que dit le jury'), h('ul', { class: 'syn-list' }, ep.jury.map((c) => h('li', null, c)))) : null,
         (ep.conseils || []).length ? h('div', null, h('strong', null, 'Méthode'), h('ul', { class: 'syn-list' }, ep.conseils.map((c) => h('li', null, c)))) : null,
+        (ep.resultats || []).length ? tableNode({ header: ['Session', 'Moyenne', 'Candidats à 10 ou plus'], rows: ep.resultats.map((r) => [String(r.annee), r.moyenne + ' / 20', r.reussite]) }) : null,
         h('label', { class: 'date-field' }, 'Date de mon épreuve', input),
         state.exams[ue] ? h('button', { class: 'btn-text', type: 'button', onclick: () => { delete state.exams[ue]; store.save(); ctx.reroute(); } }, 'Revenir à la date officielle') : null,
         h('div', { class: 'duo' },
@@ -43,7 +49,8 @@ export function examsView(ctx, params) {
     session.label ? notice('📅 ' + session.label, session.note) : null,
     session.inscriptions ? notice('📝 Inscriptions', session.inscriptions.text, { tone: t <= session.inscriptions.to ? 'warn' : '' }) : null,
     blocks,
-    session.source ? h('p', { class: 'muted small' }, 'Source : ', h('a', { href: session.source, target: '_blank', rel: 'noopener noreferrer' }, session.sourceLabel || 'Bulletin officiel'), '. Ta convocation fait foi.') : null));
+    session.rule ? notice('🎓 Pour obtenir le diplôme', session.rule) : null,
+    session.source ? h('p', { class: 'muted small' }, 'Sources : ', link(session.source, session.sourceLabel || 'Bulletin officiel'), session.rapport ? [' ; ', link(session.rapport, 'rapport du jury 2026')] : null, '. Ta convocation fait foi.') : null));
   const open = ctx.cat.hasUe(params.ue) && document.querySelector('details.exam[open]');
   if (open) open.scrollIntoView({ block: 'start' });
   return {};

@@ -9,6 +9,7 @@ import { frDay, pad, today } from '../core/dates.js';
 const pts = (n) => String(n).replace('.', ',') + ' pt' + (n > 1 ? 's' : '');
 const dossierPts = (d) => Math.round(100 * d.questions.reduce((a, q) => a + q.points, 0)) / 100;
 const note20 = (n) => String(n).replace('.', ',') + ' / 20';
+const calcText = (cat, ue) => (cat.calculator(ue) ? 'La calculatrice est autorisée.' : 'La calculatrice est interdite, comme le jour de l\'épreuve.');
 
 export function mocksView(ctx, params) {
   const x = params.id ? ctx.cat.exams.find((e) => e.id === params.id) : null;
@@ -21,7 +22,7 @@ function list(ctx, params) {
   const exams = cat.examsFor(ue);
   ctx.render(h('div', null,
     h('h1', { class: 'page-title' }, 'Sujets blancs'),
-    h('p', { class: 'muted' }, 'Fais-les en temps réel, sur papier, sans document, avec ta calculatrice d\'examen. Tu te notes ensuite avec le barème.'),
+    h('p', { class: 'muted' }, 'Fais-les en temps réel, sur papier et sans document. ' + (ue ? calcText(cat, ue) + ' ' : '') + 'Tu te notes ensuite avec le barème.'),
     ueChips(cat, ue, (val) => { location.hash = hrefs.mocks({ ue: val }); }),
     exams.length ? h('div', { class: 'card-list' }, exams.map((x) => {
       const done = state.mocks.filter((m) => m.id === x.id);
@@ -53,7 +54,7 @@ function exam(ctx, x) {
       h('p', null, minutesLabel(x.minutes) + ' · ' + plural(x.dossiers.length, 'dossier') + ' · ' + pts(maxPoints(x))),
       x.intro ? blocks(x.intro) : null, datedNote(x),
       h('ul', { class: 'syn-list' }, x.dossiers.map((d) => h('li', null, d.title + ' (' + pts(dossierPts(d)) + ')'))),
-      notice('📝 Dans les conditions de l\'examen', 'Prépare des feuilles, ta calculatrice, et mets ton téléphone en mode avion. Le chronomètre continue même si tu quittes la page ; tu peux le mettre en pause.'),
+      notice('📝 Dans les conditions de l\'examen', 'Prépare des feuilles et un stylo noir. ' + calcText(cat, x.ue) + ' Mets ton téléphone en mode avion. Le chronomètre continue même si tu quittes la page ; tu peux le mettre en pause.'),
       other ? notice('Un autre sujet est en cours', other.title + ' : démarrer celui-ci l\'effacera.', { tone: 'warn' }) : null,
       past.length ? h('p', { class: 'muted' }, 'Déjà fait : ' + past.map((m) => note20(m.note) + ' (' + frDay(m.date) + ')').join(', ')) : null,
       h('p', { class: 'center' }, h('button', { class: 'btn-text', type: 'button', onclick: () => { save(Object.assign(startDraft(x.id, Date.now()), { phase: 'grade', startedAt: null })); correct(); } }, 'Lire directement le corrigé')),

@@ -53,7 +53,7 @@ export function calendarFile(cat, study, settings) {
   }))));
   study.plan.exams.forEach((e) => ev.push(event({
     uid: 'epreuve-' + e.ue, day: e.date, start: e.start, end: e.end, title: 'DCG : épreuve UE ' + e.ue + ' ' + cat.ues[e.ue],
-    text: 'Convocation, pièce d\'identité, calculatrice autorisée selon la notice.', alarm: '-P1D',
+    text: 'Convocation, pièce d\'identité, stylo noir. ' + (cat.calculator(e.ue) ? 'Calculatrice autorisée (mode examen).' : 'Calculatrice interdite.'), alarm: '-P1D',
   })));
   const reg = (cat.epreuves.session || {}).inscriptions;
   if (reg && reg.to >= study.today) {

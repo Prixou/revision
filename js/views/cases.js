@@ -40,7 +40,7 @@ export function casesView(ctx, params) {
 function detail(ctx, c) {
   const { cat, state, store } = ctx;
   const open = new Set();
-  const chapter = cat.chapter(c.ue, c.ch);
+  const chapters = cat.chaptersOf(c);
 
   function mark(ok) {
     const prev = state.cases[c.id] || { tries: 0 };
@@ -67,12 +67,14 @@ function detail(ctx, c) {
           ? h('div', { class: 'case-a' }, blocks(q.a))
           : h('button', { class: 'btn small', type: 'button', onclick: () => { open.add(i); draw(); } }, 'Voir la correction'))),
       c.conseil ? h('div', { class: 'info' }, h('strong', null, '💡 Pièges et conseils'), h('div', null, c.conseil)) : null,
-      h('div', { class: 'card-tools' }, chapter ? h('a', { class: 'btn-text', href: hrefs.chapter(chapter.key) }, '📖 ' + chapter.title) : null, flagButton(ctx, c.id)),
+      h('div', { class: 'card-tools' }, flagButton(ctx, c.id)),
       h('h2', null, 'Bilan'),
       r ? h('p', { class: 'muted' }, 'Dernier essai : ' + (r.ok ? 'réussi' : 'à retravailler') + ' · ' + plural(r.tries, 'essai')) : null,
       h('div', { class: 'duo' },
         h('button', { class: 'btn again', type: 'button', onclick: () => mark(false) }, '🔁 À retravailler'),
-        h('button', { class: 'btn good', type: 'button', onclick: () => mark(true) }, '✅ Réussi'))), true);
+        h('button', { class: 'btn good', type: 'button', onclick: () => mark(true) }, '✅ Réussi')),
+      chapters.length ? [h('h2', null, chapters.length > 1 ? 'Les cours à revoir' : 'Le cours à revoir'),
+        h('div', { class: 'card-list' }, chapters.map((x) => h('a', { class: 'row link', href: hrefs.chapter(x.key) }, h('div', { class: 'row-main grow' }, h('strong', null, x.title)))))] : null), true);
   }
   draw();
   window.scrollTo(0, 0);

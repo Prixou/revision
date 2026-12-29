@@ -64,7 +64,8 @@ export function createCatalog(raw, gens = []) {
   ['cards', 'qcm', 'cases'].forEach((k) => { scoped[k] = all[k].filter((x) => !x.hp); });
 
   const byUe = (list, ue) => (ue ? list.filter((x) => String(x.ue) === String(ue)) : list);
-  const byCh = (list, ue, ch) => (ch ? byUe(list, ue).filter((x) => x.ch === ch) : byUe(list, ue));
+  // Un cas pratique peut couvrir d'autres chapitres que le sien (chs).
+  const byCh = (list, ue, ch) => (ch ? byUe(list, ue).filter((x) => x.ch === ch || (x.chs || []).includes(ch)) : byUe(list, ue));
 
   // Chapitres du programme officiel, dans l'ordre, avec le contenu rattaché et le temps d'étude estimé.
   const chapters = [];
@@ -95,6 +96,9 @@ export function createCatalog(raw, gens = []) {
     note(id) { return noteIndex.get(id) || null; },
     chapter(ue, id) { return chapterIndex.get(chapterKey(ue, id)) || null; },
     chapterByKey(key) { return chapterIndex.get(key) || null; },
+    // Chapitres couverts par un cas : le sien, puis les autres.
+    chaptersOf(x) { return [x.ch].concat(x.chs || []).map((id) => chapterIndex.get(chapterKey(x.ue, id))).filter(Boolean); },
+    calculator(ue) { return !!(raw.epreuves[ue] || {}).calc; },
     chaptersFor: (ue) => chapters.filter((c) => c.ue === String(ue)),
     notesFor: (ue, ch) => byCh(all.notes, ue, ch),
     qcmFor: (ue, ch) => byCh(scoped.qcm, ue, ch),

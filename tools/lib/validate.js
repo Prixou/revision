@@ -51,6 +51,7 @@ export function validate(all) {
         if (it.d != null && !isStr(it.d)) err(where + ' : champ d invalide');
         if (it.hp != null && it.hp !== 1) err(where + ' : hp (hors programme) vaut 1 ou est absent');
         if (it.ch != null && !chapters.has(ue + ':' + it.ch)) err(where + ' : chapitre inconnu (' + it.ch + ')');
+        if (it.chs != null && !(Array.isArray(it.chs) && new Set([it.ch, ...it.chs]).size === it.chs.length + 1 && it.chs.every((c) => chapters.has(ue + ':' + c)))) err(where + ' : chs (autres chapitres) invalide');
         // Une carte sans chapitre hérite de celui de sa fiche ; les autres éléments doivent en porter un.
         if (it.ch == null && !it.hp && chapters.size && hasChapters(chapters, ue) && !inherits(kind, it, col)) warn(where + ' : sans chapitre');
         checkItem(kind, it, where, { err, warn, noteIds, seenQ, ue, chapters });
@@ -98,6 +99,8 @@ function checkExamsFile(epreuves, ues, err) {
     if (!ues[k]) err('epreuves.json : UE ' + k + ' inconnue');
     if (e.date && !DAY.test(e.date)) err('epreuves.json : date invalide pour l\'UE ' + k);
     ['start', 'end'].forEach((x) => { if (e[x] && !/^\d{2}:\d{2}$/.test(e[x])) err('epreuves.json : ' + x + ' invalide pour l\'UE ' + k); });
+    if (typeof e.calc !== 'boolean') err('epreuves.json : calc (calculatrice autorisée) manquant pour l\'UE ' + k);
+    ['jury', 'conseils'].forEach((x) => { if (!(Array.isArray(e[x]) && e[x].length && e[x].every(isStr))) err('epreuves.json : ' + x + ' invalide pour l\'UE ' + k); });
   });
 }
 
