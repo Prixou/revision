@@ -54,7 +54,7 @@ function exam(ctx, x) {
       h('h1', null, x.title),
       h('p', null, minutesLabel(x.minutes) + ' · ' + plural(x.dossiers.length, 'dossier') + ' · ' + pts(maxPoints(x))),
       x.intro ? blocks(x.intro) : null, datedNote(x),
-      h('ul', { class: 'syn-list' }, x.dossiers.map((d) => h('li', null, d.title + ' (' + pts(dossierPts(d)) + ')'))),
+      h('ul', { class: 'syn-list exam-parts' }, x.dossiers.map((d) => h('li', null, d.title + ' (' + pts(dossierPts(d)) + ')'))),
       notice('📝 Dans les conditions de l\'examen', 'Prépare des feuilles et un stylo noir. ' + calcText(cat, x.ue) + ' Mets ton téléphone en mode avion. Le chronomètre continue même si tu quittes la page ; tu peux le mettre en pause.'),
       other ? notice('Un autre sujet est en cours', other.title + ' : démarrer celui-ci l\'effacera.', { tone: 'warn' }) : null,
       past.length ? h('p', { class: 'muted' }, 'Déjà fait : ' + past.map((m) => note20(m.note) + ' (' + frDay(m.date) + ')').join(', ')) : null,

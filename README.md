@@ -6,7 +6,7 @@ Application de révision pour 6 UE du DCG (2, 4, 6, 7, 10 et 11), **pensée d'ab
 Site statique en HTML, CSS et JavaScript natif : ni compte, ni installation, ni dépendance, ni étape de compilation. La progression
 reste dans le navigateur (`localStorage`). Une fois ouverte, l'application fonctionne hors ligne.
 
-Adresse : <https://prixou.github.io/revision/> (GitHub Pages, branche `main`). Sur le téléphone, « Ajouter à l'écran d'accueil ».
+Adresse : <https://prixou.github.io/revision/> (GitHub Pages : le site se met à jour à chaque envoi sur la branche `claude/determined-ride-1me12p`). Sur le téléphone, « Ajouter à l'écran d'accueil ».
 
 <!-- stats:start -->
 | UE | Matière | Chapitres | Cours | Fiches | Flashcards | QCM | Exercices | Cas | Sujets blancs | Synthèses | Lexique |

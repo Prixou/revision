@@ -217,7 +217,7 @@ textarea { resize: vertical; }
 .form { display: grid; gap: 10px; margin-top: 12px; }
 details.add { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0 14px; margin-bottom: 12px; }
 details.add[open] { padding-bottom: 14px; }
-.card-list + details.add { margin-top: 12px; }
+.card-list + details.add, .duo + details.add { margin-top: 12px; }
 details.add summary { min-height: 52px; padding: 8px 0; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
 
 /* Tablette / ordinateur : un peu d'air, raccourcis clavier visibles */
@@ -436,6 +436,7 @@ a.tile { color: var(--text); text-decoration: none; }
 .entry td, .entry th { min-width: 0; } .entry tr.credit td:nth-child(2) { padding-left: 26px; }
 .exam-bar { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; margin: -12px -16px 10px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--border); font-size: 1.1rem; }
 .timer.late { color: var(--bad); }
+.exam-parts { margin: 12px 0; }
 .dossier { border-top: 3px solid var(--border); margin-top: 22px; }
 .bareme { border-top: 1px dashed var(--border); margin: 10px 0 8px; padding-top: 8px; font-size: .9rem; }
 .marker { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; }
