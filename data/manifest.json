@@ -1,5 +1,5 @@
 {
- "version": "2dd3922b98",
+ "version": "31d24ac710",
  "shell": [
   "./",
   "index.html",
@@ -33,7 +33,8 @@
   "js/gen/ue11-pilotage.js",
   "js/gen/ue2.js",
   "js/gen/ue4.js",
-  "js/gen/ue6.js",
+  "js/gen/ue6-diagnostic.js",
+  "js/gen/ue6-projets.js",
   "js/main.js",
   "js/ui/charts.js",
   "js/ui/components.js",
@@ -84,6 +85,7 @@
   "data/ue6/cards.json",
   "data/ue6/qcm.json",
   "data/ue6/cases.json",
+  "data/ue6/exams.json",
   "data/ue6/synth.json",
   "data/ue6/glossary.json",
   "data/ue7/notes.json",

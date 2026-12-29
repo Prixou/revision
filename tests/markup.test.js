@@ -49,3 +49,10 @@ test('tableaux : un sous-total reste à sa place, seule la dernière ligne « |=
   assert.deepEqual(t.rows, [['Ventes', '10'], ['**Marge**', '**4**'], ['Charges', '1']]);
   assert.deepEqual(t.foot, ['Résultat', '3']);
 });
+
+test('une ligne d\'en-tête numérique ouvre un nouveau tableau, même sans ligne vide', () => {
+  const blocks = parseBlocks(['|# Poste | N |', '| Ventes | 10 |', '|= Total | 10 |', '|# Emploi | Calcul | N |', '| Réserve | 5 % | 1 |']);
+  assert.equal(blocks.length, 2);
+  assert.deepEqual(blocks[0].t.foot, ['Total', '10']);
+  assert.deepEqual(blocks[1].t.header, ['Emploi', 'Calcul', 'N']);
+});

@@ -23,7 +23,7 @@ export function parseBlocks(lines) {
     else if (/^\d+\. /.test(line)) push('ol', [line.replace(/^\d+\. /, '').trim()]);
     else if (line.startsWith('^ ')) { caption = text; group = null; }   // un titre ouvre toujours un nouveau tableau
     else if (line[0] === '|') {
-      if (!group || group.key !== 't') {
+      if (!group || group.key !== 't' || line[1] === '#') {   // « |# » est toujours un en-tête : il ouvre un nouveau tableau
         const t = { ...(caption && { caption }), header: cells(line), rows: [], ...(line[1] === '#' && { num: true }) };
         caption = '';
         out.push({ t });
