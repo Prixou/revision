@@ -1,5 +1,5 @@
 {
- "version": "cf6ec3ee66",
+ "version": "a11f3561d4",
  "shell": [
   "./",
   "index.html",
@@ -104,6 +104,7 @@
   "data/ue11/cards.json",
   "data/ue11/qcm.json",
   "data/ue11/cases.json",
+  "data/ue11/exams.json",
   "data/ue11/synth.json",
   "data/ue11/glossary.json"
  ]
