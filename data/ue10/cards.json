@@ -20,7 +20,7 @@
   {"id":"f10-019","ue":10,"q":"Remboursement de charges de personnel : quel compte ?","a":"649.","n":"ue10-105","d":"PCG 2025"},
   {"id":"f10-020","ue":10,"q":"Indemnités d'assurance : quel compte ?","a":"7587 (757 si elle remplace une immobilisation détruite ou volée).","n":"ue10-105","d":"PCG 2025"},
   {"id":"f10-021","ue":10,"q":"Aides à l'emploi : quel compte ?","a":"741.","n":"ue10-105","d":"PCG 2025"},
-  {"id":"f10-022","ue":10,"q":"Combien de modèles de bilan depuis 2025 ?","a":"2 modèles : le système de base (art. 821-1) et le système abrégé (art. 822-1). L'abrégé est une option réservée aux petites entreprises ; les moyennes entreprises ne l'utilisent que pour le compte de résultat, leur bilan suivant le modèle de base. Le système développé est supprimé (règlement ANC 2022-06, exercices ouverts à compter du 1er janvier 2025).","n":"ue10-106","d":"PCG 2025"},
+  {"id":"f10-022","ue":10,"q":"Combien de modèles de bilan depuis 2025 ?","a":"Deux : le système de base, et l'abrégé en option pour les petites entreprises. Le système développé a disparu en 2025.","n":"ue10-106","d":"PCG 2025"},
   {"id":"f10-023","ue":10,"q":"Trois documents des comptes annuels ?","a":"Bilan, compte de résultat, annexe.","n":"ue10-28"},
   {"id":"f10-024","ue":10,"q":"Seuil de bilan d'une micro-entité ?","a":"450 000 €.","n":"ue10-107","d":"Exercices ouverts depuis le 01/01/2024"},
   {"id":"f10-025","ue":10,"q":"Seuil de chiffre d'affaires d'une micro-entité ?","a":"900 000 €.","n":"ue10-107","d":"Exercices ouverts depuis le 01/01/2024"},
