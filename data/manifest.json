@@ -1,5 +1,5 @@
 {
- "version": "7039fc5bb7",
+ "version": "f935f86ae1",
  "shell": [
   "./",
   "index.html",
@@ -42,6 +42,7 @@
   "js/ui/files.js",
   "js/ui/items.js",
   "js/ui/router.js",
+  "js/ui/updates.js",
   "js/views/cases.js",
   "js/views/exams.js",
   "js/views/exercises.js",

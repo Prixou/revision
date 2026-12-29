@@ -1,4 +1,4 @@
-// Point d'entrée : charge le contenu, branche le routage et le clavier, enregistre le service worker.
+// Point d'entrée : charge le contenu, branche le routage et le clavier, surveille les mises à jour.
 import { MANIFEST_URL } from './config.js';
 import { createCatalog, loadRaw } from './core/catalog.js';
 import { createStore } from './core/store.js';
@@ -7,6 +7,7 @@ import { today } from './core/dates.js';
 import { GENERATORS } from './gen/index.js';
 import { h, createRenderer } from './ui/dom.js';
 import { TAB_OF, legacyRedirect, parseHash } from './ui/router.js';
+import { watchUpdates } from './ui/updates.js';
 import { homeView } from './views/home.js';
 import { planView } from './views/plan.js';
 import { chapterView, programmeView } from './views/programme.js';
@@ -96,9 +97,7 @@ async function start() {
   // Demande au navigateur de ne pas effacer la progression quand il manque de place.
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { /* facultatif */ });
 
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    navigator.serviceWorker.register('sw.js').catch(() => { /* hors ligne non critique */ });
-  }
+  watchUpdates();
 }
 
 start();

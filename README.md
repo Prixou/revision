@@ -36,7 +36,7 @@ Types de flashcards : 1844 questions, 316 à trous, 316 calculs, 117 écritures 
 ## Organisation du code
 
 ```
-index.html, sw.js, manifest.webmanifest   enveloppe de l'application (service worker : réseau d'abord, cache en secours)
+index.html, sw.js, manifest.webmanifest   enveloppe de l'application (service worker : cache d'abord, une version complète à la fois)
 css/style.css                             styles, mobile d'abord, thème clair et sombre
 js/main.js                                démarrage : chargement du contenu, routes, clavier
 js/config.js                              constantes et réglages par défaut
@@ -68,11 +68,11 @@ ue<N>/lessons.json  cours              { id, ue, ch, minutes, blocks[], retenir[
 ue<N>/notes.json    fiches             { id, ue, ch, q, a, d? }
 ue<N>/cards.json    flashcards         { id, ue, ch ou n, q, a, kind?, d? }      kind : calc, ecr, formule, cloze (texte à trous dans t)
 ue<N>/qcm.json      QCM                { id, ue, ch, q, choices[], answer, expl, d? }
-ue<N>/cases.json    cas pratiques      { id, ue, ch, chs?, level 1-3, minutes, title, theme, enonce, tables?, questions[{ q, a, points }], conseil }
+ue<N>/cases.json    cas pratiques      { id, ue, ch, chs?, level 1-3, minutes, title, theme, enonce, tables?, questions[{ q, a, points, bareme[]? }], conseil }
 ue<N>/exams.json    sujets blancs      { id, ue, title, minutes, intro?, conseil?, dossiers[{ title, enonce, questions[{ q, points, ch, a, bareme[] }] }] }
 ue<N>/synth.json    synthèses          { id, ue, ch?, title, summary, sections[{ h, items[] }], tables?, notes? }
 ue<N>/glossary.json lexique            { id, ue, term, def, d?, n? }
-manifest.json       généré par tools/build.js : fichiers à charger et version
+manifest.json       généré par tools/build.js : fichiers à charger et version (reportée aussi dans sw.js)
 ```
 
 - **Un identifiant ne change jamais et n'est jamais réutilisé** : la progression y est rattachée.
@@ -87,14 +87,14 @@ manifest.json       généré par tools/build.js : fichiers à charger et versio
 ```bash
 node tools/add.js 4 lessons cours.txt     # ajoute (identifiants automatiques) ; un cours remplace celui du même chapitre
 node tools/patch.js corrections.json      # corrige des éléments existants, par identifiant
-node tools/build.js                       # régénère data/manifest.json : à lancer après TOUTE modification de data/, js/ ou css/
+node tools/build.js                       # régénère data/manifest.json et la version de sw.js : après TOUTE modification de data/, js/ ou css/
 node tools/check.js                       # contrôle schémas, liens, barèmes, manifeste ; --warnings pour les remarques
 npm test                                  # tests unitaires (contenu, plan, mémoire, 200 tirages par exercice)
 npm run serve                             # http://localhost:8000
 node tools/stats.js --readme              # met à jour le tableau ci-dessus
 ```
 
-Les cours, fiches, cartes, QCM et sujets s'écrivent en **texte simple** (`--dry` pour simuler, `--skip-duplicates` pour ignorer les doublons,
+Les cours, fiches, cartes, QCM, cas et sujets s'écrivent en **texte simple** (`--dry` pour simuler, `--skip-duplicates` pour ignorer les doublons,
 `//` pour une ligne ignorée).
 
 ```
@@ -125,6 +125,10 @@ c Conseil                            puis les lignes d'introduction
 # Dossier 1 — Titre (8 points)       puis les documents
 ? 1,5 | 2.2a | Question              points | chapitre | question, puis la réponse
 * 0,5 pt : critère du barème         le total du barème doit faire les points de la question
+
+@@ Titre du cas | 2 | 40 | 2.1 3.1b  cas pratique : titre | niveau 1 à 3 | minutes | chapitres (le principal d'abord)
+t Thème        c Conseil             puis l'énoncé
+? 4 | Question                       points | question, puis la réponse et son barème facultatif
 ```
 
 Deux tableaux qui se suivent doivent être séparés par un texte, un titre `^` ou un en-tête `|#`.

@@ -1,6 +1,6 @@
-// Génère data/manifest.json : liste des fichiers à charger / mettre en cache + empreinte de version.
-//   node tools/build.js          écrit le manifeste
-//   node tools/build.js --check  échoue si le manifeste n'est pas à jour
+// Génère data/manifest.json (fichiers à charger et à mettre en cache, empreinte de version) et reporte la version dans sw.js.
+//   node tools/build.js          écrit les deux fichiers
+//   node tools/build.js --check  échoue s'ils ne sont pas à jour
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -27,17 +27,23 @@ export function buildManifest() {
   return { version: hash.digest('hex').slice(0, 10), shell, files };
 }
 
-const target = path.join(DATA, 'manifest.json');
-const text = (m) => JSON.stringify(m, null, 1) + '\n';
+// Fichiers générés, avec leur contenu attendu : { chemin: texte }.
+export function generated(m = buildManifest()) {
+  const sw = path.join(ROOT, 'sw.js');
+  return {
+    [path.join(DATA, 'manifest.json')]: JSON.stringify(m, null, 1) + '\n',
+    [sw]: fs.readFileSync(sw, 'utf8').replace(/^const VERSION = '.*';$/m, "const VERSION = '" + m.version + "';"),
+  };
+}
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
-  const m = buildManifest();
+  const m = buildManifest(), out = generated(m);
   if (process.argv.includes('--check')) {
-    const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
-    if (current !== text(m)) { console.error('data/manifest.json n\'est pas à jour : lance « node tools/build.js ».'); process.exit(1); }
+    const stale = Object.keys(out).filter((f) => !fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== out[f]);
+    if (stale.length) { console.error(stale.map((f) => path.relative(ROOT, f)).join(', ') + ' : pas à jour, lance « node tools/build.js ».'); process.exit(1); }
     console.log('manifeste à jour (version ' + m.version + ')');
   } else {
-    fs.writeFileSync(target, text(m));
+    Object.entries(out).forEach(([f, s]) => fs.writeFileSync(f, s));
     console.log('manifeste écrit : ' + m.files.length + ' fichiers de données, ' + m.shell.length + ' fichiers d\'application (version ' + m.version + ')');
   }
 }

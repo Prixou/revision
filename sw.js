@@ -1,33 +1,35 @@
-// Réseau d'abord (le contenu est toujours à jour), cache en secours hors ligne.
-// La liste des fichiers à mettre en cache vient de data/manifest.json (générée par tools/build.js).
-const CACHE = 'dcg-revision-v7';
+// Cache d'abord : l'application s'ouvre tout de suite, même sans réseau ou avec un réseau très lent.
+// VERSION est écrite par tools/build.js. Quand elle change, le navigateur télécharge la nouvelle version en arrière-plan,
+// en entier ou pas du tout ; js/ui/updates.js propose alors de recharger la page.
+const VERSION = 'f935f86ae1';
+const CACHE = 'dcg-' + VERSION;
+const MANIFEST = 'data/manifest.json';
+const fresh = (path) => new Request(path, { cache: 'no-cache' });
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(
-    fetch('data/manifest.json', { cache: 'no-cache' })
-      .then((r) => r.json())
-      .then((m) => caches.open(CACHE).then((c) => c.addAll(['data/manifest.json'].concat(m.shell, m.files))))
-      .then(() => self.skipWaiting())
-      .catch(() => self.skipWaiting())
-  );
+  e.waitUntil((async () => {
+    const manifest = await (await fetch(fresh(MANIFEST))).json();
+    if (manifest.version !== VERSION) throw new Error('publication en cours : nouvel essai plus tard');
+    const cache = await caches.open(CACHE);
+    await cache.addAll([MANIFEST, ...manifest.shell, ...manifest.files].map(fresh));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil((async () => {
+    const old = (await caches.keys()).filter((k) => k !== CACHE);
+    await Promise.all(old.map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
+async function respond(request) {
+  const cache = await caches.open(CACHE);
+  const hit = await cache.match(request.mode === 'navigate' ? 'index.html' : request, { ignoreSearch: true });
+  return hit || fetch(request);
+}
+
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
-        return res;
-      })
-      .catch(() => caches.match(e.request).then((hit) => hit || caches.match('index.html')))
-  );
+  if (e.request.method === 'GET' && new URL(e.request.url).origin === location.origin) e.respondWith(respond(e.request));
 });

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadAll, ROOT } from '../tools/lib/io.js';
 import { validate } from '../tools/lib/validate.js';
-import { buildManifest } from '../tools/build.js';
+import { generated } from '../tools/build.js';
 import { createCatalog, loadRaw, normalizeCard } from '../js/core/catalog.js';
 
 test('le contenu respecte les schémas (ids, liens, QCM, tableaux)', () => {
@@ -13,9 +13,8 @@ test('le contenu respecte les schémas (ids, liens, QCM, tableaux)', () => {
   assert.ok(counts.cards > 1800 && counts.notes > 500 && counts.qcm > 200);
 });
 
-test('le manifeste est à jour (lance « node tools/build.js » sinon)', () => {
-  const current = fs.readFileSync(path.join(ROOT, 'data', 'manifest.json'), 'utf8');
-  assert.equal(current, JSON.stringify(buildManifest(), null, 1) + '\n');
+test('le manifeste et la version de sw.js sont à jour (lance « node tools/build.js » sinon)', () => {
+  Object.entries(generated()).forEach(([file, text]) => assert.equal(fs.readFileSync(file, 'utf8'), text, path.relative(ROOT, file)));
 });
 
 test('le catalogue se charge comme dans le navigateur', async () => {
