@@ -11,13 +11,13 @@ Adresse : <https://prixou.github.io/revision/> (GitHub Pages, branche `main`). S
 <!-- stats:start -->
 | UE | Matière | Chapitres | Cours | Fiches | Flashcards | QCM | Exercices | Cas | Sujets blancs | Synthèses | Lexique |
 |----|---------|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2 | Droit des affaires | 22 | 22 | 107 | 460 | 127 | 6 | 6 | 3 | 9 | 79 |
-| 4 | Droit fiscal | 26 | 26 | 85 | 434 | 146 | 22 | 9 | 2 | 10 | 80 |
-| 6 | Finance d'entreprise | 24 | 24 | 86 | 423 | 139 | 32 | 6 | 2 | 10 | 80 |
-| 7 | Management des organisations | 23 | 23 | 110 | 505 | 149 | 0 | 9 | 3 | 12 | 79 |
-| 10 | Comptabilité approfondie | 28 | 28 | 88 | 498 | 173 | 26 | 5 | 2 | 7 | 69 |
-| 11 | Contrôle de gestion | 26 | 26 | 96 | 418 | 155 | 38 | 9 | 2 | 10 | 80 |
-| | **Total** | **149** | **149** | **572** | **2738** | **889** | **124** | **44** | **14** | **58** | **467** |
+| 2 | Droit des affaires | 22 | 22 | 107 | 460 | 127 | 6 | 10 | 3 | 9 | 79 |
+| 4 | Droit fiscal | 26 | 26 | 85 | 434 | 146 | 23 | 10 | 3 | 10 | 80 |
+| 6 | Finance d'entreprise | 24 | 24 | 86 | 423 | 139 | 32 | 7 | 3 | 10 | 80 |
+| 7 | Management des organisations | 23 | 23 | 110 | 505 | 149 | 0 | 18 | 3 | 12 | 79 |
+| 10 | Comptabilité approfondie | 28 | 28 | 88 | 498 | 173 | 26 | 6 | 3 | 7 | 69 |
+| 11 | Contrôle de gestion | 26 | 26 | 96 | 418 | 155 | 38 | 10 | 3 | 10 | 80 |
+| | **Total** | **149** | **149** | **572** | **2738** | **889** | **125** | **61** | **18** | **58** | **467** |
 
 Types de flashcards : 1844 questions, 316 à trous, 316 calculs, 117 écritures et méthodes, 145 formules.
 <!-- stats:end -->
