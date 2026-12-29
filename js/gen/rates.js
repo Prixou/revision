@@ -40,6 +40,11 @@ export const ENREGISTREMENT = {
   label: 'Droits de cession en vigueur en 2026',
 };
 
+// Formule rapide d'un barème : [[seuil, taux, constante], …], impôt = R × taux − constante × parts
+export function quickTax(tranches) {
+  let c = 0;
+  return tranches.slice(1).map(([from, rate], i) => [from, rate, Math.round((c += from * (rate - tranches[i][1])) * 100) / 100]);
+}
 // Impôt progressif par tranches : [[seuil, taux], …]
 export function byBrackets(base, tranches) {
   return tranches.reduce((tot, [from, rate], i) => {

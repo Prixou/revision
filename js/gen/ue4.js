@@ -1,6 +1,7 @@
 // Exercices chiffrés de l'UE 4 (droit fiscal). Les barèmes et seuils sont dans rates.js.
+// La calculatrice est interdite à l'épreuve : les montants tirés au sort se calculent à la main.
 import { cap, choice, company, eur, fr, frx, num, pct, table } from './kit.js';
-import { CAPITAL, ENREGISTREMENT, FONCIER, IR, IS, MECENAT, MICRO, TVA, VEHICULES, byBrackets, corporateTax } from './rates.js';
+import { CAPITAL, ENREGISTREMENT, FONCIER, IR, IS, MECENAT, MICRO, TVA, VEHICULES, byBrackets, corporateTax, quickTax } from './rates.js';
 
 const k = 1000;
 const sum = (list) => list.reduce((a, b) => a + b, 0);
@@ -75,7 +76,7 @@ export default [
   {
     id: 'g4-coefficient', ue: 4, ch: '2.1d', title: 'Coefficient de déduction d\'une entreprise partiellement redevable', level: 2,
     make(r) {
-      const tx = r.int(300, 900) * k, exo = r.int(60, 600) * k, exp = r.int(0, 8) * 10 * k, raw = (tx + exp) / (tx + exp + exo), c = Math.ceil(raw * 100 - 1e-9) / 100, A = r.int(10, 60) * k, B = r.int(5, 30) * k, C = r.int(10, 80) * k, d = (A + C * c) * TVA.normal;
+      const tx = r.int(6, 18) * 50 * k, exo = r.int(2, 12) * 50 * k, exp = r.int(0, 4) * 50 * k, raw = (tx + exp) / (tx + exp + exo), c = Math.ceil(raw * 100 - 1e-9) / 100, A = r.int(2, 12) * 5 * k, B = r.int(1, 6) * 5 * k, C = r.int(2, 16) * 5 * k, d = (A + C * c) * TVA.normal;
       return {
         enonce: ['Une société réalise des ventes soumises à la TVA (' + eur(tx) + ' HT)' + (exp ? ', des exportations (' + eur(exp) + ')' : '') + ' et des opérations exonérées sans droit à déduction (' + eur(exo) + '). Toutes sont dans le champ de la TVA. Dépenses du mois, HT, TVA à 20 % :', { ul: ['matériel réservé à l\'activité taxée : ' + eur(A) + ' ;', 'matériel réservé à l\'activité exonérée : ' + eur(B) + ' ;', 'logiciel de gestion commun aux deux activités : ' + eur(C) + '.'] }],
         fields: [num('Coefficient de taxation forfaitaire', c, { unit: '', dec: 2, tol: 0.001 }), num('TVA déductible sur le logiciel commun', C * TVA.normal * c), num('TVA déductible totale', d)],
@@ -92,7 +93,7 @@ export default [
   {
     id: 'g4-regularisation', ue: 4, ch: '2.1c', title: 'Régularisation globale lors de la vente d\'un immeuble', level: 3,
     make(r) {
-      const p = r.int(30, 150) * 10 * k, y0 = r.int(2012, 2019), y1 = r.int(Math.max(y0 + 6, 2024), 2027), n = y1 - y0 + 1, tv = p * TVA.normal, rev = tv * (20 - n) / 20, opt = r.chance(0.3), pv = Math.round(p * r.int(105, 150) / 100 / k) * k;
+      const p = r.int(3, 15) * 100 * k, y0 = r.int(2012, 2019), y1 = r.int(Math.max(y0 + 6, 2024), 2027), n = y1 - y0 + 1, tv = p * TVA.normal, rev = tv * (20 - n) / 20, opt = r.chance(0.3), pv = Math.round(p * r.int(105, 150) / 100 / k / 10) * 10 * k;
       return {
         enonce: ['En ' + y0 + ', une entreprise entièrement redevable de la TVA a fait construire un atelier de ' + eur(p) + ' HT et a déduit toute la TVA (20 %). Elle le vend en ' + y1 + ' pour ' + eur(pv) + ' HT, plus de cinq ans après son achèvement. ' + (opt ? 'Elle **opte** pour la TVA sur cette vente.' : 'Elle n\'opte pas pour la TVA : la vente est exonérée.')],
         fields: [num('TVA déduite à l\'origine', tv), num('Nombre d\'années écoulées à retenir', n, { unit: 'ans', dec: 0, tol: 0.1 }), num('TVA à reverser au Trésor', opt ? 0 : rev), num('TVA collectée sur la vente', opt ? pv * TVA.normal : 0)],
@@ -108,7 +109,7 @@ export default [
   {
     id: 'g4-is', ue: 4, ch: '2.3c', title: 'Calcul et solde de l\'impôt sur les sociétés', level: 1,
     make(r) {
-      const small = r.chance(0.7), b = r.int(60, 420) * k + r.int(0, 9) * 100, is = corporateTax(b, small), low = small ? Math.min(b, IS.plafondReduit) : 0, ac = Math.round(is * r.int(60, 112) / 100 / 100) * 100, red = r.pick([0, 0, 12, 24, 36]) * 100, solde = is - red - ac;
+      const small = r.chance(0.7), b = (small ? IS.plafondReduit : 0) + r.int(small ? 5 : 15, 90) * 4 * k, is = corporateTax(b, small), low = small ? Math.min(b, IS.plafondReduit) : 0, ac = Math.round(is * r.int(60, 112) / 100 / 100) * 100, red = r.pick([0, 0, 12, 24, 36]) * 100, solde = is - red - ac;
       return {
         enonce: ['Bénéfice fiscal de N de ' + company(r) + ' : ' + eur(b) + ', pour un exercice de 12 mois. ' + (small ? pme : 'Son capital est détenu en totalité par une société cotée.'), 'Acomptes versés : ' + eur(ac) + '. ' + (red ? 'Réduction d\'impôt pour mécénat : ' + eur(red) + '.' : 'Aucune réduction ni crédit d\'impôt.')],
         fields: [num('IS au taux réduit', low * IS.reduit), num('IS au taux normal', (b - low) * IS.normal), num('IS total avant réductions', is), num('Solde à payer (négatif si trop versé)', solde)],
@@ -124,12 +125,12 @@ export default [
   {
     id: 'g4-acomptes', ue: 4, ch: '2.3c', title: 'Acomptes d\'IS et régularisation du deuxième acompte', level: 2,
     make(r) {
-      const b2 = r.int(60, 200) * k, b1 = r.int(Math.ceil(b2 / k * 0.7), 260) * k, b0 = r.int(80, 300) * k, [i2, i1, i0] = [b2, b1, b0].map((b) => corporateTax(b, true)), a1 = i2 / 4, a2 = i1 / 2 - a1, a3 = i1 / 4, solde = i0 - i1;
+      const u = 16 * k, n2 = r.int(4, 12), b2 = n2 * u, b1 = r.int(Math.ceil(n2 * 0.7), 16) * u, b0 = r.int(5, 18) * u, [i2, i1, i0] = [b2, b1, b0].map((b) => corporateTax(b, false)), a1 = i2 / 4, a2 = i1 / 2 - a1, a3 = i1 / 4, solde = i0 - i1;
       return {
-        enonce: [cap(company(r)) + ' clôture ses comptes le 31 décembre. ' + pme, table(['Exercice', 'N − 2', 'N − 1', 'N'], [['Bénéfice fiscal', b2, b1, b0]]), 'Calcule les acomptes versés en N et le solde payé en N + 1.'],
+        enonce: [cap(company(r)) + ' clôture ses comptes le 31 décembre. Son capital est détenu en totalité par une société cotée : elle relève du taux normal de ' + pct(IS.normal) + '.', table(['Exercice', 'N − 2', 'N − 1', 'N'], [['Bénéfice fiscal', b2, b1, b0]]), 'Calcule les acomptes versés en N et le solde payé en N + 1.'],
         fields: [num('1er acompte (15 mars N)', a1), num('2e acompte (15 juin N)', a2), num('3e acompte (15 septembre N)', a3), num('Solde payé en mai N + 1 (négatif si excédent)', solde)],
         solution: [
-          'IS de N − 2 : ' + eur(i2) + ' ; IS de N − 1 : ' + eur(i1) + ' ; IS de N : ' + eur(i0) + '.',
+          'IS à ' + pct(IS.normal) + ' : N − 2 : ' + eur(i2) + ' ; N − 1 : ' + eur(i1) + ' ; N : ' + eur(i0) + '.',
           '1er acompte : au 15 mars, le résultat de N − 1 n\'est pas encore déclaré ; on part de N − 2 : ' + fr(i2) + ' / 4 = **' + eur(a1) + '**.',
           '2e acompte : on régularise pour atteindre la moitié de l\'IS de N − 1 : ' + fr(i1) + ' / 2 − ' + fr(a1) + ' = **' + eur(a2) + '**.',
           '3e et 4e acomptes : ' + fr(i1) + ' / 4 = **' + eur(a3) + '** chacun. Total des acomptes : ' + eur(i1) + '.',
@@ -172,7 +173,7 @@ export default [
   {
     id: 'g4-vehicule', ue: 4, ch: '2.2b', title: 'Amortissement d\'un véhicule de tourisme', level: 2,
     make(r) {
-      const p = r.int(24, 60) * k, co = r.pick([0, 15, 35, 45, 95, 120, 150, 170, 190]), lim = VEHICULES.plafonds.find(([max]) => co < max)[1], y = r.pick([4, 5]), [d, m] = r.pick([['1er janvier', 12], ['1er avril', 9], ['1er juillet', 6], ['1er octobre', 3]]), dot = p / y * m / 12, ex = Math.max(0, p - lim) / y * m / 12;
+      const co = r.pick([0, 15, 35, 45, 95, 120, 150, 170, 190]), lim = VEHICULES.plafonds.find(([max]) => co < max)[1], p = lim + (co < 20 && r.chance(0.3) ? -1 : r.int(1, 8)) * 4 * k, y = 5, [d, m] = r.pick([['1er janvier', 12], ['1er avril', 9], ['1er juillet', 6], ['1er octobre', 3]]), dot = p / y * m / 12, ex = Math.max(0, p - lim) / y * m / 12;
       return {
         enonce: ['Le ' + d + ' N, une société soumise à l\'IS met en service une voiture de tourisme achetée ' + eur(p) + ' TTC, qui émet ' + co + ' g de CO2 par kilomètre (norme WLTP). Elle l\'amortit en linéaire sur ' + y + ' ans.', table(['Émissions de CO2 (g/km)', 'Base amortissable maximale'], [['moins de 20', '30 000 €'], ['de 20 à 49', '20 300 €'], ['de 50 à 160', '18 300 €'], ['plus de 160', '9 900 €']])],
         fields: [num('Dotation comptable de N', dot), num('Dotation fiscalement déductible', dot - ex), num('Montant à réintégrer', ex), choice('La TVA sur l\'achat est-elle déductible ?', YES, 1)],
@@ -190,7 +191,7 @@ export default [
   {
     id: 'g4-mecenat', ue: 4, ch: '2.3c', title: 'Réduction d\'impôt pour mécénat', level: 2,
     make(r) {
-      const ca = r.int(10, 160) * 100 * k, lim = Math.max(MECENAT.plafond, ca * MECENAT.fractionCA), don = Math.round(lim * r.int(40, 160) / 100 / 100) * 100, base = Math.min(don, lim), b = r.int(80, 300) * k, is = corporateTax(b, false);
+      const ca = r.int(10, 160) * 100 * k, lim = Math.max(MECENAT.plafond, ca * MECENAT.fractionCA), don = Math.round(lim * r.int(40, 160) / 100 / 100) * 100, base = Math.min(don, lim), b = r.int(20, 75) * 4 * k, is = corporateTax(b, false);
       return {
         enonce: ['Une société soumise à l\'IS au taux normal a réalisé un chiffre d\'affaires HT de ' + eur(ca) + '. Elle a versé ' + eur(don) + ' à une fondation reconnue d\'utilité publique et l\'a comptabilisé en charge. Son bénéfice, calculé après déduction de ce don et sans aucun autre retraitement à faire, est de ' + eur(b) + '.'],
         fields: [num('Montant à réintégrer', don), num('Plafond des dons retenus', lim), num('Réduction d\'impôt de l\'année', base * MECENAT.taux), num('Excédent reportable sur les cinq exercices suivants', don - base), num('IS à payer après réduction', Math.max(0, corporateTax(b + don, false) - base * MECENAT.taux))],
@@ -224,7 +225,7 @@ export default [
   {
     id: 'g4-interets-associes', ue: 4, ch: '2.3b', title: 'Intérêts des comptes courants d\'associés', level: 2,
     make(r) {
-      const C = r.int(20, 120) * k, t = r.int(45, 80, 5) / 1000, tm = r.int(38, 60) / 1000, lib = r.chance(0.8), it = C * t, dd = lib ? C * Math.min(t, tm) : 0;
+      const C = r.int(2, 12) * 10 * k, t = r.int(45, 80, 5) / 1000, tm = r.int(38, 60, 2) / 1000, lib = r.chance(0.8), it = C * t, dd = lib ? C * Math.min(t, tm) : 0;
       return {
         enonce: ['Un associé a laissé ' + eur(C) + ' en compte courant pendant toute l\'année N. La société, soumise à l\'IS, lui a versé des intérêts au taux de ' + pct(t) + '. Son capital est ' + (lib ? 'entièrement libéré' : '**libéré à moitié seulement**') + '. Taux maximal de déduction pour l\'exercice : ' + pct(tm) + '.'],
         fields: [num('Intérêts versés', it), num('Intérêts déductibles', dd), num('Montant à réintégrer', it - dd)],
@@ -257,7 +258,7 @@ export default [
   {
     id: 'g4-carry-back', ue: 4, ch: '2.4a', title: 'Report en arrière du déficit (carry-back)', level: 3,
     make(r) {
-      const b = r.int(100, 500) * k, div = Math.round(b * r.pick([0, 0.2, 0.3, 0.4]) / k) * k, df = r.int(60, 600) * k, base = b - div, imp = Math.min(df, base, IS.carryBackMax), cre = imp * IS.normal;
+      const u = 20 * k, b = r.int(5, 25) * u, div = Math.round(b * r.pick([0, 0.2, 0.3, 0.4]) / u) * u, df = r.int(3, 30) * u, base = b - div, imp = Math.min(df, base, IS.carryBackMax), cre = imp * IS.normal;
       return {
         enonce: ['Une société imposée à l\'IS au taux normal subit en N un déficit fiscal de ' + eur(df) + '. En N − 1, elle avait déclaré un bénéfice imposé de ' + eur(b) + (div ? ', dont ' + eur(div) + ' ont été distribués aux associés' : ', entièrement mis en réserve') + '. Elle opte pour le report en arrière.'],
         fields: [num('Bénéfice d\'imputation de N − 1', base), num('Déficit reporté en arrière', imp), num('Créance sur l\'État', cre), num('Déficit restant, reportable en avant', df - imp)],
@@ -278,14 +279,17 @@ export default [
       const m = r.chance(0.75), kids = r.int(0, 3), base = m ? 2 : 1, parts = base + (kids <= 2 ? kids / 2 : kids - 1), extra = (parts - base) * 2, tax = (x, p) => byBrackets(x / p, IR.tranches) * p;
       let R, tn;
       do { R = r.int(m ? 60 : 35, m ? 210 : 120) * k; tn = tax(R, parts); } while (tn < 4500);
-      const t0 = tax(R, base), lim = extra * IR.plafondDemiPart, capped = t0 - tn > lim, due = Math.round(capped ? t0 - lim : tn), q = R / parts, kidsText = kids ? kids + ' enfant' + (kids > 1 ? 's' : '') + ' mineur' + (kids > 1 ? 's' : '') + ' à charge' : 'sans enfant';
+      const t0 = tax(R, base), lim = extra * IR.plafondDemiPart, capped = t0 - tn > lim, due = Math.round(capped ? t0 - lim : tn), kidsText = kids ? kids + ' enfant' + (kids > 1 ? 's' : '') + ' mineur' + (kids > 1 ? 's' : '') + ' à charge' : 'sans enfant';
+      const rows = quickTax(IR.tranches), at = (x) => rows.filter(([from]) => x > from).pop();
+      const work = (n) => { const [, t, c] = at(R / n); return 'quotient ' + eur(R / n) + ', tranche à ' + pct(t) + ' : ' + fr(R) + ' × ' + frx(t) + ' − ' + frx(c) + ' × ' + frx(n) + ' = **' + eur(tax(R, n)) + '**'; };
+      const until = (i) => i + 1 < rows.length ? ' à ' + fr(rows[i + 1][0]) + ' €' : '', name = (n) => frx(n) + ' part' + (n >= 2 ? 's' : '');
       return {
-        enonce: [(m ? 'Un couple marié, ' + kidsText : 'Une personne divorcée' + (kids ? ', ' + kidsText + ' en résidence exclusive (elle vit avec un nouveau concubin)' : ', sans enfant')) + ', déclare un revenu net imposable de ' + eur(R) + '.', table(['Fraction du quotient', 'Taux'], IR.tranches.map(([f, t], i) => [i + 1 < IR.tranches.length ? 'de ' + fr(f) + ' à ' + fr(IR.tranches[i + 1][0]) + ' €' : 'plus de ' + fr(f) + ' €', pct(t)])), extra ? 'L\'avantage de chaque demi-part supplémentaire est plafonné à ' + eur(IR.plafondDemiPart) + '.' : ''].filter(Boolean),
-        fields: [num('Nombre de parts', parts, { unit: '', dec: 1, tol: 0.01 }), num('Impôt calculé avec toutes les parts', tn, { tol: 3 }), ...(extra ? [num('Impôt calculé avec ' + base + ' part' + (base > 1 ? 's' : '') + ' seulement', t0, { tol: 3 }), choice('Le plafonnement s\'applique-t-il ?', YES, capped ? 0 : 1)] : []), num('Impôt brut du foyer', due, { tol: 3 })],
+        enonce: [(m ? 'Un couple marié, ' + kidsText : 'Une personne divorcée' + (kids ? ', ' + kidsText + ' en résidence exclusive (elle vit avec un nouveau concubin)' : ', sans enfant')) + ', déclare un revenu net imposable de ' + eur(R) + '. R est le revenu net imposable, N le nombre de parts.', table(['Quotient R ÷ N', 'Impôt'], [['jusqu\'à ' + fr(rows[0][0]) + ' €', '0'], ...rows.map(([f, t, c], i) => [(i + 1 < rows.length ? 'de ' : 'plus de ') + fr(f) + (until(i) || ' €'), 'R × ' + frx(t) + ' − ' + frx(c) + ' × N'])]), extra ? 'L\'avantage de chaque demi-part supplémentaire est plafonné à ' + eur(IR.plafondDemiPart) + '.' : ''].filter(Boolean),
+        fields: [num('Nombre de parts', parts, { unit: '', dec: 1, tol: 0.01 }), num('Impôt calculé avec toutes les parts', tn, { tol: 3 }), ...(extra ? [num('Impôt calculé avec ' + name(base) + ' seulement', t0, { tol: 3 }), choice('Le plafonnement s\'applique-t-il ?', YES, capped ? 0 : 1)] : []), num('Impôt brut du foyer', due, { tol: 3 })],
         solution: [
-          'Parts : ' + (m ? '2 pour le couple' : '1 pour la personne seule') + (kids ? ' + ' + frx(parts - base) + ' pour ' + kids + ' enfant' + (kids > 1 ? 's' : '') + (kids === 3 ? ' (0,5 + 0,5 + 1)' : '') : '') + ' = **' + frx(parts) + '**. Quotient : ' + fr(R) + ' / ' + frx(parts) + ' = ' + eur(q) + '.',
-          'Impôt pour une part : ' + IR.tranches.slice(1).filter(([f]) => q > f).map(([f, t], i, a) => '(' + fr(Math.min(q, (a[i + 1] || [Infinity])[0])) + ' − ' + fr(f) + ') × ' + pct(t)).join(' + ') + ' = ' + eur(tn / parts, 2) + ' ; × ' + frx(parts) + ' = **' + eur(tn) + '**.',
-          ...(extra ? ['Avec ' + base + ' part' + (base > 1 ? 's' : '') + ' : quotient ' + eur(R / base) + ', impôt **' + eur(t0) + '**.', 'Avantage procuré par les ' + extra + ' demi-part' + (extra > 1 ? 's' : '') + ' : ' + fr(t0) + ' − ' + fr(tn) + ' = ' + eur(t0 - tn) + ' ; maximum autorisé : ' + extra + ' × ' + fr(IR.plafondDemiPart) + ' = ' + eur(lim) + '.', capped ? 'L\'avantage est plafonné : impôt = ' + fr(t0) + ' − ' + fr(lim) + ' = **' + eur(due) + '**.' : 'L\'avantage reste sous le plafond : l\'impôt est de **' + eur(due) + '**.'] : ['Pas de demi-part supplémentaire : aucun plafonnement. Impôt brut : **' + eur(due) + '**.']),
+          'Parts : ' + (m ? '2 pour le couple' : '1 pour la personne seule') + (kids ? ' + ' + frx(parts - base) + ' pour ' + kids + ' enfant' + (kids > 1 ? 's' : '') + (kids === 3 ? ' (0,5 + 0,5 + 1)' : '') : '') + ' = **' + frx(parts) + '**.',
+          'Avec ' + name(parts) + ' : ' + work(parts) + '.',
+          ...(extra ? ['Avec ' + name(base) + ' : ' + work(base) + '.', 'Avantage procuré par les demi-parts supplémentaires (' + extra + ') : ' + fr(t0) + ' − ' + fr(tn) + ' = ' + eur(t0 - tn) + ' ; maximum autorisé : ' + extra + ' × ' + fr(IR.plafondDemiPart) + ' = ' + eur(lim) + '.', capped ? 'L\'avantage est plafonné : impôt = ' + fr(t0) + ' − ' + fr(lim) + ' = **' + eur(due) + '**.' : 'L\'avantage reste sous le plafond : l\'impôt est de **' + eur(due) + '**.'] : ['Pas de demi-part supplémentaire : aucun plafonnement. Impôt brut : **' + eur(due) + '**.']),
           'Viennent ensuite les réductions et crédits d\'impôt, puis le prélèvement à la source déjà versé.',
         ],
         d: IR.label,
@@ -295,7 +299,7 @@ export default [
   {
     id: 'g4-salaires', ue: 4, ch: '3.1b', title: 'Salaires : déduction de 10 % ou frais réels', level: 1,
     make(r) {
-      const S = r.int(24, 60) * k, dist = r.pick([12, 18, 25, 32, 38, 46, 55]), kept = Math.min(dist, 40), days = r.int(200, 220), rate = r.int(35, 55) / 100, meal = r.int(0, 60) * 20, km = kept * 2 * days, real = km * rate + meal, f10 = S * 0.1, best = Math.max(real, f10);
+      const S = r.int(24, 60) * k, dist = r.pick([12, 18, 25, 32, 38, 46, 55]), kept = Math.min(dist, 40), days = r.int(200, 220, 10), rate = r.int(35, 55, 5) / 100, meal = r.int(0, 12) * 100, km = kept * 2 * days, real = km * rate + meal, f10 = S * 0.1, best = Math.max(real, f10);
       return {
         enonce: ['Une salariée a perçu ' + eur(S) + ' de salaire net imposable (avant déduction pour frais professionnels). Elle habite à ' + dist + ' km de son travail, par choix personnel, et s\'y rend en voiture ' + days + ' jours par an, un aller-retour par jour. Barème kilométrique simplifié pour l\'exercice : ' + eur(rate, 2) + ' par kilomètre. Autres frais professionnels justifiés : ' + eur(meal) + '.'],
         fields: [num('Kilomètres retenus dans l\'année', km, { unit: 'km' }), num('Déduction forfaitaire de 10 %', f10), num('Total des frais réels', real), num('Revenu imposable avec la solution la plus favorable', S - best)],
@@ -312,7 +316,7 @@ export default [
   {
     id: 'g4-dividendes', ue: 4, ch: '3.1c', title: 'Dividendes : prélèvement forfaitaire ou barème', level: 2,
     make(r) {
-      const D = r.int(2, 40) * 500, t = r.pick([0.11, 0.3, 0.41]), a = D * CAPITAL.pfuIR, ps = D * CAPITAL.ps, b = D * (1 - CAPITAL.abattementDividendes) * t, best = b < a;
+      const D = r.int(1, 20) * k, t = r.pick([0.11, 0.3, 0.41]), a = D * CAPITAL.pfuIR, ps = D * CAPITAL.ps, b = D * (1 - CAPITAL.abattementDividendes) * t, best = b < a;
       return {
         enonce: ['Un contribuable a reçu ' + eur(D) + ' de dividendes d\'une société française. Son taux marginal d\'imposition est de ' + pct(t) + ' et le restera. Compare les deux modes d\'imposition, sans tenir compte de la CSG déductible.'],
         fields: [num('Impôt sur le revenu avec le prélèvement forfaitaire', a), num('Impôt sur le revenu avec l\'option pour le barème', b), num('Prélèvements sociaux, dans les deux cas', ps), choice('Solution la plus favorable', ['Prélèvement forfaitaire unique', 'Option pour le barème'], best ? 1 : 0)],
