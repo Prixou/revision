@@ -194,6 +194,7 @@ function checkQuestions(list, where, err, needPoints) {
   if (!Array.isArray(list) || !list.length) { err(where + ' : questions manquantes'); return; }
   list.forEach((q, j) => {
     if (!isStr(q.q) || !(isStr(q.a) || Array.isArray(q.a))) err(where + ' : question ' + (j + 1) + ' sans q/a');
+    else if (/^\d+(\.\d+|\.|\)) /.test(q.q)) err(where + ' : question ' + (j + 1) + ' déjà numérotée par l\'affichage');
     if (Array.isArray(q.a)) checkBlocks(q.a, where + ' question ' + (j + 1), err);
     if (needPoints && !(q.points > 0)) err(where + ' : question ' + (j + 1) + ' sans points');
   });

@@ -2,6 +2,7 @@
 // Le format est décrit dans le README (« Ajouter du contenu »).
 
 const cells = (line) => line.replace(/^\|[#=]?/, '').replace(/\|\s*$/, '').split('|').map((c) => c.trim());
+const NUMBER = /^\d+\.\d+ /; // « 1.2 » en tête de question : l'affichage numérote déjà
 const parts = (line) => line.split(' | ').map((c) => c.trim());
 
 // Lignes → blocs (voir blocks() dans js/ui/components.js).
@@ -118,7 +119,7 @@ function exam({ head, lines }) {
         questions: sections(qs, '?').map((q) => {
           const [points, ch, ...text] = parts(q.head);
           const [bareme, answer] = take(q.lines, '*');
-          return { q: text.join(' | '), points: Number(points.replace(',', '.')), ch, a: parseBlocks(answer), ...(bareme.length && { bareme }) };
+          return { q: text.join(' | ').replace(NUMBER, ''), points: Number(points.replace(',', '.')), ch, a: parseBlocks(answer), ...(bareme.length && { bareme }) };
         }),
       };
     }),
