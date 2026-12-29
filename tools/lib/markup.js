@@ -27,10 +27,19 @@ export function parseBlocks(lines) {
         const t = { ...(caption && { caption }), header: cells(line), rows: [], ...(line[1] === '#' && { num: true }) };
         caption = '';
         out.push({ t });
-        group = { key: 't', add: (l) => (l[1] === '=' ? (t.foot = cells(l)) : t.rows.push(cells(l))) };
+        group = { key: 't', add: (l) => {
+          // Une ligne « |= » suivie d'autres lignes est un sous-total : elle reste à sa place, en gras.
+          if (t.foot) { t.rows.push(t.foot.map((c) => c && '**' + c + '**')); delete t.foot; }
+          if (l[1] === '=') t.foot = cells(l); else t.rows.push(cells(l));
+        } };
       } else group.add(line);
     } else if (line.startsWith('€ ')) {
-      if (!group || group.key !== 'e') { const e = { titre: '', lignes: [] }; out.push({ e }); group = { key: 'e', add: (s) => (s.includes('|') ? e.lignes.push(s.split('|').map((c) => c.trim())) : (e.titre = s)) }; }
+      if (!group || group.key !== 'e' || !text.includes('|')) {   // chaque titre ouvre une nouvelle écriture
+        const e = { titre: text.includes('|') ? '' : text, lignes: [] };
+        out.push({ e });
+        group = { key: 'e', add: (s) => e.lignes.push(s.split('|').map((c) => c.trim())) };
+        if (e.titre) return;
+      }
       group.add(text);
     } else if (line.startsWith('> ')) push('x', text);
     else if (line.startsWith('! ')) push('w', text);

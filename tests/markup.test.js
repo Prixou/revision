@@ -38,3 +38,14 @@ test('texte simple : un titre de tableau sépare deux tableaux qui se suivent', 
   assert.equal(blocks[1].t.caption, 'Second');
   assert.equal(blocks[1].t.header.length, 3);
 });
+
+test('écritures : chaque titre ouvre une nouvelle écriture, même sans ligne vide', () => {
+  const blocks = parseBlocks(['€ 3 mars — facture', '€ 607 | Achats | 100 | ', '€ 401 | Fournisseurs | | 100', '€ 2 avril — paiement', '€ 401 | Fournisseurs | 100 | ', '€ 512 | Banque | | 100']);
+  assert.deepEqual(blocks.map((b) => [b.e.titre, b.e.lignes.length]), [['3 mars — facture', 2], ['2 avril — paiement', 2]]);
+});
+
+test('tableaux : un sous-total reste à sa place, seule la dernière ligne « |= » devient le pied', () => {
+  const [{ t }] = parseBlocks(['|# Poste | N |', '| Ventes | 10 |', '|= Marge | 4 |', '| Charges | 1 |', '|= Résultat | 3 |']);
+  assert.deepEqual(t.rows, [['Ventes', '10'], ['**Marge**', '**4**'], ['Charges', '1']]);
+  assert.deepEqual(t.foot, ['Résultat', '3']);
+});
