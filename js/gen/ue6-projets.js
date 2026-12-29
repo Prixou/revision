@@ -73,7 +73,8 @@ export default [
   {
     id: 'g6-fnt', ue: 6, ch: '2.3a', title: 'Flux nets de trésorerie d\'un projet', level: 2,
     make(r) {
-      const n = r.pick([4, 5]), dap = r.int(20, 60) * 1000, I = n * dap, CA = Math.round(I * r.int(130, 190) / 100 / 1000) * 1000;
+      const n = r.pick([4, 5]), dap = r.int(20, 60) * 1000, I = n * dap;
+      const CA = Math.round(I * r.int(130, 190) / 100 / 24000) * 24000; // multiple de 24 000 : le BFR et la CAF tombent juste
       const tv = r.int(35, 50) / 100, CV = CA * tv, CF = Math.round(CA * r.int(12, 20) / 100 / 1000) * 1000, days = r.pick([30, 36, 45, 60]);
       const bfr = CA * days / 360, res = CA - CV - CF - dap, caf = res * (1 - IS) + dap, vrn = r.int(2, 8) * 1000;
       return {
@@ -274,8 +275,8 @@ export default [
         solution: [
           { f: 'MEDAF : coût des capitaux propres = taux sans risque + bêta × prime de risque du marché' },
           'Capitaux propres : ' + pct(rf) + ' + ' + frx(b) + ' × ' + pct(pm) + ' = **' + pct(kc) + '**.',
-          'Dette : ' + pct(i) + ' × (1 − 25 %) = **' + pct(kd) + '** (les intérêts sont déductibles).',
-          'CMPC : ' + pct(kc) + ' × ' + fr(CP) + ' / ' + fr(V) + ' + ' + pct(kd) + ' × ' + fr(D) + ' / ' + fr(V) + ' = **' + pct(k) + '**.',
+          'Dette : ' + pct(i) + ' × (1 − 25 %) = **' + pct(kd, 3) + '** (les intérêts sont déductibles).',
+          'CMPC : ' + pct(kc) + ' × ' + fr(CP) + ' / ' + fr(V) + ' + ' + pct(kd, 3) + ' × ' + fr(D) + ' / ' + fr(V) + ' = **' + pct(k) + '**.',
           { w: 'Si l\'énoncé donne la rentabilité attendue du marché et non la prime de risque, retire d\'abord le taux sans risque.' },
         ],
       };

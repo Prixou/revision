@@ -97,7 +97,7 @@ export default [
           'Résultat net : (' + fr(re) + ' − ' + fr(int) + ') × 75 % = **' + eur(rn) + '**.',
           'Rentabilité financière : ' + fr(rn) + ' / ' + fr(CP) + ' = **' + pct(Rf) + '**.',
           { f: 'Rf = Re + (Re − i) × D / CP, avec i net d\'impôt' },
-          'Vérification : ' + pct(Re) + ' + (' + pct(Re) + ' − ' + pct(id, 3) + ') × ' + frx(D / CP) + ' = ' + pct(Rf) + '. Effet de levier : **' + frx(100 * (Rf - Re)) + ' points**.',
+          'Vérification : ' + pct(Re) + ' + (' + pct(Re) + ' − ' + pct(id, 3) + ') × ' + frx(D / CP, 4) + ' ≈ ' + pct(Rf) + '. Effet de levier : **' + frx(100 * (Rf - Re)) + ' points**.',
           up ? 'La rentabilité économique dépasse le coût net de la dette : s\'endetter augmente la rentabilité des associés, mais aussi leur risque.' : 'La rentabilité économique est inférieure au coût net de la dette : l\'endettement réduit la rentabilité des associés (effet de massue).',
         ],
       };

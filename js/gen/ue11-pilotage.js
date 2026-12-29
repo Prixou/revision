@@ -52,7 +52,7 @@ export default [
         solution: [
           { f: 'y = B × A^x   donc   ln y = x × ln A + ln B : une droite' },
           'Moyennes : x̄ = 3 ; moyenne de ln y = ' + fr(m, 4) + '. Σ x·ln y = ' + fr(s, 4) + ' ; Σx² = 55.',
-          'ln A = (' + fr(s, 4) + ' − 5 × 3 × ' + fr(m, 4) + ') / (55 − 45) = **' + fr(a, 4) + '**, donc A = e^' + fr(a, 4) + ' = ' + fr(A, 4) + ' : croissance de **' + pct(A - 1, 1) + '** par an.',
+          'ln A = (' + fr(s, 4) + ' − 5 × 3 × ' + fr(m, 4) + ') / (55 − 45) ≈ **' + fr(a, 4) + '**, donc A = e^' + fr(a, 4) + ' = ' + fr(A, 4) + ' : croissance de **' + pct(A - 1, 1) + '** par an.',
           'ln B = ' + fr(m, 4) + ' − 3 × ' + fr(a, 4) + ' = ' + fr(b, 4) + ', donc B = ' + fr(B, 2) + '.',
           'Année 6 : ' + fr(B, 2) + ' × ' + fr(A, 4) + '^6 = **' + fr(f) + ' abonnés**.',
           'À critiquer : une croissance à taux constant ne dure pas. Le marché finit par se saturer et les concurrents réagissent.',
@@ -241,8 +241,8 @@ export default [
           'CA prévu : ' + eur(CB) + ' ; CA réel : ' + eur(CR) + ' ; écart total : **' + signed(CR - CB) + ' €**.',
           'Prix : Σ (prix réel − prix prévu) × quantité réelle = ' + fr(CR) + ' − ' + fr(CP) + ' = **' + signed(ep) + ' €**.',
           'Prix moyen prévu : ' + fr(CB) + ' / ' + fr(Tb) + ' = ' + eur(pm, 4) + '. Prix moyen prévu avec la composition réelle : ' + fr(CP) + ' / ' + fr(Tr) + ' = ' + eur(pmr, 4) + '.',
-          'Composition : (' + fr(pmr, 4) + ' − ' + fr(pm, 4) + ') × ' + fr(Tr) + ' = **' + gap(ec) + ' €**.',
-          'Volume : (' + fr(Tr) + ' − ' + fr(Tb) + ') × ' + fr(pm, 4) + ' = **' + gap(ev) + ' €**.',
+          'Composition : (' + fr(pmr, 4) + ' − ' + fr(pm, 4) + ') × ' + fr(Tr) + ' ≈ **' + gap(ec) + ' €**.',
+          'Volume : (' + fr(Tr) + ' − ' + fr(Tb) + ') × ' + fr(pm, 4) + ' ≈ **' + gap(ev) + ' €**.',
           'Contrôle : ' + signed(ep) + ' ' + plus(ec) + ' ' + plus(ev) + ' = ' + signed(CR - CB) + '.',
           { w: 'Sur un chiffre d\'affaires ou une marge, un écart positif est favorable : c\'est l\'inverse des écarts sur coûts.' },
         ],
@@ -363,7 +363,7 @@ export default [
   {
     id: 'g11-cout-cible', ue: 11, ch: '4.2b', title: 'Coût cible et effort de réduction', level: 1,
     make(r) {
-      const pttc = r.int(60, 300), ht = pttc / 1.2, m = r.int(12, 30) / 100, cible = ht * (1 - m), est = Math.round(cible * r.int(104, 125) / 100), gap = est - cible;
+      const pttc = r.int(10, 50) * 6, ht = pttc / 1.2, m = r.int(12, 30) / 100, cible = ht * (1 - m), est = Math.round(cible * r.int(104, 125) / 100), gap = est - cible;
       return {
         enonce: ['Une étude de marché montre que les clients accepteraient de payer ' + eur(pttc) + ' TTC (TVA à 20 %) un nouveau produit. L\'entreprise veut une marge de ' + pct(m) + ' du prix de vente HT. Le bureau d\'études estime le coût de revient à ' + eur(est) + '.'],
         fields: [num('Prix de vente HT', ht, { dec: 2, tol: 0.011 }), num('Coût cible', cible, { dec: 2, tol: 0.02 }), num('Réduction de coût à trouver', gap, { dec: 2, tol: 0.03 }), num('Réduction en % du coût estimé', 100 * gap / est, { unit: '%', dec: 1, tol: 0.11 })],
