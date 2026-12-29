@@ -31,3 +31,10 @@ test('sujets : dossiers, questions, barème', () => {
   assert.equal(e.conseil, 'Lis tout.');
   assert.deepEqual(e.dossiers[0].questions[0], { q: 'Qui | quoi ?', points: 1.5, ch: '2.1', a: ['Réponse.'], bareme: ['1 pt : règle'] });
 });
+
+test('texte simple : un titre de tableau sépare deux tableaux qui se suivent', () => {
+  const blocks = parseBlocks(['| A | B |', '| 1 | 2 |', '^ Second', '|# C | D | E |', '| 3 | 4 | 5 |']);
+  assert.equal(blocks.length, 2);
+  assert.equal(blocks[1].t.caption, 'Second');
+  assert.equal(blocks[1].t.header.length, 3);
+});

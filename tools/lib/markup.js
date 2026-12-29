@@ -21,7 +21,7 @@ export function parseBlocks(lines) {
     if (line.startsWith('## ')) { out.push({ h: line.slice(3).trim() }); group = null; }
     else if (line.startsWith('- ')) push('ul', [text]);
     else if (/^\d+\. /.test(line)) push('ol', [line.replace(/^\d+\. /, '').trim()]);
-    else if (line.startsWith('^ ')) caption = text;
+    else if (line.startsWith('^ ')) { caption = text; group = null; }   // un titre ouvre toujours un nouveau tableau
     else if (line[0] === '|') {
       if (!group || group.key !== 't') {
         const t = { ...(caption && { caption }), header: cells(line), rows: [], ...(line[1] === '#' && { num: true }) };
