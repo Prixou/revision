@@ -1,6 +1,6 @@
 // Cas pratiques corrigés : énoncé, questions, correction à la demande, auto-évaluation.
 import { h } from '../ui/dom.js';
-import { blocks, chipRow, correction, ueChips, datedNote, flagButton, tableNode, emptyBox, plural } from '../ui/components.js';
+import { blocks, chipRow, correction, ueChips, datedNote, flagButton, printButton, tableNode, emptyBox, plural } from '../ui/components.js';
 import { hrefs } from '../ui/router.js';
 import { MISTAKES, memoBox } from '../ui/memo.js';
 import { today } from '../core/dates.js';
@@ -68,8 +68,8 @@ function detail(ctx, c) {
           ? correction(q)
           : h('button', { class: 'btn small', type: 'button', onclick: () => { open.add(i); draw(); } }, 'Voir la correction'))),
       c.conseil ? h('div', { class: 'info' }, h('strong', null, '💡 Pièges et conseils'), blocks(c.conseil)) : null,
-      h('div', { class: 'card-tools' }, flagButton(ctx, c.id)),
-      h('h2', null, 'Bilan'),
+      h('div', { class: 'card-tools' }, printButton('Imprimer'), flagButton(ctx, c.id)),
+      h('h2', { class: 'no-print' }, 'Bilan'),
       r ? h('p', { class: 'muted' }, 'Dernier essai : ' + (r.ok ? 'réussi' : 'à retravailler') + ' · ' + plural(r.tries, 'essai')) : null,
       h('div', { class: 'duo' },
         h('button', { class: 'btn again', type: 'button', onclick: () => mark(false) }, '🔁 À retravailler'),

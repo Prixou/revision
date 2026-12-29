@@ -136,6 +136,11 @@ export function notice(title, body, { href, tone } = {}) {
     h('strong', null, title), body ? h('div', null, body) : null);
 }
 
+// Impression ou PDF : la mise en page est dans « @media print » (css/style.css).
+export function printButton(label) {
+  return h('button', { class: 'btn-text', type: 'button', onclick: () => window.print() }, '🖨️ ' + label);
+}
+
 // Bouton « signaler une erreur » : la note est gardée avec la progression et exportable depuis les réglages.
 export function flagButton(ctx, id) {
   const { store } = ctx;

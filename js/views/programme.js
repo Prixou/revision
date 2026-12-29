@@ -1,6 +1,6 @@
 // Programme officiel : page d'une UE (préparation, points faibles, chapitres) et page d'un chapitre (cours, entraînement).
 import { h } from '../ui/dom.js';
-import { blocks, datedNote, emptyBox, minutesLabel, offProgramme, paragraphs, plural, progressBar, ueChips } from '../ui/components.js';
+import { blocks, datedNote, emptyBox, minutesLabel, offProgramme, paragraphs, plural, printButton, progressBar, ueChips } from '../ui/components.js';
 import { meter } from '../ui/charts.js';
 import { hrefs } from '../ui/router.js';
 import { daysBetween, frDay, today, frSlot } from '../core/dates.js';
@@ -193,7 +193,8 @@ function lessonSection(l) {
     shown = spot;
   });
   return {
-    node: h('article', { class: 'lesson' }, datedNote(l), player ? player.node : null, body, spots.retenir, spots.pieges),
+    node: h('article', { class: 'lesson' }, datedNote(l), player ? player.node : null, body, spots.retenir, spots.pieges,
+      h('p', { class: 'center' }, printButton('Imprimer le cours'))),
     stop: player ? player.stop : null,
   };
 }

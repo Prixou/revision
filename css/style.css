@@ -20,7 +20,7 @@
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
 }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --bg: #0f1420;
     --surface: #181f2f;
@@ -456,7 +456,14 @@ a.tile { color: var(--text); text-decoration: none; }
 .grade-row input { text-align: center; padding: 8px; }
 details.exam summary { gap: 10px; }
 
+/* Papier : toujours en clair, sans les commandes ; « print-only » n'existe que là. */
+.print-only { display: none; }
 @media print {
-  .tabbar, .top, .dock, .card-tools, .back { display: none; }
+  .tabbar, .top, .dock, .card-tools, .back, .btn, .btn-text, .player, .exam-bar, .memo, .duo, .notice, .syn-links, .no-print { display: none !important; }
+  .chapter > :not(h1):not(.lesson) { display: none; }
+  .print-only { display: block; }
+  body { font-size: 11pt; background: none; }
   main { max-width: none; padding: 0; }
+  h1, h2, h3, caption { break-after: avoid; }
+  tr, li, .tbl-wrap, .case-q, .callout, .info { break-inside: avoid; }
 }

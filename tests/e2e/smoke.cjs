@@ -89,6 +89,12 @@ const VIEWS = ['#/', '#/plan', '#/stats', '#/settings', '#/prog', '#/prog?ue=2',
 
   // Sujet blanc : départ, correction, note
   await open('#/mock?id=ex2-001');
+  const paper = () => page.evaluate(() => ['.print-only', '.dock', '.tabbar'].map((c) => getComputedStyle(document.querySelector(c)).display));
+  expect((await paper())[0] === 'none', 'le sujet à imprimer ne doit pas s\'afficher à l\'écran');
+  await page.emulateMedia({ media: 'print' });
+  const [sheet, ...tools] = await paper();
+  expect(sheet === 'block' && tools.every((d) => d === 'none'), 'sur papier : le sujet complet, sans les commandes');
+  await page.emulateMedia({ media: 'screen' });
   await page.click('.dock .btn');
   await page.waitForSelector('.timer');
   await page.click('.dock .btn');

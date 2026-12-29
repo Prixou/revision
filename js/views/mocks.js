@@ -1,6 +1,6 @@
 // Sujets blancs au format officiel : épreuve chronométrée, puis corrigé et auto-notation avec le barème.
 import { h } from '../ui/dom.js';
-import { blocks, correction, datedNote, emptyBox, flagButton, minutesLabel, notice, plural, tableNode, ueChips } from '../ui/components.js';
+import { blocks, correction, datedNote, emptyBox, flagButton, minutesLabel, notice, plural, printButton, tableNode, ueChips } from '../ui/components.js';
 import { hrefs } from '../ui/router.js';
 import { MISTAKES, memoBox } from '../ui/memo.js';
 import { elapsedMs, gradeMock, markSteps, maxPoints, pauseDraft, resumeDraft, startDraft } from '../core/mock.js';
@@ -58,7 +58,8 @@ function exam(ctx, x) {
       notice('📝 Dans les conditions de l\'examen', 'Prépare des feuilles et un stylo noir. ' + calcText(cat, x.ue) + ' Mets ton téléphone en mode avion. Le chronomètre continue même si tu quittes la page ; tu peux le mettre en pause.'),
       other ? notice('Un autre sujet est en cours', other.title + ' : démarrer celui-ci l\'effacera.', { tone: 'warn' }) : null,
       past.length ? h('p', { class: 'muted' }, 'Déjà fait : ' + past.map((m) => note20(m.note) + ' (' + frDay(m.date) + ')').join(', ')) : null,
-      h('p', { class: 'center' }, h('button', { class: 'btn-text', type: 'button', onclick: () => { save(Object.assign(startDraft(x.id, Date.now()), { phase: 'grade', startedAt: null })); correct(); } }, 'Lire directement le corrigé')),
+      h('div', { class: 'print-only' }, subject(false)),
+      h('p', { class: 'center' }, printButton('Imprimer le sujet'), ' ', h('button', { class: 'btn-text', type: 'button', onclick: () => { save(Object.assign(startDraft(x.id, Date.now()), { phase: 'grade', startedAt: null })); correct(); } }, 'Lire directement le corrigé')),
       h('div', { class: 'dock' }, h('button', { class: 'btn primary big block', type: 'button', onclick: () => { save(startDraft(x.id, Date.now())); run(); } }, 'Commencer l\'épreuve'))));
   }
 

@@ -1,6 +1,6 @@
 // Synthèses et tableaux comparatifs : liste puis page de détail.
 import { h } from '../ui/dom.js';
-import { ueChips, datedNote, offProgramme, rich, tableNode, emptyBox } from '../ui/components.js';
+import { ueChips, datedNote, offProgramme, printButton, rich, tableNode, emptyBox } from '../ui/components.js';
 import { hrefs } from '../ui/router.js';
 
 export function synthView(ctx, params) {
@@ -36,6 +36,7 @@ function detail(ctx, s) {
       h('h2', null, sec.h),
       h('ul', { class: 'syn-list' }, sec.items.map((it) => h('li', null, rich(it)))))),
     (s.tables || []).map(tableNode),
+    h('p', { class: 'center' }, printButton('Imprimer cette synthèse')),
     (s.notes || []).length ? h('div', { class: 'syn-links' },
       h('strong', null, 'Pour approfondir : '),
       s.notes.map((id) => cat.note(id)).filter(Boolean).map((n) => h('a', { class: 'chip-link', href: hrefs.notes(n.ue, n.q.split(' ').slice(0, 3).join(' ')) }, n.q))) : null));

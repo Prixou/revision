@@ -28,6 +28,8 @@ Types de flashcards : 1844 questions, 316 à trous, 316 calculs, 117 écritures 
   phases (apprentissage, consolidation, dernière ligne droite). Le plan se recalcule chaque jour : un retard est réparti tout seul.
 - **Cours** : un cours rédigé par chapitre du programme, avec ce qu'il faut retenir, les pièges, les cartes, les QCM et les exercices liés.
   Chaque cours s'écoute aussi, avec la voix du téléphone (pause, vitesse, passage lu mis en évidence).
+- **Sur papier** : un sujet blanc s'imprime en entier, sans le corrigé, pour s'entraîner dans les conditions de l'épreuve. Les cours, les cas et
+  les synthèses s'impriment aussi (ou s'enregistrent en PDF).
 - **Cartes** à répétition espacée (algorithme FSRS-5) : chaque carte revient juste avant l'oubli.
 - **S'entraîner** : QCM, exercices chiffrés à valeurs changeantes corrigés pas à pas, cas pratiques, sujets blancs chronométrés avec barème.
 - **Suivi** : indice de préparation par UE, courbes, points faibles, calendrier d'activité.
