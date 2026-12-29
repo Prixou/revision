@@ -14,6 +14,11 @@ export function maxPoints(exam) { return round2(questionsOf(exam).reduce((a, x) 
 
 const round2 = (x) => Math.round(x * 100) / 100;
 
+// Notes proposées pour une question : rien, un quart, la moitié, les trois quarts, tout, au quart de point près.
+export function markSteps(points) {
+  return [...new Set([0, 0.25, 0.5, 0.75].map((k) => Math.round(points * k * 4) / 4))].filter((x) => x < points).concat(points);
+}
+
 // marks : { clé de question: points obtenus }. La note est ramenée sur 20 et arrondie au quart de point.
 export function gradeMock(exam, marks) {
   const rows = questionsOf(exam);
@@ -30,7 +35,7 @@ export function gradeMock(exam, marks) {
   };
 }
 
-// Règle d'obtention du DCG (à confirmer chaque année sur la notice d'inscription) :
+// Règle d'obtention du DCG (arrêté du 4 août 2025) :
 // moyenne générale d'au moins 10/20 et aucune note inférieure à 6. notes : [{ note (ou null), coef }]
 export function diploma(notes) {
   const known = notes.filter((n) => n.note != null);

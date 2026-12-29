@@ -29,7 +29,6 @@ export function examsView(ctx, params) {
       h('summary', null, h('span', { class: 'grow' }, 'UE ' + ue + ' · ' + cat.ues[ue], date ? h('span', { class: 'muted small block' }, frDay(date) + (ep.start ? ', ' + frSlot(ep) : '')) : null),
         days != null && days >= 0 ? h('span', { class: 'ue-pct' }, 'J-' + days) : null),
       h('div', { class: 'exam-body' },
-        ep.intitule ? h('p', null, h('strong', null, ep.intitule)) : null,
         FIELDS.filter(([k]) => ep[k]).map(([k, label]) => row(label, ep[k])),
         row('Calculatrice', ep.calc ? 'Autorisée, en mode examen' : 'Interdite'),
         row('Documents', 'Aucun document personnel'),

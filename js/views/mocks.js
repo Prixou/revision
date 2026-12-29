@@ -2,7 +2,7 @@
 import { h } from '../ui/dom.js';
 import { blocks, datedNote, emptyBox, flagButton, minutesLabel, notice, plural, tableNode, ueChips } from '../ui/components.js';
 import { hrefs } from '../ui/router.js';
-import { elapsedMs, gradeMock, maxPoints, pauseDraft, resumeDraft, startDraft } from '../core/mock.js';
+import { elapsedMs, gradeMock, markSteps, maxPoints, pauseDraft, resumeDraft, startDraft } from '../core/mock.js';
 import { track } from '../core/journal.js';
 import { frDay, pad, today } from '../core/dates.js';
 
@@ -98,10 +98,10 @@ function exam(ctx, x) {
 
   function body(d) { return [blocks(d.enonce), (d.tables || []).map(tableNode)]; }
 
-  // Choix des points obtenus : 0, 1/4, 1/2, 3/4 ou la totalité.
+  // Choix des points obtenus.
   function marker(key, points, onMark) {
     const row = h('div', { class: 'marker', role: 'radiogroup', 'aria-label': 'Points obtenus' });
-    const steps = [0, 0.25, 0.5, 0.75, 1].map((k) => Math.round(points * k * 100) / 100);
+    const steps = markSteps(points);
     const paint = () => [...row.children].forEach((b, i) => { const on = mine().marks[key] === steps[i]; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     steps.forEach((v) => row.append(h('button', { type: 'button', role: 'radio', onclick: () => {
       save(Object.assign({}, mine(), { marks: Object.assign({}, mine().marks, { [key]: v }) }));

@@ -8,7 +8,7 @@ import { createCatalog, loadRaw } from '../js/core/catalog.js';
 import { createStore } from '../js/core/store.js';
 import { activeUes, queueFor, registrationNotice, secondsPerCard, studyContext, suggestGen, todayTasks, ueWeakPoints } from '../js/core/session.js';
 import { calendarFile } from '../js/core/ics.js';
-import { diploma, elapsedMs, gradeMock, maxPoints, pauseDraft, questionsOf, resumeDraft, startDraft } from '../js/core/mock.js';
+import { diploma, elapsedMs, gradeMock, markSteps, maxPoints, pauseDraft, questionsOf, resumeDraft, startDraft } from '../js/core/mock.js';
 import { nextProgress } from '../js/core/srs.js';
 import { track } from '../js/core/journal.js';
 import { GENERATORS } from '../js/gen/index.js';
@@ -81,6 +81,7 @@ test('sujet blanc : chronomètre avec pause, note sur 20, questions perdues', ()
   assert.equal(elapsedMs(resumeDraft(d, 100000), 130000), 90000);
   cat.exams.forEach((x) => {
     assert.equal(maxPoints(x), 20, x.id);
+    questionsOf(x).forEach(({ q }) => { const s = markSteps(q.points); assert.equal(s[0], 0); assert.equal(s.at(-1), q.points); assert.ok(s.every((v, i) => !i || v > s[i - 1]), x.id); });
     const full = Object.fromEntries(questionsOf(x).map((r) => [r.key, r.q.points]));
     assert.equal(gradeMock(x, full).note, 20);
     assert.equal(gradeMock(x, {}).note, 0);
