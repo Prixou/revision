@@ -1,5 +1,5 @@
 {
- "version": "31d24ac710",
+ "version": "e4fdc5e34a",
  "shell": [
   "./",
   "index.html",
@@ -88,6 +88,7 @@
   "data/ue6/exams.json",
   "data/ue6/synth.json",
   "data/ue6/glossary.json",
+  "data/ue7/lessons.json",
   "data/ue7/notes.json",
   "data/ue7/cards.json",
   "data/ue7/qcm.json",

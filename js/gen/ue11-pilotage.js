@@ -2,6 +2,8 @@
 import { cap, choice, company, eur, fr, frx, normal, num, pct, roundTo, signed, sum, table, unit } from './kit.js';
 
 const sense = (x) => (x > 0 ? 'défavorable' : 'favorable'); // écart sur coût : réel − préétabli
+const cents = (x) => (Number.isInteger(roundTo(x, 2)) ? 0 : 2); // décimales à afficher
+const gap = (x) => signed(x, cents(x)), plus = (x) => (x < 0 ? '− ' : '+ ') + fr(Math.abs(x), cents(x)); // écart signé ; terme d'une somme
 
 // Ordonnancement (méthode MPM). Réseaux : { tâche: 'tâches antérieures' }, dans un ordre où les antérieures viennent d'abord.
 const NETS = [
@@ -22,22 +24,6 @@ function schedule(net, du) {
 }
 
 export default [
-  {
-    id: 'g11-budget-production', ue: 11, ch: '3.1', title: 'Budget de production et d\'approvisionnement', level: 2,
-    make(r) {
-      const v = [r.int(8, 20), r.int(8, 20), r.int(8, 20)].map((x) => x * 100), p = r.pick([0.2, 0.25, 0.3, 0.5]), si = r.int(2, 5) * 100, sf1 = p * v[1], sf2 = p * v[2], q1 = v[0] + sf1 - si, q2 = v[1] + sf2 - sf1, km = r.pick([2, 3, 1.5]), smi = r.int(5, 12) * 100, smf = r.int(5, 12) * 100, ach = q1 * km + smf - smi, pm = r.int(4, 15);
-      return {
-        enonce: ['Prévisions d\'une entreprise industrielle :', table(['Mois', 'Janvier', 'Février', 'Mars'], [['Ventes prévues (unités)', ...v]]), { ul: ['stock de produits finis au 1er janvier : ' + fr(si) + ' ; à la fin de chaque mois, il doit couvrir ' + pct(p) + ' des ventes du mois suivant ;', 'matière : ' + frx(km) + ' kg par produit, à ' + eur(pm) + ' le kg ;', 'stock de matière : ' + fr(smi) + ' kg au 1er janvier, ' + fr(smf) + ' kg souhaités au 31 janvier.'] }],
-        fields: [num('Production de janvier', q1, unit('unités')), num('Production de février', q2, unit('unités')), num('Achats de matière de janvier, en kg', ach, unit('kg')), num('Budget des achats de janvier', ach * pm)],
-        solution: [
-          { f: 'Production = ventes + stock final souhaité − stock initial\nAchats = consommation + stock final souhaité − stock initial' },
-          'Janvier : ' + fr(v[0]) + ' + ' + fr(sf1) + ' − ' + fr(si) + ' = **' + fr(q1) + ' unités**.',
-          'Février : ' + fr(v[1]) + ' + ' + fr(sf2) + ' − ' + fr(sf1) + ' = **' + fr(q2) + ' unités**.',
-          'Matière consommée en janvier : ' + fr(q1) + ' × ' + frx(km) + ' = ' + fr(q1 * km) + ' kg. Achats : ' + fr(q1 * km) + ' + ' + fr(smf) + ' − ' + fr(smi) + ' = **' + fr(ach) + ' kg**, soit **' + eur(ach * pm) + '**.',
-        ],
-      };
-    },
-  },
   {
     id: 'g11-prevision', ue: 11, ch: '3.2a', title: 'Prévision des ventes : tendance et saisonnalité', level: 2,
     make(r) {
@@ -115,7 +101,7 @@ export default [
     make(r) {
       const n = ['A', 'B', 'C'];
       let m, h, k;
-      do { m = n.map(() => r.int(12, 48)); h = n.map(() => r.pick([0.5, 1, 1.5, 2])); k = m.map((x, i) => x / h[i]); } while (new Set(k.map((v) => roundTo(v, 1))).size < 3 || Math.max(...m) === m[k.indexOf(Math.max(...k))]);
+      do { m = n.map(() => r.int(12, 48)); h = n.map(() => r.pick([0.5, 1, 2, 2.5])); k = m.map((x, i) => x / h[i]); } while (new Set(k.map((v) => roundTo(v, 1))).size < 3 || Math.max(...m) === m[k.indexOf(Math.max(...k))]);
       const d = n.map(() => r.int(4, 14) * 100), need = sum(d.map((x, i) => x * h[i])), H = Math.round(need * r.int(60, 80) / 100 / 100) * 100, order = [0, 1, 2].sort((a, b) => k[b] - k[a]), q = [0, 0, 0];
       let left = H;
       order.forEach((i) => { q[i] = Math.min(d[i], left / h[i]); left -= q[i] * h[i]; });
@@ -193,14 +179,14 @@ export default [
   {
     id: 'g11-stock-alerte', ue: 11, ch: '3.2d', title: 'Stock de sécurité et stock d\'alerte en avenir aléatoire', level: 2,
     make(r) {
-      const c = r.int(4, 40) * 5, d = r.int(5, 15), m = c * d, s = Math.max(5, Math.round(m * r.int(8, 16) / 100)), [lvl, z] = r.pick([[90, 1.28], [95, 1.645], [97.5, 1.96], [99, 2.33]]), ss = z * s, h = r.int(2, 12), t = r.pick([0.5, 1, 1.5]), T = m + t * s, p = 1 - normal(t);
+      const c = r.int(4, 40) * 5, d = r.int(5, 15), m = c * d, s = Math.max(5, Math.round(m * r.int(8, 16) / 100)), [lvl, z] = r.pick([[90, 1.28], [95, 1.645], [97.5, 1.96], [99, 2.33]]), ss = Math.ceil(roundTo(z * s, 2)), h = r.int(2, 12), t = r.pick([0.5, 1, 1.5]), T = m + t * s, p = 1 - normal(t);
       return {
         enonce: ['Un magasin vend en moyenne ' + fr(c) + ' unités d\'un article par jour. Le fournisseur livre en ' + d + ' jours. La demande pendant ce délai suit une loi normale d\'écart-type ' + fr(s) + ' unités. Garder une unité en stock coûte ' + eur(h) + ' par an.', table(['t', frx(t), frx(z, 3)], [['Π(t)', fr(normal(t), 4), fr(lvl / 100, 3)]])],
         fields: [num('Demande moyenne pendant le délai', m, unit('unités')), num('Stock de sécurité pour limiter le risque de rupture à ' + frx(100 - lvl) + ' %', ss, unit('unités', 0, 1.1)), num('Stock d\'alerte', m + ss, unit('unités', 0, 1.1)), num('Coût annuel du stock de sécurité', ss * h, { tol: 1.1 * h }), num('Risque de rupture avec un stock d\'alerte de ' + fr(T) + ' unités', 100 * p, unit('%', 1, 0.11))],
         solution: [
           { f: 'Stock de sécurité = t × écart-type de la demande pendant le délai\nStock d\'alerte = demande moyenne pendant le délai + stock de sécurité' },
           'Demande moyenne : ' + fr(c) + ' × ' + d + ' = **' + fr(m) + ' unités**.',
-          'Risque de ' + frx(100 - lvl) + ' % : on lit t = ' + frx(z, 3) + '. Stock de sécurité : ' + frx(z, 3) + ' × ' + fr(s) + ' = **' + fr(ss) + ' unités** ; stock d\'alerte : **' + fr(m + ss) + ' unités**.',
+          'Risque de ' + frx(100 - lvl) + ' % : on lit t = ' + frx(z, 3) + '. Stock de sécurité : ' + frx(z, 3) + ' × ' + fr(s) + ' = ' + frx(z * s) + ', arrondi à l\'unité supérieure : **' + fr(ss) + ' unités** ; stock d\'alerte : **' + fr(m + ss) + ' unités**.',
           'Coût de cette sécurité : ' + fr(ss) + ' × ' + fr(h) + ' = **' + eur(ss * h) + '** par an.',
           'Alerte à ' + fr(T) + ' unités : t = (' + fr(T) + ' − ' + fr(m) + ') / ' + fr(s) + ' = ' + frx(t) + '. Risque : 1 − ' + fr(normal(t), 4) + ' = **' + pct(p, 1) + '**.',
           'À écrire : le bon niveau de sécurité compare le coût du stock et le coût d\'une vente perdue.',
@@ -211,7 +197,7 @@ export default [
   {
     id: 'g11-masse-prevision', ue: 11, ch: '3.2e', title: 'Prévoir la masse salariale avec départs et arrivées', level: 2,
     make(r) {
-      const n = r.int(6, 25), s = r.int(18, 32) * 100, a = r.int(10, 25, 5) / 1000, b = r.int(10, 25, 5) / 1000, [m1, l1] = r.pick([[2, 'mars'], [3, 'avril'], [4, 'mai']]), [m2, l2] = r.pick([[8, 'septembre'], [9, 'octobre'], [10, 'novembre']]), i1 = 100 * (1 + a), i2 = i1 * (1 + b), idx = 100 * m1 + i1 * (m2 - m1) + i2 * (12 - m2), base = n * s * idx / 100, gone = i1 * (m2 - 6) + i2 * (12 - m2), save = s * gone / 100, na = r.int(2, 4), z = s + r.int(-3, 4) * 50, add = na * z, tol = { tol: 3 };
+      const n = r.int(6, 25), s = r.int(18, 32) * 100, a = r.int(10, 25, 5) / 1000, b = r.int(10, 25, 5) / 1000, [m1, l1] = r.pick([[2, 'mars'], [3, 'avril'], [4, 'mai']]), [m2, l2] = r.pick([[8, 'septembre'], [9, 'octobre'], [10, 'novembre']]), i1 = 100 * (1 + a), i2 = i1 * (1 + b), idx = 100 * m1 + i1 * (m2 - m1) + i2 * (12 - m2), base = Math.round(n * s * idx / 100), gone = i1 * (m2 - 6) + i2 * (12 - m2), save = Math.round(s * gone / 100), na = r.int(2, 4), z = s + r.int(-3, 4) * 50, add = na * z, tol = { tol: 3 };
       return {
         enonce: ['Un service compte ' + n + ' salariés, payés en moyenne ' + eur(s) + ' bruts par mois au 1er janvier. Augmentations générales : ' + pct(a) + ' au 1er ' + l1 + ', puis ' + pct(b) + ' au 1er ' + l2 + '.', { ul: ['un salarié payé au salaire moyen part le 30 juin et n\'est pas remplacé ;', 'une personne est recrutée pour les ' + na + ' derniers mois de l\'année à ' + eur(z) + ' par mois, sans autre augmentation.'] }],
         fields: [num('Somme des 12 indices mensuels (base 100 en janvier)', idx, unit('', 2, 0.06)), num('Masse salariale annuelle des ' + n + ' salariés, sans mouvement', base, tol), num('Économie liée au départ', save, tol), num('Masse salariale prévue', base - save + add, { tol: 5 })],
@@ -250,14 +236,14 @@ export default [
       const CB = sum(qb.map((q, i) => q * pb[i])), CR = sum(qr.map((q, i) => q * pr[i])), CP = sum(qr.map((q, i) => q * pb[i])), Tb = sum(qb), Tr = sum(qr), pm = CB / Tb, pmr = CP / Tr, ep = CR - CP, ec = CP - pm * Tr, ev = (Tr - Tb) * pm;
       return {
         enonce: ['Ventes du trimestre d\'une entreprise qui distribue deux modèles :', table(['', 'Quantité prévue', 'Prix prévu', 'Quantité réelle', 'Prix réel'], [0, 1].map((i) => ['Modèle ' + 'XY'[i], qb[i], pb[i], qr[i], pr[i]])), 'Écart = réel − prévu. Donne chaque écart avec son signe.'],
-        fields: [num('Écart global sur chiffre d\'affaires', CR - CB), num('Écart sur prix', ep), num('Écart de composition', ec, { tol: Math.max(20, Tr * 0.006) }), num('Écart sur volume global', ev, { tol: Math.max(20, Math.abs(Tr - Tb) * 0.012) })],
+        fields: [num('Écart total sur chiffre d\'affaires', CR - CB), num('Écart sur prix', ep), num('Écart de composition', ec, { tol: Math.max(20, Tr * 0.006) }), num('Écart sur volume global', ev, { tol: Math.max(20, Math.abs(Tr - Tb) * 0.012) })],
         solution: [
-          'CA prévu : ' + eur(CB) + ' ; CA réel : ' + eur(CR) + ' ; écart global : **' + signed(CR - CB) + ' €**.',
+          'CA prévu : ' + eur(CB) + ' ; CA réel : ' + eur(CR) + ' ; écart total : **' + signed(CR - CB) + ' €**.',
           'Prix : Σ (prix réel − prix prévu) × quantité réelle = ' + fr(CR) + ' − ' + fr(CP) + ' = **' + signed(ep) + ' €**.',
           'Prix moyen prévu : ' + fr(CB) + ' / ' + fr(Tb) + ' = ' + eur(pm, 4) + '. Prix moyen prévu avec la composition réelle : ' + fr(CP) + ' / ' + fr(Tr) + ' = ' + eur(pmr, 4) + '.',
-          'Composition : (' + fr(pmr, 4) + ' − ' + fr(pm, 4) + ') × ' + fr(Tr) + ' = **' + signed(ec) + ' €**.',
-          'Volume : (' + fr(Tr) + ' − ' + fr(Tb) + ') × ' + fr(pm, 4) + ' = **' + signed(ev) + ' €**.',
-          'Contrôle : ' + signed(ep) + ' ' + signed(ec) + ' ' + signed(ev) + ' = ' + signed(CR - CB) + '.',
+          'Composition : (' + fr(pmr, 4) + ' − ' + fr(pm, 4) + ') × ' + fr(Tr) + ' = **' + gap(ec) + ' €**.',
+          'Volume : (' + fr(Tr) + ' − ' + fr(Tb) + ') × ' + fr(pm, 4) + ' = **' + gap(ev) + ' €**.',
+          'Contrôle : ' + signed(ep) + ' ' + plus(ec) + ' ' + plus(ev) + ' = ' + signed(CR - CB) + '.',
           { w: 'Sur un chiffre d\'affaires ou une marge, un écart positif est favorable : c\'est l\'inverse des écarts sur coûts.' },
         ],
       };
@@ -285,17 +271,17 @@ export default [
   {
     id: 'g11-ecart-matiere', ue: 11, ch: '3.3b', title: 'Écarts sur charges directes', level: 1,
     make(r) {
-      const Q = r.int(8, 30) * 100, qs = r.pick([1.2, 1.5, 2, 2.5]), ps = r.int(60, 180) / 10, qr = Math.round(Q * qs * r.int(94, 108) / 100), pr = roundTo(ps + r.int(-8, 8) / 10 || ps + 0.3, 1), pre = Q * qs * ps, reel = qr * pr, eq = (qr - Q * qs) * ps, ep = (pr - ps) * qr;
+      const Q = r.int(8, 30) * 100, qs = r.pick([1.2, 1.5, 2, 2.5]), ps = r.int(60, 180) / 10, qr = Math.round(Q * qs * (100 + (r.int(-6, 8) || 4)) / 100), pr = roundTo(ps + (r.int(-8, 8) || 3) / 10, 1), pre = Q * qs * ps, reel = qr * pr, eq = (qr - Q * qs) * ps, ep = (pr - ps) * qr;
       return {
         enonce: ['Standard : ' + frx(qs) + ' kg de matière par produit, à ' + eur(ps, 2) + ' le kg. Ce mois-ci, l\'atelier a fabriqué ' + fr(Q) + ' produits avec ' + fr(qr) + ' kg payés ' + eur(pr, 2) + ' le kg.', 'Écart = réel − préétabli. Donne chaque écart avec son signe.'],
-        fields: [num('Coût préétabli de la production réelle', pre), num('Écart global', reel - pre), num('Écart sur quantités', eq), num('Écart sur prix', ep), choice('L\'écart global est', ['favorable', 'défavorable'], reel - pre > 0 ? 1 : 0)],
+        fields: [num('Coût préétabli de la production réelle', pre), num('Écart global', reel - pre, { dec: cents(reel - pre), tol: 1 }), num('Écart sur quantités', eq, { dec: cents(eq), tol: 1 }), num('Écart sur prix', ep, { dec: cents(ep), tol: 1 }), choice('L\'écart global est', ['favorable', 'défavorable'], reel - pre > 0 ? 1 : 0)],
         solution: [
           { f: 'Écart sur quantités = (Qr − Qp) × Pp\nÉcart sur prix = (Pr − Pp) × Qr' },
           'Quantité préétablie **pour la production réelle** : ' + fr(Q) + ' × ' + frx(qs) + ' = ' + fr(Q * qs) + ' kg.',
-          'Coût préétabli : ' + fr(Q * qs) + ' × ' + fr(ps, 2) + ' = **' + eur(pre) + '** ; coût réel : ' + fr(qr) + ' × ' + fr(pr, 2) + ' = ' + eur(reel) + '. Écart global : **' + signed(reel - pre) + ' €** (' + sense(reel - pre) + ').',
-          'Quantités : (' + fr(qr) + ' − ' + fr(Q * qs) + ') × ' + fr(ps, 2) + ' = **' + signed(eq) + ' €** (' + (eq === 0 ? 'nul' : sense(eq)) + ').',
-          'Prix : (' + fr(pr, 2) + ' − ' + fr(ps, 2) + ') × ' + fr(qr) + ' = **' + signed(ep) + ' €** (' + sense(ep) + ').',
-          'Contrôle : ' + signed(eq) + ' ' + signed(ep) + ' = ' + signed(eq + ep) + '.',
+          'Coût préétabli : ' + fr(Q * qs) + ' × ' + fr(ps, 2) + ' = **' + eur(pre) + '** ; coût réel : ' + fr(qr) + ' × ' + fr(pr, 2) + ' = ' + eur(reel, cents(reel)) + '. Écart global : **' + gap(reel - pre) + ' €** (' + sense(reel - pre) + ').',
+          'Quantités : (' + fr(qr) + ' − ' + fr(Q * qs) + ') × ' + fr(ps, 2) + ' = **' + gap(eq) + ' €** (' + sense(eq) + ').',
+          'Prix : (' + fr(pr, 2) + ' − ' + fr(ps, 2) + ') × ' + fr(qr) + ' = **' + gap(ep) + ' €** (' + sense(ep) + ').',
+          'Contrôle : ' + gap(eq) + ' ' + plus(ep) + ' = ' + gap(eq + ep) + '.',
           { w: 'On ne compare jamais le réel au budget initial : on recalcule le coût préétabli pour la production réellement obtenue.' },
         ],
       };
