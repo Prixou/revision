@@ -7,7 +7,20 @@ import { daysBetween, frDay, today, frSlot } from '../core/dates.js';
 const FIELDS = [['nature', 'Nature'], ['duree', 'Durée'], ['coefficient', 'Coefficient']];
 const row = (label, value) => h('div', { class: 'kv' }, h('span', { class: 'k' }, label), h('span', null, value));
 
+const list = (title, items) => ((items || []).length ? h('div', null, h('strong', null, title), h('ul', { class: 'syn-list' }, items.map((c) => h('li', null, c)))) : null);
+
 const link = (href, label) => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, label);
+
+// Tri des anciens sujets : le programme a changé pour la session 2027.
+function pastPapers(a, ue) {
+  if (!a) return null;
+  return h('div', null,
+    h('h3', null, 'Avec les annales'),
+    list('À garder', a.garder),
+    list('À sauter : hors du nouveau programme', a.sauter),
+    a.savoir ? h('p', null, a.savoir) : null,
+    h('p', null, h('a', { href: hrefs.links(ue) }, 'Où trouver les sujets et les corrigés')));
+}
 
 export function examsView(ctx, params) {
   const { cat, state, store } = ctx;
@@ -33,8 +46,9 @@ export function examsView(ctx, params) {
         row('Calculatrice', ep.calc ? 'Autorisée, en mode examen' : 'Interdite'),
         row('Documents', 'Aucun document personnel'),
         ep.format_sujets ? h('p', null, h('strong', null, 'Format des sujets : '), ep.format_sujets) : null,
-        (ep.jury || []).length ? h('div', null, h('strong', null, 'Ce que dit le jury'), h('ul', { class: 'syn-list' }, ep.jury.map((c) => h('li', null, c)))) : null,
-        (ep.conseils || []).length ? h('div', null, h('strong', null, 'Méthode'), h('ul', { class: 'syn-list' }, ep.conseils.map((c) => h('li', null, c)))) : null,
+        list('Ce que dit le jury', ep.jury),
+        list('Méthode', ep.conseils),
+        pastPapers(ep.annales, ue),
         (ep.resultats || []).length ? tableNode({ header: ['Session', 'Moyenne', 'Candidats à 10 ou plus'], rows: ep.resultats.map((r) => [String(r.annee), r.moyenne + ' / 20', r.reussite]) }) : null,
         h('label', { class: 'date-field' }, 'Date de mon épreuve', input),
         state.exams[ue] ? h('button', { class: 'btn-text', type: 'button', onclick: () => { delete state.exams[ue]; store.save(); ctx.reroute(); } }, 'Revenir à la date officielle') : null,

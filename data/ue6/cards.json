@@ -54,7 +54,7 @@
   {"id":"f6-053","ue":6,"q":"Scope 2 d'un bilan carbone ?","a":"Émissions indirectes liées à l'énergie achetée.","n":"ue6-113"},
   {"id":"f6-054","ue":6,"q":"Scope 3 d'un bilan carbone ?","a":"Autres émissions indirectes de la chaîne de valeur.","n":"ue6-113"},
   {"id":"f6-055","ue":6,"q":"Que signifie CSRD ?","a":"Corporate Sustainability Reporting Directive (reporting de durabilité).","n":"ue6-114"},
-  {"id":"f6-056","ue":6,"q":"Seuils de la CSRD après l'Omnibus ?","a":"Plus de 1 000 salariés et plus de 450 M€ de CA.","n":"ue6-114","d":"Directive (UE) 2026/470 (Omnibus I), JOUE du 26/02/2026"},
+  {"id":"f6-056","ue":6,"q":"Seuils de la CSRD après l'Omnibus ?","a":"Plus de 1 000 salariés et plus de 450 M€ de CA.","n":"ue6-114","d":"Directive (UE) 2026/470 du 24 février 2026 (Omnibus I), à transposer en France avant le 19 mars 2027"},
   {"id":"f6-057","ue":6,"q":"Quand l'Omnibus I est-il en vigueur ?","a":"Le 18 mars 2026 (publié au JOUE le 26 février 2026).","n":"ue6-114","d":"Directive (UE) 2026/470 (JOUE du 26/02/2026, en vigueur le 18/03/2026)"},
   {"id":"f6-058","ue":6,"q":"Premiers rapports CSRD des entreprises de la vague 2 ?","a":"En 2028, pour l'exercice 2027.","n":"ue6-114","d":"Directive (UE) 2025/794 (stop-the-clock) : vague 2 reportée à l'exercice 2027 (rapport publié en 2028) ; champ ensuite restreint par la directive (UE) 2026/470"},
   {"id":"f6-059","ue":6,"q":"Qu'est-ce que la double matérialité ?","a":"Impact de l'entreprise sur la société et risques/opportunités de durabilité pour l'entreprise.","n":"ue6-115"},

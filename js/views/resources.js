@@ -30,7 +30,7 @@ export function resourcesView(ctx, params) {
       hubTile(hrefs.notes(ue), '📖', 'Fiches de cours', cat.notesFor(ue).length, 'Toutes les fiches, avec recherche'),
       hubTile(hrefs.glossary(ue), '🔤', 'Lexique', cat.glossaryFor(ue).length, 'Définitions de A à Z'),
       hubTile(hrefs.cards(ue), '🗂️', 'Mes cartes', cat.cardsFor(ue, '', state.custom).length, 'Toutes les flashcards, ajout de cartes'),
-      hubTile(hrefs.links(ue), '🔗', 'Sources officielles', cat.links.length || null, 'BOFiP, Légifrance, ANC, Ordre des experts-comptables'))));
+      hubTile(hrefs.links(ue), '🔗', 'Sources et annales', cat.links.length || null, 'Textes officiels, sujets zéro, anciens sujets'))));
   return {};
 }
 

@@ -1,6 +1,6 @@
 // Sources officielles et ressources externes (liste maintenue dans data/links.json).
 import { h } from '../ui/dom.js';
-import { ueChips, emptyBox } from '../ui/components.js';
+import { ueChips, emptyBox, notice } from '../ui/components.js';
 import { hrefs } from '../ui/router.js';
 
 export function linksView(ctx, params) {
@@ -11,9 +11,10 @@ export function linksView(ctx, params) {
   items.forEach((l) => { (groups[l.cat || 'Autres'] = groups[l.cat || 'Autres'] || []).push(l); });
 
   ctx.render(h('div', null,
-    h('h1', { class: 'page-title' }, 'Sources officielles'),
-    h('p', { class: 'muted' }, 'Textes et sites de référence pour vérifier une règle. Ces liens ouvrent des sites externes.'),
+    h('h1', { class: 'page-title' }, 'Sources et annales'),
+    h('p', { class: 'muted' }, 'Les textes officiels, les sites pour vérifier une règle et les anciens sujets. Ces liens ouvrent des sites externes.'),
     ueChips(cat, ue, (val) => { location.hash = hrefs.links(val); }),
+    notice('✂️ Avant d\'ouvrir une annale', 'Le programme a changé pour la session 2027 : vois ce qui est à garder et ce qui est à sauter.', { href: hrefs.exams(ue) }),
     items.length
       ? Object.keys(groups).map((g) => h('div', null,
           h('h2', null, g),

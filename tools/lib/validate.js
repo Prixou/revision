@@ -61,7 +61,7 @@ export function validate(all) {
 
   checkExamsFile(all.epreuves || {}, ues, err);
   (all.links || []).forEach((l, i) => {
-    if (!isStr(l.titre) || !/^https:\/\//.test(l.url || '')) err('links.json[' + i + '] : titre ou URL https invalide');
+    if (!isStr(l.titre) || !isStr(l.cat) || !/^https:\/\//.test(l.url || '')) err('links.json[' + i + '] : titre, rubrique ou URL https invalide');
   });
   return { errors, warnings, counts };
 }
@@ -100,7 +100,9 @@ function checkExamsFile(epreuves, ues, err) {
     if (e.date && !DAY.test(e.date)) err('epreuves.json : date invalide pour l\'UE ' + k);
     ['start', 'end'].forEach((x) => { if (e[x] && !/^\d{2}:\d{2}$/.test(e[x])) err('epreuves.json : ' + x + ' invalide pour l\'UE ' + k); });
     if (typeof e.calc !== 'boolean') err('epreuves.json : calc (calculatrice autorisée) manquant pour l\'UE ' + k);
-    ['jury', 'conseils'].forEach((x) => { if (!(Array.isArray(e[x]) && e[x].length && e[x].every(isStr))) err('epreuves.json : ' + x + ' invalide pour l\'UE ' + k); });
+    const texts = (x) => Array.isArray(x) && x.length > 0 && x.every(isStr);
+    ['jury', 'conseils'].forEach((x) => { if (!texts(e[x])) err('epreuves.json : ' + x + ' invalide pour l\'UE ' + k); });
+    if (!(e.annales && texts(e.annales.garder) && texts(e.annales.sauter) && isStr(e.annales.savoir))) err('epreuves.json : annales invalides pour l\'UE ' + k);
   });
 }
 
