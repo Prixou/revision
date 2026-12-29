@@ -1,13 +1,48 @@
 // Exercices chiffrés de l'UE 4 (droit fiscal). Les barèmes et seuils sont dans rates.js.
 // La calculatrice est interdite à l'épreuve : les montants tirés au sort se calculent à la main.
 import { cap, choice, company, eur, fr, frx, num, pct, sum, table } from './kit.js';
-import { CAPITAL, ENREGISTREMENT, FONCIER, IR, IS, MECENAT, MICRO, TVA, VEHICULES, byBrackets, corporateTax, quickTax } from './rates.js';
+import { CAPITAL, ENREGISTREMENT, FONCIER, IR, IS, LABEL, MECENAT, MICRO, TVA, VEHICULES, byBrackets, corporateTax, quickTax } from './rates.js';
 
 const k = 1000;
 const pme = 'Elle remplit les conditions du taux réduit des PME (chiffre d\'affaires inférieur à 10 M€, capital libéré et détenu à 75 % au moins par des personnes physiques).';
 const YES = ['Oui', 'Non'];
 
+// Pourcentage posé à la main : 12,8 % = 10 % + 2 % + 0,8 %.
+const byHand = (x, rate) => {
+  const t = Math.round(1000 * rate);
+  const parts = [t - t % 100, t % 100 - t % 10, t % 10].filter(Boolean).map((p) => p / 1000);
+  return parts.map((p) => pct(p) + ' = ' + frx(x * p)).join(' ; ') + '. Total : **' + eur(x * rate) + '**.';
+};
+
 export default [
+  {
+    id: 'g4-main', ue: 4, ch: '2.1e', chs: ['2.3c', '3.1e'], title: 'Calculer sans calculatrice : cinq opérations courantes', level: 1,
+    make(r) {
+      const ht = 125 * r.int(16, 380), ttc = 60 * r.int(20, 900), low = 200 * r.int(10, 150), pay = 100 * r.int(40, 400), profit = IS.plafondReduit + 1000 * r.int(5, 120);
+      const year = 120 * r.int(10, 150), months = r.int(2, 11), daily = r.int(5, 60), days = r.int(20, 340), div = 500 * r.int(4, 90), over = 100 * r.int(10, 170), from = IR.tranches[1][0];
+      const sales = r.pick([400, 500, 800, 1250]) * k, share = 10 * r.int(55, 95) + r.pick([0, 3, 6]), coef = Math.ceil(share / 10) / 100;
+      const s = r.sample([
+        ['TVA à 20 % sur ' + eur(ht) + ' hors taxes.', ht * TVA.normal, 'Divise par 5 : ' + fr(ht) + ' ÷ 5 = **' + eur(ht * TVA.normal) + '**. Ou double les 10 % : ' + frx(ht / 10) + ' × 2.'],
+        ['TVA à 20 % contenue dans ' + eur(ttc) + ' toutes taxes comprises.', ttc / 6, 'La taxe vaut 20 pour 120 de prix TTC : divise par 6. ' + fr(ttc) + ' ÷ 6 = **' + eur(ttc / 6) + '**. Prendre 20 % du prix TTC serait faux.'],
+        ['TVA à 5,5 % sur ' + eur(low) + ' hors taxes.', low * 0.055, '10 % = ' + fr(low / 10) + ' ; 5 % = la moitié, ' + fr(low / 20) + ' ; 0,5 % = un dixième de ce résultat, ' + fr(low / 200) + '. Total : **' + eur(low * 0.055) + '**.'],
+        ['Acompte d\'IS égal au quart d\'un impôt de ' + eur(pay) + '.', pay / 4, 'Divise deux fois par 2 : ' + fr(pay) + ', puis ' + fr(pay / 2) + ', puis **' + eur(pay / 4) + '**.'],
+        ['IS d\'une PME au taux réduit, pour un bénéfice de ' + eur(profit) + '.', corporateTax(profit, true), 'Taux de ' + pct(IS.reduit) + ' jusqu\'à ' + fr(IS.plafondReduit) + ' : ' + byHand(IS.plafondReduit, IS.reduit) + ' Reste : ' + fr(profit) + ' − ' + fr(IS.plafondReduit) + ' = ' + fr(profit - IS.plafondReduit) + ', divisé par 4 = ' + fr((profit - IS.plafondReduit) * IS.normal) + '. IS : **' + eur(corporateTax(profit, true)) + '**.'],
+        ['Amortissement annuel de ' + eur(year) + ', pour un bien utilisé ' + months + ' mois dans l\'année.', year * months / 12, 'Un mois : ' + fr(year) + ' ÷ 12 = ' + fr(year / 12) + '. Puis ' + fr(year / 12) + ' × ' + months + ' = **' + eur(year * months / 12) + '**.'],
+        ['Amortissement annuel de ' + eur(360 * daily) + ', pour un bien utilisé ' + days + ' jours (année de 360 jours).', daily * days, 'Un jour : ' + fr(360 * daily) + ' ÷ 360 = ' + daily + '. Puis ' + daily + ' × ' + days + ' = **' + eur(daily * days) + '**.'],
+        ['Impôt au taux de ' + pct(CAPITAL.pfuIR) + ' sur ' + eur(div) + ' de dividendes.', div * CAPITAL.pfuIR, byHand(div, CAPITAL.pfuIR)],
+        ['Prélèvements sociaux de ' + pct(CAPITAL.ps) + ' sur ' + eur(div) + ' de dividendes.', div * CAPITAL.ps, byHand(div, CAPITAL.ps)],
+        ['Dividendes de ' + eur(div) + ', après l\'abattement de ' + pct(CAPITAL.abattementDividendes) + '.', div * (1 - CAPITAL.abattementDividendes), 'Il reste ' + pct(1 - CAPITAL.abattementDividendes) + ' : ' + fr(div / 10) + ' × ' + frx(10 - 10 * CAPITAL.abattementDividendes) + ' = **' + eur(div * (1 - CAPITAL.abattementDividendes)) + '**.'],
+        ['Impôt de la tranche à ' + pct(IR.tranches[1][1]) + ', pour un quotient de ' + eur(from + over) + ' (la tranche commence à ' + eur(from) + ').', over * IR.tranches[1][1], fr(from + over) + ' − ' + fr(from) + ' = ' + fr(over) + '. ' + byHand(over, IR.tranches[1][1])],
+        ['Coefficient de taxation : ' + eur(sales * share / 1000) + ' de ventes taxées sur ' + eur(sales) + ' au total.', coef, '1 % du total = ' + fr(sales / 100) + '. ' + fr(sales * share / 1000) + ' ÷ ' + fr(sales / 100) + ' = ' + frx(share / 10) + ' %, arrondi au centième supérieur : **' + frx(coef) + '**.', { unit: '', dec: 2, tol: 0.001 }],
+      ], 5);
+      return {
+        enonce: ['La calculatrice est interdite à l\'épreuve. Pose chaque opération sur une feuille et vise cinq minutes en tout.', { ol: s.map((x) => x[0]) }],
+        fields: s.map((x, i) => num('Opération ' + (i + 1), x[1], x[3])),
+        solution: [{ ol: s.map((x) => x[2]) }, { w: 'Vérifie toujours l\'ordre de grandeur : l\'erreur la plus fréquente est un zéro de trop ou de moins.' }],
+        d: LABEL,
+      };
+    },
+  },
   {
     id: 'g4-exigibilite', ue: 4, ch: '2.1b', title: 'Exigibilité de la TVA : sur quelle déclaration ?', level: 1,
     make(r) {

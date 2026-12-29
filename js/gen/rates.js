@@ -1,5 +1,7 @@
 // Paramètres fiscaux utilisés par les exercices : le seul fichier à modifier quand une loi de finances change un chiffre.
 // `label` s'affiche sous le corrigé (pastille 📅).
+export const LABEL = 'Taux et seuils en vigueur en 2026';
+
 export const TVA = { normal: 0.2 };
 
 export const IS = {
