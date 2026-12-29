@@ -1,6 +1,6 @@
 // Cas pratiques corrigés : énoncé, questions, correction à la demande, auto-évaluation.
 import { h } from '../ui/dom.js';
-import { blocks, chipRow, ueChips, datedNote, flagButton, tableNode, emptyBox, plural } from '../ui/components.js';
+import { blocks, chipRow, correction, ueChips, datedNote, flagButton, tableNode, emptyBox, plural } from '../ui/components.js';
 import { hrefs } from '../ui/router.js';
 import { today } from '../core/dates.js';
 import { track } from '../core/journal.js';
@@ -64,9 +64,9 @@ function detail(ctx, c) {
       c.questions.map((q, i) => h('div', { class: 'case-q' },
         h('div', { class: 'case-qt' }, h('strong', null, (i + 1) + '. '), q.q, q.points ? h('span', { class: 'muted' }, ' (' + plural(q.points, 'pt') + ')') : null),
         open.has(i)
-          ? h('div', { class: 'case-a' }, blocks(q.a))
+          ? correction(q)
           : h('button', { class: 'btn small', type: 'button', onclick: () => { open.add(i); draw(); } }, 'Voir la correction'))),
-      c.conseil ? h('div', { class: 'info' }, h('strong', null, '💡 Pièges et conseils'), h('div', null, c.conseil)) : null,
+      c.conseil ? h('div', { class: 'info' }, h('strong', null, '💡 Pièges et conseils'), blocks(c.conseil)) : null,
       h('div', { class: 'card-tools' }, flagButton(ctx, c.id)),
       h('h2', null, 'Bilan'),
       r ? h('p', { class: 'muted' }, 'Dernier essai : ' + (r.ok ? 'réussi' : 'à retravailler') + ' · ' + plural(r.tries, 'essai')) : null,

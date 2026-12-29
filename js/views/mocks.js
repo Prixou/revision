@@ -1,6 +1,6 @@
 // Sujets blancs au format officiel : épreuve chronométrée, puis corrigé et auto-notation avec le barème.
 import { h } from '../ui/dom.js';
-import { blocks, datedNote, emptyBox, flagButton, minutesLabel, notice, plural, tableNode, ueChips } from '../ui/components.js';
+import { blocks, correction, datedNote, emptyBox, flagButton, minutesLabel, notice, plural, tableNode, ueChips } from '../ui/components.js';
 import { hrefs } from '../ui/router.js';
 import { elapsedMs, gradeMock, markSteps, maxPoints, pauseDraft, resumeDraft, startDraft } from '../core/mock.js';
 import { track } from '../core/journal.js';
@@ -93,7 +93,7 @@ function exam(ctx, x) {
       graded ? h('details', { class: 'add' }, h('summary', null, 'Relire l\'énoncé'), h('div', { class: 'case-text' }, body(d))) : h('div', { class: 'case-text' }, body(d)),
       d.questions.map((q, j) => h('div', { class: 'case-q' },
         h('div', { class: 'case-qt' }, h('strong', null, (i + 1) + '.' + (j + 1) + ' '), q.q, h('span', { class: 'muted' }, ' (' + pts(q.points) + ')')),
-        graded ? [h('div', { class: 'case-a' }, blocks(q.a), q.bareme ? h('div', { class: 'bareme' }, h('strong', null, 'Barème'), h('ul', { class: 'syn-list' }, q.bareme.map((b) => h('li', null, b)))) : null), marker(i + '.' + j, q.points, onMark)] : null))));
+        graded ? [correction(q), marker(i + '.' + j, q.points, onMark)] : null))));
   }
 
   function body(d) { return [blocks(d.enonce), (d.tables || []).map(tableNode)]; }

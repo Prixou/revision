@@ -105,6 +105,14 @@ function questionAnswer({ head, lines }) {
   });
 }
 
+// « ? points | chapitre | question » dans un sujet, « ? points | question » dans un cas ; puis la réponse et le barème.
+function question({ head, lines }, withChapter) {
+  const [points, ...rest] = parts(head);
+  const ch = withChapter ? rest.shift() : null;
+  const [bareme, answer] = take(lines, '*');
+  return { q: rest.join(' | ').replace(NUMBER, ''), points: Number(points.replace(',', '.')), ...(ch && { ch }), a: parseBlocks(answer), ...(bareme.length && { bareme }) };
+}
+
 function exam({ head, lines }) {
   const [title, minutes, d] = parts(head);
   const [top, rest] = lead(lines, '#');
@@ -116,13 +124,21 @@ function exam({ head, lines }) {
       const [enonce, qs] = lead(s.lines, '?');
       return {
         title: s.head.replace(/^Dossier \d+ — /, '').replace(/ \(\d+(?:,\d+)? points?\)$/, ''), enonce: parseBlocks(enonce),
-        questions: sections(qs, '?').map((q) => {
-          const [points, ch, ...text] = parts(q.head);
-          const [bareme, answer] = take(q.lines, '*');
-          return { q: text.join(' | ').replace(NUMBER, ''), points: Number(points.replace(',', '.')), ch, a: parseBlocks(answer), ...(bareme.length && { bareme }) };
-        }),
+        questions: sections(qs, '?').map((q) => question(q, true)),
       };
     }),
+  };
+}
+
+function practice({ head, lines }) {
+  const [title, level, minutes, chapters, d] = parts(head);
+  const [ch, ...chs] = chapters.split(' ');
+  const [top, qs] = lead(lines, '?');
+  const [theme, l1] = take(top, 't');
+  const [conseil, enonce] = take(l1, 'c');
+  return {
+    ch, ...(chs.length && { chs }), title, level: Number(level), minutes: Number(minutes), theme: theme.join(' '), ...(d && { d }),
+    enonce: parseBlocks(enonce), questions: sections(qs, '?').map((q) => question(q, false)), ...(conseil.length && { conseil: conseil.join(' ') }),
   };
 }
 
@@ -132,5 +148,6 @@ export function parseContent(kind, text) {
   if (kind === 'qcm') return sections(lines, '@').flatMap(quiz);
   if (kind === 'cards' || kind === 'notes') return sections(lines, '@').flatMap(questionAnswer);
   if (kind === 'exams') return sections(lines, '@@').map(exam);
+  if (kind === 'cases') return sections(lines, '@@').map(practice);
   throw new Error('Pas de format texte pour « ' + kind + ' » : utilise un fichier JSON.');
 }

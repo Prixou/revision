@@ -32,6 +32,14 @@ test('sujets : dossiers, questions, barème', () => {
   assert.deepEqual(e.dossiers[0].questions[0], { q: 'Qui | quoi ?', points: 1.5, ch: '2.1', a: ['Réponse.'], bareme: ['1 pt : règle'] });
 });
 
+test('cas pratiques : chapitres, thème, questions sans chapitre', () => {
+  const [c] = parseContent('cases', '@@ Cas | 2 | 40 | 2.1 3.1b | Règle 2026\nt Thème\nc Relis.\nFaits.\n? 4 | Que faire ?\nCeci.\n* 4 pt : règle');
+  assert.deepEqual(c, {
+    ch: '2.1', chs: ['3.1b'], title: 'Cas', level: 2, minutes: 40, theme: 'Thème', d: 'Règle 2026', enonce: ['Faits.'],
+    questions: [{ q: 'Que faire ?', points: 4, a: ['Ceci.'], bareme: ['4 pt : règle'] }], conseil: 'Relis.',
+  });
+});
+
 test('texte simple : un titre de tableau sépare deux tableaux qui se suivent', () => {
   const blocks = parseBlocks(['| A | B |', '| 1 | 2 |', '^ Second', '|# C | D | E |', '| 3 | 4 | 5 |']);
   assert.equal(blocks.length, 2);

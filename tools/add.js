@@ -1,6 +1,6 @@
 // Ajoute de nouveaux éléments à une collection ; les ids manquants sont attribués automatiquement.
 //   node tools/add.js <ue> <lessons|notes|cards|qcm|cases|exams|synth|glossary> nouveaux.json [--dry] [--skip-duplicates]
-// Les cours, fiches, cartes, QCM et sujets peuvent aussi s'écrire en texte simple (fichier .txt, voir tools/lib/markup.js).
+// Les cours, fiches, cartes, QCM, cas et sujets peuvent aussi s'écrire en texte simple (fichier .txt, voir tools/lib/markup.js).
 // Un cours remplace celui du même chapitre s'il existe déjà.
 import fs from 'node:fs';
 import { COLLECTIONS, loadAll, readJson, saveCollection } from './lib/io.js';

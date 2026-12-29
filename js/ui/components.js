@@ -122,6 +122,12 @@ export function blocks(list) {
   });
 }
 
+// Correction d'une question de cas ou de sujet blanc, suivie de son barème s'il existe.
+export function correction(q) {
+  return h('div', { class: 'case-a' }, blocks(q.a),
+    q.bareme ? h('div', { class: 'bareme' }, h('strong', null, 'Barème'), h('ul', { class: 'syn-list' }, q.bareme.map((b) => h('li', null, b)))) : null);
+}
+
 export function emptyBox(text) { return h('div', { class: 'card-empty' }, text); }
 
 // Encadré d'information cliquable ou non.
