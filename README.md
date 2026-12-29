@@ -1,103 +1,153 @@
 # Révision DCG
 
-Application de révision pour les 6 UE du DCG à repasser, **pensée d'abord pour le téléphone**, alignée sur
-le **programme réformé** (arrêté du 4 août 2025 : enseigné depuis la rentrée 2026, première session d'examen en 2027).
+Application de révision pour 6 UE du DCG (2, 4, 6, 7, 10 et 11), **pensée d'abord pour le téléphone**. Elle suit le
+**programme réformé** (arrêté du 4 août 2025, première session d'examen en 2027), chapitre par chapitre.
 
-Aucune installation ni compte : site statique (HTML, CSS, JavaScript natif, aucune dépendance). La progression est enregistrée
-dans le navigateur (`localStorage`) et l'app fonctionne hors ligne une fois ouverte.
+Site statique en HTML, CSS et JavaScript natif : ni compte, ni installation, ni dépendance, ni étape de compilation. La progression
+reste dans le navigateur (`localStorage`). Une fois ouverte, l'application fonctionne hors ligne.
+
+Adresse : <https://prixou.github.io/revision/> (GitHub Pages, branche `main`). Sur le téléphone, « Ajouter à l'écran d'accueil ».
 
 <!-- stats:start -->
-| UE | Matière | Flashcards | Fiches de cours | QCM | Cas pratiques | Synthèses | Lexique |
-|----|---------|-----------:|----------------:|----:|--------------:|----------:|--------:|
-| 2 | Droit des affaires | 419 | 107 | 83 | 6 | 10 | 79 |
-| 4 | Droit fiscal | 389 | 85 | 84 | 9 | 10 | 80 |
-| 6 | Finance d'entreprise | 375 | 86 | 86 | 6 | 10 | 80 |
-| 7 | Management des organisations | 374 | 105 | 81 | 9 | 10 | 79 |
-| 10 | Comptabilité approfondie | 394 | 88 | 68 | 5 | 7 | 69 |
-| 11 | Contrôle de gestion | 341 | 96 | 95 | 9 | 10 | 80 |
-| | **Total** | **2292** | **567** | **497** | **44** | **57** | **467** |
+| UE | Matière | Chapitres | Cours | Fiches | Flashcards | QCM | Exercices | Cas | Sujets blancs | Synthèses | Lexique |
+|----|---------|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | Droit des affaires | 22 | 22 | 107 | 460 | 127 | 6 | 6 | 3 | 9 | 79 |
+| 4 | Droit fiscal | 26 | 26 | 85 | 434 | 146 | 22 | 9 | 2 | 10 | 80 |
+| 6 | Finance d'entreprise | 24 | 24 | 86 | 423 | 139 | 32 | 6 | 2 | 10 | 80 |
+| 7 | Management des organisations | 23 | 23 | 110 | 505 | 149 | 0 | 9 | 3 | 12 | 79 |
+| 10 | Comptabilité approfondie | 28 | 28 | 88 | 498 | 173 | 26 | 5 | 2 | 7 | 69 |
+| 11 | Contrôle de gestion | 26 | 26 | 96 | 418 | 155 | 38 | 9 | 2 | 10 | 80 |
+| | **Total** | **149** | **149** | **572** | **2738** | **889** | **124** | **44** | **14** | **58** | **467** |
 
-Types de flashcards : 1479 questions, 309 à trous, 300 calculs, 98 écritures et méthodes, 106 formules.
+Types de flashcards : 1844 questions, 316 à trous, 316 calculs, 117 écritures et méthodes, 145 formules.
 <!-- stats:end -->
 
-## Utiliser sur téléphone
+## Ce que fait l'application
 
-Le site est publié avec GitHub Pages (`https://prixou.github.io/revision/`). Sur le téléphone : « Ajouter à l'écran d'accueil »
-(iPhone : Partager → Sur l'écran d'accueil ; Android : menu ⋮ → Installer l'application).
-
-## Fonctionnalités
-
-- **Flashcards** à répétition espacée (boîtes de Leitner : J+1, 3, 7, 14, 30, 60). Touche la carte pour voir la réponse, puis note-toi
-  avec les boutons ou **glisse** la carte (droite = je savais, gauche = à revoir). 20 nouvelles cartes par jour au plus.
-  Filtres par UE et par type (questions, à trous, calculs, écritures, formules), mode **cartes difficiles**.
-- **QCM** avec explication, ordre des choix mélangé ; **examen blanc** (20 questions, 30 min, note /20 et détail par UE) ;
-  mode **Mes erreurs**.
-- **Ressources** : fiches de cours, synthèses et tableaux comparatifs, cas pratiques corrigés, formulaire, lexique,
-  recherche globale, sources officielles, épreuves et planning (date d'épreuve, compte à rebours, rythme conseillé).
-- **Pastille 📅** : toute règle chiffrée qui dépend d'une année ou d'un texte de loi indique sa date de référence.
-- **Mes cartes** : ajout de tes propres cartes, export/import JSON de la sauvegarde.
+- **Ma séance** : la liste du jour, dans l'ordre où la faire. Elle vient d'un plan calé sur les dates officielles des épreuves, en trois
+  phases (apprentissage, consolidation, dernière ligne droite). Le plan se recalcule chaque jour : un retard est réparti tout seul.
+- **Cours** : un cours rédigé par chapitre du programme, avec ce qu'il faut retenir, les pièges, les cartes, les QCM et les exercices liés.
+- **Cartes** à répétition espacée (algorithme FSRS-5) : chaque carte revient juste avant l'oubli.
+- **S'entraîner** : QCM, exercices chiffrés à valeurs changeantes corrigés pas à pas, cas pratiques, sujets blancs chronométrés avec barème.
+- **Suivi** : indice de préparation par UE, courbes, points faibles, calendrier d'activité.
+- **Ressources** : synthèses, formulaire, lexique, recherche, format des épreuves, tri des anciennes annales, textes officiels.
+- **Pastille 📅** : toute règle qui dépend d'une année ou d'un texte affiche sa date.
 
 ## Organisation du code
 
 ```
-index.html, sw.js, manifest.webmanifest   enveloppe PWA (service worker : réseau d'abord, cache en secours)
-css/style.css                             styles (mobile d'abord)
-js/main.js                                démarrage : chargement du contenu, routage, clavier
-js/config.js                              constantes (intervalles, tailles de session…)
-js/core/                                  logique pure, sans DOM, testée : srs, quiz, catalog, store, cloze, dates, planning…
-js/ui/                                    briques d'interface : dom (h), composants, routeur
-js/views/                                 une vue par écran (accueil, review, quiz, listes, synthèses, cas, épreuves…)
-data/                                     tout le contenu, en JSON (voir ci-dessous)
-tools/                                    outils Node sans dépendance : check, build, patch, add, stats
-tests/                                    tests unitaires (`node --test`)
+index.html, sw.js, manifest.webmanifest   enveloppe de l'application (service worker : réseau d'abord, cache en secours)
+css/style.css                             styles, mobile d'abord, thème clair et sombre
+js/main.js                                démarrage : chargement du contenu, routes, clavier
+js/config.js                              constantes et réglages par défaut
+js/core/                                  logique pure, sans DOM, testée
+  catalog  contenu indexé par UE et par chapitre        fsrs, srs   mémoire et file de révision
+  plan     plan jusqu'aux épreuves                       session     séance du jour, conseils
+  mastery  maîtrise et indice de préparation             journal     activité par jour
+  quiz, mock  QCM et sujets blancs                       store       état, migrations, sauvegarde
+js/gen/                                   exercices chiffrés : un générateur par type de calcul
+  rates.js                                TOUS les taux et barèmes fiscaux utilisés par les exercices
+js/ui/                                    briques d'interface : dom (h), composants, graphiques, routeur
+js/views/                                 une vue par écran
+data/                                     tout le contenu, en JSON
+tools/                                    outils Node, sans dépendance
+tests/                                    tests unitaires (node --test) et parcours complet dans un navigateur (tests/e2e)
 ```
+
+Principes : `js/core` ne touche jamais à la page ; une vue est une fonction `view(ctx, params)` ; tout nœud se crée avec `h()`, donc aucun
+texte n'est injecté en HTML ; toute la typographie française passe par `typo()`.
 
 ## Le contenu (`data/`)
 
 ```
-data/meta.json              UE, noms courts, date de vérification
-data/epreuves.json          format de chaque épreuve (durée, coefficient, conseils)
-data/links.json             sources officielles
-data/ue<N>/notes.json       fiches de cours      { id, ue, q, a, d? }
-data/ue<N>/cards.json       flashcards           { id, ue, q, a, n?, d?, kind? }   (kind : calc | ecr | formule | cloze)
-data/ue<N>/qcm.json        QCM                  { id, ue, q, choices[], answer, expl, d? }
-data/ue<N>/cases.json       cas pratiques        { id, ue, title, level 1-3, minutes, theme, enonce, tables?, questions[{q,a,points?}], conseil?, d? }
-data/ue<N>/synth.json       synthèses            { id, ue, title, summary?, sections[{h,items[]}], tables?[{caption,header[],rows[][]}], notes?[], d? }
-data/ue<N>/glossary.json    lexique              { id, ue, term, def, d?, n? }
-data/manifest.json          généré par `node tools/build.js` (liste des fichiers + version)
+meta.json           UE, noms courts, date de vérification
+programme.json      chapitres officiels : compétences, notions, limites
+epreuves.json       date, horaire, format, conseils du jury, tri des annales
+links.json          textes officiels et sites utiles
+ue<N>/lessons.json  cours              { id, ue, ch, minutes, blocks[], retenir[], pieges[], d? }
+ue<N>/notes.json    fiches             { id, ue, ch, q, a, d? }
+ue<N>/cards.json    flashcards         { id, ue, ch ou n, q, a, kind?, d? }      kind : calc, ecr, formule, cloze (texte à trous dans t)
+ue<N>/qcm.json      QCM                { id, ue, ch, q, choices[], answer, expl, d? }
+ue<N>/cases.json    cas pratiques      { id, ue, ch, chs?, level 1-3, minutes, title, theme, enonce, tables?, questions[{ q, a, points }], conseil }
+ue<N>/exams.json    sujets blancs      { id, ue, title, minutes, intro?, conseil?, dossiers[{ title, enonce, questions[{ q, points, ch, a, bareme[] }] }] }
+ue<N>/synth.json    synthèses          { id, ue, ch?, title, summary, sections[{ h, items[] }], tables?, notes? }
+ue<N>/glossary.json lexique            { id, ue, term, def, d?, n? }
+manifest.json       généré par tools/build.js : fichiers à charger et version
 ```
 
-Règles :
+- **Un identifiant ne change jamais et n'est jamais réutilisé** : la progression y est rattachée.
+- `ch` : chapitre du programme ; `chs` : autres chapitres couverts par un cas ; `n` : fiche liée (la carte hérite de son chapitre).
+- `d` : date ou texte de la règle, affiché avec la pastille 📅. `hp: 1` : hors du nouveau programme, consultable mais jamais proposé en révision.
+- `blocks`, `enonce` et `a` acceptent du texte ou une liste de blocs : texte simple (paragraphe), `{h}` titre, `{ul}` et `{ol}` listes,
+  `{t}` tableau, `{x}` exemple, `{w}` attention, `{f}` formule, `{e}` écriture comptable. Seul le `**gras**` est mis en forme.
+- Un élément par ligne : les différences restent lisibles. Passe par les outils plutôt que d'éditer les JSON à la main.
 
-- **Les ids sont explicites et ne changent jamais** : la progression de chaque utilisateur y est rattachée. On peut corriger
-  le texte d'une carte ; pour la supprimer, on la supprime, mais on ne réutilise jamais un id.
-- Une carte à trous s'écrit `{ "kind": "cloze", "t": "Le SR = {{charges fixes}} ÷ taux de MCV" }` (q et a sont dérivés).
-- `d` (facultatif) : règle datée — année ou texte de loi auquel le chiffre s'applique (affichée en pastille 📅).
-- `n` renvoie à l'id d'une fiche de cours (peut être d'une autre UE).
-- Un élément par ligne dans les JSON (diffs lisibles) : utiliser les outils ci-dessous plutôt que d'éditer à la main.
-
-## Outils
+## Ajouter ou corriger du contenu
 
 ```bash
-node tools/check.js            # valide le contenu (schémas, ids, liens, réponses de QCM) et le manifeste
-node tools/build.js            # régénère data/manifest.json (à relancer après toute modification de data/ ou de js/, css/)
-node tools/add.js 4 qcm nouveaux.json     # ajoute des éléments (ids attribués automatiquement)
-node tools/patch.js corrections.json      # corrige des éléments existants par id
-node tools/stats.js --readme   # met à jour le tableau de ce README
-npm test                       # tests unitaires (node --test)
-npm run serve                  # serveur local sur http://localhost:8000
+node tools/add.js 4 lessons cours.txt     # ajoute (identifiants automatiques) ; un cours remplace celui du même chapitre
+node tools/patch.js corrections.json      # corrige des éléments existants, par identifiant
+node tools/build.js                       # régénère data/manifest.json : à lancer après TOUTE modification de data/, js/ ou css/
+node tools/check.js                       # contrôle schémas, liens, barèmes, manifeste ; --warnings pour les remarques
+npm test                                  # tests unitaires (contenu, plan, mémoire, 200 tirages par exercice)
+npm run serve                             # http://localhost:8000
+node tools/stats.js --readme              # met à jour le tableau ci-dessus
 ```
 
-Le workflow GitHub `ci.yml` exécute `check` et les tests à chaque push.
+Les cours, fiches, cartes, QCM et sujets s'écrivent en **texte simple** (`--dry` pour simuler, `--skip-duplicates` pour ignorer les doublons,
+`//` pour une ligne ignorée).
 
-## Contenu et dates
+```
+@ 2.1b | 35 | règle datée ?          cours : chapitre | minutes | date de la règle
+## Titre                             titre de partie
+Une ligne = un paragraphe.
+- élément        1. étape            listes
+^ Titre du tableau                   puis | a | b | ; la première ligne est l'en-tête ; |# en-tête de tableau chiffré ; |= ligne de total
+> exemple        ! attention         encadrés
+= formule                            formule mise en valeur
+€ Titre de l'écriture                puis € compte | libellé | débit | crédit
++ à retenir      ? piège             fin du cours
 
-Le contenu a été vérifié par recherche en octobre 2026 sur les sources officielles (BOFiP-Impôts, Légifrance, ANC, Ordre des
-experts-comptables) : seuils et taux de l'IS, de la TVA, des régimes micro, barème de l'IR, PFU 2026, seuils de commissaire
-aux comptes, facturation électronique, plan comptable 2025 (règlement ANC 2022-06), loi de simplification de mai 2026 (bail
-commercial), CSRD après Omnibus, AI Act…
+@ 2.1b                               QCM : chapitre, puis pour chaque question
+q Question ?
+* bonne réponse
+- mauvaise réponse
+> explication
+d règle datée
 
-Il a été rédigé **sans tes cours** : confronte-le à ton programme et à ton enseignant. Les points signalés « à vérifier » le sont
-parce qu'une source officielle n'a pas pu être consultée directement.
+@ 2.1b | ue4-012                     cartes : chapitre | fiche liée (facultative)
+Question ? => Réponse ~~ règle datée
+calc: Question chiffrée ? => Réponse     (aussi ecr: et formule:)
+Une phrase avec un {{trou}}.
 
-Les ressources ajoutées en dernier (cas pratiques, synthèses, glossaire, cartes et QCM complémentaires) ont eu une vérification plus légère : relecture indépendante, recalcul des montants et contrôle contre le contenu déjà vérifié, avec au plus quelques recherches officielles par UE. Recoupe-les avec ton cours avant de t'y fier pour un chiffre ou un seuil.
+@@ Titre du sujet | 180              sujet blanc : titre | minutes
+c Conseil                            puis les lignes d'introduction
+# Dossier 1 — Titre (8 points)       puis les documents
+? 1,5 | 2.2a | Question              points | chapitre | question, puis la réponse
+* 0,5 pt : critère du barème         le total du barème doit faire les points de la question
+```
+
+Deux tableaux qui se suivent doivent être séparés par un texte, un titre `^` ou un en-tête `|#`.
+
+### Ajouter un exercice chiffré
+
+Dans `js/gen/ue<N>*.js`, un exercice est un objet `{ id, ue, ch, title, level, make(r) }`. `make` tire ses valeurs avec `r` et renvoie
+`{ enonce, fields, solution }`. Les aides (tirage, arrondis, tableaux) sont dans `js/gen/kit.js`. Les tests en vérifient 200 tirages.
+
+### Nouvelle loi de finances
+
+1. Mets à jour `js/gen/rates.js` : tous les exercices suivent.
+2. Cherche l'ancienne année dans les champs `d` : `grep -n '"d":"[^"]*2026' data/ue4/*.json`.
+3. Corrige les cours et les fiches avec `patch.js`, puis lance `build`, `check` et les tests.
+
+### Nouvelle session d'examen
+
+Les dates, les horaires et les inscriptions sont dans `data/epreuves.json`. Le plan et l'export vers l'agenda en découlent.
+
+## Sources et vérification
+
+Le contenu suit le programme officiel, le guide pédagogique du DCG (juillet 2026), les sujets zéro et les rapports de jury. Les règles ont été
+contrôlées sur le BOFiP, le plan comptable de l'Autorité des normes comptables et des publications juridiques récentes. Légifrance n'a pas pu
+être consulté directement : les articles de loi ont été recoupés par d'autres sources. Chaque UE a été relue par un relecteur indépendant,
+qui a refait les calculs, puis corrigée. Une erreur reste possible : le bouton « Signaler une erreur » garde ta remarque dans les réglages.
+Tes cours et ton enseignant ont le dernier mot.
