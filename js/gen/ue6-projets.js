@@ -75,18 +75,18 @@ export default [
     make(r) {
       const n = r.pick([4, 5]), dap = r.int(20, 60) * 1000, I = n * dap, CA = Math.round(I * r.int(130, 190) / 100 / 1000) * 1000;
       const tv = r.int(35, 50) / 100, CV = CA * tv, CF = Math.round(CA * r.int(12, 20) / 100 / 1000) * 1000, days = r.pick([30, 36, 45, 60]);
-      const bfr = CA * days / 360, res = CA - CV - CF - dap, caf = res * (1 - IS) + dap, vr = r.int(2, 10) * 1000, vrn = vr * (1 - IS);
+      const bfr = CA * days / 360, res = CA - CV - CF - dap, caf = res * (1 - IS) + dap, vrn = r.int(2, 8) * 1000;
       return {
         enonce: [
           cap(company(r)) + ' étudie un investissement de ' + eur(I) + ', amorti en linéaire sur ' + n + ' ans. Prévisions, identiques chaque année :',
-          { ul: ['chiffre d\'affaires : ' + eur(CA) + ' ;', 'charges variables : ' + pct(tv) + ' du chiffre d\'affaires ;', 'charges fixes hors amortissements : ' + eur(CF) + ' ;', 'BFR d\'exploitation : ' + days + ' jours de chiffre d\'affaires HT (année de 360 jours), engagé dès le départ et récupéré à la fin ;', 'revente du matériel à la fin de l\'année ' + n + ' : ' + eur(vr) + ' ;', 'impôt sur les sociétés : 25 %.'] },
+          { ul: ['chiffre d\'affaires : ' + eur(CA) + ' ;', 'charges variables : ' + pct(tv) + ' du chiffre d\'affaires ;', 'charges fixes hors amortissements : ' + eur(CF) + ' ;', 'BFR d\'exploitation : ' + days + ' jours de chiffre d\'affaires HT (année de 360 jours), engagé dès le départ et récupéré à la fin ;', 'valeur résiduelle du matériel à la fin de l\'année ' + n + ', nette d\'impôt : ' + eur(vrn) + ' ;', 'impôt sur les sociétés : 25 %.'] },
         ],
         fields: [num('Capacité d\'autofinancement annuelle', caf), num('Décaissement initial (en valeur positive)', I + bfr), num('Flux net d\'une année intermédiaire', caf), num('Flux net de la dernière année', caf + bfr + vrn)],
         solution: [
           table(['Résultat du projet', 'Montant'], [['Chiffre d\'affaires', CA], ['Charges variables', -CV], ['Charges fixes hors amortissements', -CF], ['Dotation (' + fr(I) + ' / ' + n + ')', -dap], ['Résultat avant impôt', res], ['Impôt à 25 %', -res * IS], ['Résultat net', res * (1 - IS)], ['+ Dotation', dap]], { foot: ['CAF annuelle', caf] }),
           'BFR : ' + fr(CA) + ' × ' + days + ' / 360 = ' + eur(bfr) + '. Le décaissement initial réunit le matériel et le BFR : **' + eur(I + bfr) + '**.',
           'Années intermédiaires : le chiffre d\'affaires ne varie pas, donc le BFR non plus : flux = CAF = **' + eur(caf) + '**.',
-          'Dernière année : CAF + BFR récupéré + prix de cession net d\'impôt. La VNC est nulle, la plus-value est donc le prix : ' + fr(vr) + ' × 75 % = ' + eur(vrn) + '. Flux : ' + fr(caf) + ' + ' + fr(bfr) + ' + ' + fr(vrn) + ' = **' + eur(caf + bfr + vrn) + '**.',
+          'Dernière année : CAF + BFR récupéré + valeur résiduelle. Elle est donnée nette d\'impôt : on ne la taxe pas une seconde fois. Flux : ' + fr(caf) + ' + ' + fr(bfr) + ' + ' + fr(vrn) + ' = **' + eur(caf + bfr + vrn) + '**.',
           { w: 'Les frais financiers n\'entrent jamais dans les flux du projet : le coût du financement est déjà dans le taux d\'actualisation.' },
         ],
       };
@@ -154,7 +154,7 @@ export default [
   {
     id: 'g6-carbone', ue: 6, ch: '2.4', title: 'Intégrer la transition écologique dans une VAN', level: 2,
     make(r) {
-      const n = r.int(5, 8), k = r.int(6, 10) / 100, c = annuity(k, n), I = r.int(12, 40) * 10000, sub = Math.round(I * r.pick([10, 15, 20, 25]) / 100), t = r.int(20, 90), price = r.pick([60, 80, 100, 120]), eco = t * price;
+      const n = r.int(5, 8), k = r.int(6, 10) / 100, c = roundTo(annuity(k, n), 4), I = r.int(12, 40) * 10000, sub = Math.round(I * r.pick([10, 15, 20, 25]) / 100), t = r.int(20, 90), price = r.pick([60, 80, 100, 120]), eco = t * price;
       const F = Math.round((I * r.int(92, 104) / 100 - eco * c / 2) / c / 100) * 100, van0 = F * c - I, van1 = (F + eco) * c - (I - sub);
       return {
         enonce: [cap(company(r)) + ' étudie un procédé moins polluant.', { ul: ['Investissement : ' + eur(I) + ' ; durée : ' + n + ' ans ; coût du capital : ' + pct(k) + '.', 'Flux net annuel, sans tenir compte du carbone ni des aides : ' + eur(F) + '.', 'Émissions évitées : ' + t + ' tonnes de CO₂ par an. Prix retenu par l\'entreprise : ' + eur(price) + ' la tonne.', 'Subvention d\'une agence publique : ' + eur(sub) + ', versée au départ.'] }, 'Coefficient d\'actualisation de ' + n + ' flux annuels : ' + frx(c, 4) + '. L\'effet d\'impôt est ignoré.'],
@@ -323,7 +323,7 @@ export default [
       const cp = N * c, v = cp * annuity(m, n) + N * (1 + m) ** -n;
       return {
         enonce: ['Une obligation de valeur nominale ' + eur(N) + ' verse un coupon annuel de ' + pct(c) + ' et sera remboursée à sa valeur nominale dans ' + n + ' ans. Le dernier coupon vient d\'être payé. Le marché exige aujourd\'hui ' + pct(m) + ' pour ce type de titre.'],
-        fields: [num('Coupon annuel', cp, { dec: 2 }), num('Valeur théorique de l\'obligation', v, { dec: 2, tol: 0.6 }), choice('Si les taux du marché augmentent encore, le cours', ['baisse', 'augmente', 'ne change pas'], 0)],
+        fields: [num('Coupon annuel', cp, { dec: 2 }), num('Valeur théorique de l\'obligation', v, { dec: 2, tol: 0.6 }), choice('Si les taux du marché augmentent ensuite, le cours', ['baisse', 'augmente', 'ne change pas'], 0)],
         solution: [
           'Coupon : ' + fr(N) + ' × ' + pct(c) + ' = **' + eur(cp, 2) + '**.',
           'La valeur est la somme actualisée des flux au taux du marché : ' + fr(cp, 2) + ' × [1 − ' + frx(1 + m, 4) + '^−' + n + '] / ' + frx(m, 4) + ' + ' + fr(N) + ' × ' + frx(1 + m, 4) + '^−' + n + ' = **' + eur(v, 2) + '**.',

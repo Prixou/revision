@@ -3,6 +3,21 @@ import { cap, choice, company, eur, fr, frx, num, pct, signed, table, unit } fro
 
 const IS = 0.25;
 
+// Phrase de conclusion d'un tableau des emplois et des ressources, selon le signe des trois variations.
+function cashComment(frng, bfr, cash) {
+  if (cash === 0) return 'La trésorerie ne change pas.';
+  if (cash < 0) return 'La trésorerie baisse : ' + (frng >= 0 ? 'le besoin en fonds de roulement augmente plus que le fonds de roulement.' : 'les ressources durables n\'ont pas couvert les emplois durables' + (bfr > 0 ? ', et le besoin en fonds de roulement a augmenté.' : '.'));
+  if (frng < 0) return 'La trésorerie progresse seulement parce que le besoin en fonds de roulement diminue : les ressources durables n\'ont pas couvert les emplois durables.';
+  return 'La trésorerie progresse : les ressources durables couvrent les emplois durables' + (bfr > 0 ? ' et la hausse du besoin en fonds de roulement.' : ', et le besoin en fonds de roulement n\'augmente pas.');
+}
+
+// Phrase de conclusion d'un bilan fonctionnel, selon le signe du FRNG, du BFR et de la trésorerie nette.
+function balanceComment(frng, bfr, cash) {
+  if (bfr < 0) return 'Le BFR est négatif : c\'est une ressource. ' + (cash >= 0 ? 'La trésorerie n\'est pas en danger.' : 'Mais le FRNG est négatif : les ressources stables ne paient pas les emplois stables, et l\'entreprise dépend de ses concours bancaires.');
+  if (cash === 0) return 'Le FRNG finance exactement le BFR : la trésorerie est nulle.';
+  return cash < 0 ? 'Le FRNG ne couvre pas tout le BFR : l\'entreprise dépend de ses concours bancaires.' : 'Le FRNG finance tout le BFR et laisse une trésorerie positive.';
+}
+
 export default [
   {
     id: 'g6-sig', ue: 6, ch: '1.2a', title: 'Soldes intermédiaires de gestion', level: 2,
@@ -138,7 +153,7 @@ export default [
           'BFRE = stocks + clients − fournisseurs − dettes fiscales et sociales = **' + eur(bfre) + '**.',
           'BFRHE = autres créances − fournisseurs d\'immobilisations = **' + eur(bfrhe) + '**.',
           'Trésorerie nette = FRNG − BFR = ' + fr(frng) + ' − ' + fr(bfre + bfrhe) + ' = **' + eur(tn2) + '**. Contrôle : disponibilités − concours bancaires = ' + fr(dispo) + ' − ' + fr(cb) + '.',
-          tn2 < 0 ? 'Le FRNG ne couvre pas tout le BFR : l\'entreprise dépend de ses concours bancaires.' : 'Le FRNG finance tout le BFR et laisse une trésorerie positive.',
+          balanceComment(frng, bfre + bfrhe, tn2),
         ],
       };
     },
@@ -166,7 +181,7 @@ export default [
           table(['Poste', 'Besoin', 'Dégagement'], [move('Stocks', v.st, true), move('Créances clients', v.cl, true), move('Fournisseurs', v.fo, false), move('Dettes fiscales et sociales', v.fs, false), move('Créances hors exploitation', v.he, true), move('Dettes hors exploitation', v.dh, false), move('Disponibilités', d1 - d0, true), move('Découverts bancaires', c1 - c0, false)]),
           'BFR d\'exploitation : **' + signed(dE) + ' €**. BFR hors exploitation : **' + signed(dH) + ' €**. Trésorerie nette : (' + fr(d1) + ' − ' + fr(c1) + ') − (' + fr(d0) + ' − ' + fr(c0) + ') = **' + eur(dT) + '**.',
           'Contrôle : ' + fr(dF) + ' − (' + fr(dE + dH) + ') = ' + fr(dT) + '.',
-          dT < 0 ? 'La trésorerie baisse : ' + (dF < 0 ? 'les ressources durables n\'ont pas couvert les emplois durables' + (dE + dH > 0 ? ', et le besoin en fonds de roulement a augmenté.' : '.') : 'le fonds de roulement augmente, mais moins vite que le besoin de l\'exploitation.') : 'La trésorerie progresse : les ressources durables couvrent les emplois et la hausse du besoin.',
+          cashComment(dF, dE + dH, dT),
           { w: 'Besoin : un actif augmente ou une dette diminue. Dégagement : un actif diminue ou une dette augmente.' },
         ],
       };
@@ -185,7 +200,7 @@ export default [
           'Flux d\'activité = CAF − variation du BFR lié à l\'activité = ' + fr(caf) + ' − (' + fr(dA) + ') = **' + eur(A) + '**.',
           'Flux d\'investissement = ' + fr(ces) + ' − ' + fr(inv) + ' = ' + eur(B) + '. Après investissements : ' + fr(A) + ' + (' + fr(B) + ') = **' + eur(free) + '**.',
           'Flux de financement = ' + fr(emp) + ' − ' + fr(rem) + ' − ' + fr(div) + ' = ' + eur(C) + '. Variation de trésorerie : **' + eur(free + C) + '**.',
-          dE > 0.25 * ebe ? 'Attention : le besoin en fonds de roulement absorbe ' + pct(dE / ebe, 0) + ' de l\'EBE. L\'activité est rentable, mais l\'argent n\'arrive pas en banque.' : dE < 0 ? 'Le besoin en fonds de roulement diminue : l\'exploitation encaisse plus que son EBE.' : 'Le besoin en fonds de roulement augmente modérément : l\'EBE se transforme bien en argent.',
+          dE > 0.25 * ebe ? 'Attention : le besoin en fonds de roulement absorbe ' + pct(dE / ebe, 0) + ' de l\'EBE. L\'activité est rentable, mais une partie de l\'argent reste bloquée dans les stocks et chez les clients.' : dE < 0 ? 'Le besoin en fonds de roulement diminue : l\'exploitation encaisse plus que son EBE.' : 'Le besoin en fonds de roulement augmente modérément : l\'EBE se transforme bien en argent.',
           free >= 0 ? 'L\'activité paie les investissements et laisse de quoi rembourser ou distribuer.' : 'L\'activité ne suffit pas : l\'emprunt, un apport ou la réserve de trésorerie complète.',
         ],
       };

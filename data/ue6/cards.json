@@ -383,7 +383,7 @@
   {"id":"f6-331","ue":6,"q":"Effet du retraitement de la participation des salariés ?","a":"EBE et résultat d'exploitation en baisse : elle devient une charge de personnel.","ch":"1.2a"},
   {"id":"f6-332","ue":6,"kind":"calc","q":"EBE 721, redevance de crédit-bail 60, participation 12. EBE retraité ?","a":"721 + 60 − 12 = 769.","ch":"1.2a"},
   {"id":"f6-333","ue":6,"q":"Effet du retraitement du crédit-bail sur la CAF ?","a":"Elle augmente de la part d'amortissement, qui n'est pas une dépense.","ch":"1.2b"},
-  {"id":"f6-334","ue":6,"q":"Tableau des emplois et des ressources : à quoi sert-il ?","a":"À expliquer pourquoi la trésorerie a changé entre deux bilans.","ch":"1.5a"},
+  {"id":"f6-334","ue":6,"q":"Tableau des emplois et des ressources : à quoi sert-il ?","a":"À expliquer pourquoi le fonds de roulement net global (FRNG) a changé entre deux bilans, puis à quoi cette variation a servi (besoin en fonds de roulement, trésorerie).","ch":"1.5a"},
   {"id":"f6-335","ue":6,"q":"Que contient sa première partie ?","a":"Emplois durables et ressources durables de l'année ; leur écart est la variation du FRNG.","ch":"1.5a"},
   {"id":"f6-336","ue":6,"q":"Que contient sa seconde partie ?","a":"Les variations du BFR et de la trésorerie : besoins et dégagements.","ch":"1.5a"},
   {"id":"f6-337","ue":6,"q":"Hausse d'un stock : besoin ou dégagement ?","a":"Besoin : de l'argent est bloqué.","ch":"1.5a"},
