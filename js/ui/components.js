@@ -90,7 +90,7 @@ export function tableNode(t) {
 }
 
 // Écriture comptable : lignes [compte, libellé, débit, crédit].
-export function entryNode(e) {
+function entryNode(e) {
   return h('div', { class: 'tbl-wrap' },
     e.titre ? h('div', { class: 'tbl-cap' }, e.titre) : null,
     h('div', { class: 'tbl-scroll' },

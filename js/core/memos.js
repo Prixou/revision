@@ -8,7 +8,7 @@ export function setMemo(state, key, text, day) {
 }
 
 // Élément auquel la note est rattachée ; null s'il n'existe plus dans le contenu.
-export function memoSource(cat, key) {
+function memoSource(cat, key) {
   const c = cat.chapterByKey(key);
   if (c) return { type: 'chapter', key, ue: String(c.ue), title: c.title };
   const find = (list, type) => { const x = list.find((e) => e.id === key); return x ? { type, key, ue: String(x.ue), title: x.title } : null; };

@@ -8,7 +8,7 @@ const GLOBAL_FILES = { 'meta.json': 'meta', 'programme.json': 'programme', 'epre
 // Temps moyen d'étude par élément (minutes) : sert à répartir les chapitres dans le plan de révision.
 const MINUTES = { note: 1.2, qcm: 0.7, gen: 4 };
 
-export function chapterKey(ue, id) { return ue + ':' + id; }
+function chapterKey(ue, id) { return ue + ':' + id; }
 
 // Une carte à trous est stockée sous forme de texte source (t) ; q et a en sont dérivés.
 export function normalizeCard(raw) {
@@ -18,7 +18,7 @@ export function normalizeCard(raw) {
 
 export function kindOf(c) { return c.cloze ? 'cloze' : (c.kind || ''); }
 
-export function matchesKind(c, kind) {
+function matchesKind(c, kind) {
   if (!kind) return true;
   if (kind === 'q') return !kindOf(c);
   return kindOf(c) === kind;

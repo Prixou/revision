@@ -19,5 +19,3 @@ export function clozeParts(text) {
   if (last < text.length) out.push({ text: text.slice(last) });
   return out;
 }
-
-export function countBlanks(text) { return (text.match(re()) || []).length; }

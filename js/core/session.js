@@ -16,7 +16,7 @@ export function activeUes(cat, settings) {
 }
 
 // Épreuves à venir ou passées : date officielle, remplacée par celle que l'utilisateur a saisie.
-export function examList(cat, state, settings) {
+function examList(cat, state, settings) {
   return activeUes(cat, settings).map((ue) => {
     const ep = cat.epreuves[ue] || {};
     return { ue, date: state.exams[ue] || ep.date, start: ep.start, end: ep.end };
@@ -97,7 +97,7 @@ export function todayTasks(cat, store, study) {
 }
 
 // Cas conseillé pour une UE : jamais fait, puis à retravailler ; à égalité, un chapitre déjà étudié et un niveau simple.
-export function suggestCase(cat, state, ue) {
+function suggestCase(cat, state, ue) {
   const score = (c) => {
     const r = state.cases[c.id];
     const studied = [c.ch].concat(c.chs || []).some((id) => state.chapters[c.ue + ':' + id]);
@@ -107,7 +107,7 @@ export function suggestCase(cat, state, ue) {
 }
 
 // Prochain sujet blanc d'une UE ; null quand ils sont tous faits.
-export function suggestMock(cat, state, ue) {
+function suggestMock(cat, state, ue) {
   const done = new Set(state.mocks.map((m) => m.id));
   return cat.examsFor(ue).find((x) => !done.has(x.id)) || null;
 }

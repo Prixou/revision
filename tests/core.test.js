@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { inDays, today, daysBetween, dayStr, addDays, weekday, frDay, frHour, frMonth, frSlot } from '../js/core/dates.js';
-import { clozeParts, maskCloze, revealCloze, countBlanks } from '../js/core/cloze.js';
+import { inDays, today, daysBetween, dayStr, addDays, weekday, frDay, frHour, frSlot } from '../js/core/dates.js';
+import { clozeParts, maskCloze, revealCloze } from '../js/core/cloze.js';
 import { withShuffledChoices, scoreExam, recordAnswer, isWeak, pickQuestions } from '../js/core/quiz.js';
 import { createStore, emptyState, isValidBackup, migrate } from '../js/core/store.js';
 import { memosFor, setMemo } from '../js/core/memos.js';
@@ -25,7 +25,6 @@ test('dates : jour local, décalage, écart et libellés', () => {
   assert.equal(weekday('2027-05-24'), 1);
   assert.equal(frDay('2027-06-01'), 'mardi 1er juin');
   assert.equal(frDay('2027-05-24', true), 'lun. 24 mai');
-  assert.equal(frMonth('2027-05-24'), 'mai 2027');
   assert.equal(dayStr(new Date(2026, 0, 5)), '2026-01-05');
   assert.equal(frHour('09:30'), '9 h 30');
   assert.equal(frSlot({ start: '14:00', end: '18:00' }), '14 h – 18 h');
@@ -36,7 +35,6 @@ test('cloze : masquage, révélation et découpage', () => {
   const t = 'Le SR = {{charges fixes}} ÷ taux de {{MCV}}.';
   assert.equal(maskCloze(t), 'Le SR = […] ÷ taux de […].');
   assert.equal(revealCloze(t), 'Le SR = charges fixes ÷ taux de MCV.');
-  assert.equal(countBlanks(t), 2);
   assert.deepEqual(clozeParts(t).filter((p) => p.blank).map((p) => p.blank), ['charges fixes', 'MCV']);
   assert.equal(clozeParts('sans trou').length, 1);
 });

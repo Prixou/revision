@@ -40,8 +40,6 @@ export function frDay(day, short = false) {
   return (short ? w.slice(0, 3) + '.' : w) + ' ' + d.getDate() + (d.getDate() === 1 ? 'er' : '') + ' ' + MONTHS[d.getMonth()];
 }
 
-export function frMonth(day) { const d = parseDay(day); return MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
-
 // « 09:30 » → « 9 h 30 », « 14:00 » → « 14 h »
 export function frHour(hhmm) {
   const [hh, mm] = hhmm.split(':');
