@@ -105,7 +105,7 @@ function exam({ head, lines }) {
     dossiers: sections(rest, '#').map((s) => {
       const [enonce, qs] = lead(s.lines, '?');
       return {
-        title: s.head, enonce: parseBlocks(enonce),
+        title: s.head.replace(/^Dossier \d+ — /, '').replace(/ \(\d+(?:,\d+)? points?\)$/, ''), enonce: parseBlocks(enonce),
         questions: sections(qs, '?').map((q) => {
           const [points, ch, ...text] = parts(q.head);
           const [bareme, answer] = take(q.lines, '*');

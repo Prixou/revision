@@ -41,3 +41,12 @@ export function frDay(day, short = false) {
 }
 
 export function frMonth(day) { const d = parseDay(day); return MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
+
+// « 09:30 » → « 9 h 30 », « 14:00 » → « 14 h »
+export function frHour(hhmm) {
+  const [hh, mm] = hhmm.split(':');
+  return Number(hh) + ' h' + (mm === '00' ? '' : ' ' + mm);
+}
+
+// Horaire d'une épreuve : « 9 h 30 – 12 h 30 » (vide si l'heure n'est pas connue).
+export function frSlot({ start, end }) { return start ? frHour(start) + ' – ' + frHour(end) : ''; }

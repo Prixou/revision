@@ -7,7 +7,7 @@ import { itemInfo } from '../ui/items.js';
 import { registrationNotice, suggestGen, todayTasks } from '../core/session.js';
 import { streak } from '../core/srs.js';
 import { sumDays } from '../core/journal.js';
-import { daysBetween, frDay } from '../core/dates.js';
+import { daysBetween, frDay, frHour } from '../core/dates.js';
 import { readiness } from '../core/mastery.js';
 import { PHASES } from '../core/plan.js';
 import { BACKUP_DAYS } from '../config.js';
@@ -49,7 +49,7 @@ function banner(cat, study) {
     h('div', { class: 'banner-days' }, days === 0 ? 'Jour J' : 'J-' + days),
     h('div', { class: 'banner-text' },
       h('strong', null, phase.label),
-      h('div', null, 'Première épreuve : UE ' + next.ue + ', ' + frDay(next.date) + (next.start ? ' à ' + next.start.replace(':', ' h ') : '')),
+      h('div', null, 'Première épreuve : UE ' + next.ue + ', ' + frDay(next.date) + (next.start ? ' à ' + frHour(next.start) : '')),
       h('div', { class: 'banner-tip' }, phase.tip)));
 }
 

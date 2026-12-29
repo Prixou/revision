@@ -3,7 +3,7 @@ import { h } from '../ui/dom.js';
 import { blocks, datedNote, emptyBox, minutesLabel, offProgramme, paragraphs, plural, progressBar, ueChips } from '../ui/components.js';
 import { meter } from '../ui/charts.js';
 import { hrefs } from '../ui/router.js';
-import { daysBetween, frDay, today } from '../core/dates.js';
+import { daysBetween, frDay, today, frSlot } from '../core/dates.js';
 import { cardStats, mastery, qcmStats, readiness } from '../core/mastery.js';
 import { SESSION_MIN, sessionsFor } from '../core/plan.js';
 import { track } from '../core/journal.js';
@@ -35,7 +35,7 @@ export function programmeView(ctx, params) {
     ueChips(cat, ue, (val) => { location.hash = hrefs.programme(val); }, false),
     h('h1', { class: 'page-title' }, cat.ues[ue]),
     exam ? h('a', { class: 'notice link', href: hrefs.exams(ue) },
-      h('strong', null, '🎓 ' + frDay(exam.date) + (exam.start ? ', ' + exam.start.replace(':', ' h ') + ' – ' + exam.end.replace(':', ' h ') : '')),
+      h('strong', null, '🎓 ' + frDay(exam.date) + (exam.start ? ', ' + frSlot(exam) : '')),
       h('div', null, [days >= 0 ? 'J-' + days : 'Épreuve passée', ep.duree, 'format et conseils'].filter(Boolean).join(' · '))) : null,
     meter('Préparation', r.score, { sub: 'Mémoire ' + pct(r.memory) + ' · QCM ' + pct(r.qcm) + ' · Entraînement ' + pct(r.practice) }),
     weakBlock(ctx, study, ue),

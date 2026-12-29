@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { inDays, today, daysBetween, dayStr, addDays, weekday, frDay, frMonth } from '../js/core/dates.js';
+import { inDays, today, daysBetween, dayStr, addDays, weekday, frDay, frHour, frMonth, frSlot } from '../js/core/dates.js';
 import { clozeParts, maskCloze, revealCloze, countBlanks } from '../js/core/cloze.js';
 import { withShuffledChoices, scoreExam, recordAnswer, isWeak, pickQuestions } from '../js/core/quiz.js';
 import { createStore, emptyState, isValidBackup, migrate } from '../js/core/store.js';
@@ -26,6 +26,9 @@ test('dates : jour local, décalage, écart et libellés', () => {
   assert.equal(frDay('2027-05-24', true), 'lun. 24 mai');
   assert.equal(frMonth('2027-05-24'), 'mai 2027');
   assert.equal(dayStr(new Date(2026, 0, 5)), '2026-01-05');
+  assert.equal(frHour('09:30'), '9 h 30');
+  assert.equal(frSlot({ start: '14:00', end: '18:00' }), '14 h – 18 h');
+  assert.equal(frSlot({}), '');
 });
 
 test('cloze : masquage, révélation et découpage', () => {

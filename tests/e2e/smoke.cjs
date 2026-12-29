@@ -3,6 +3,10 @@
 // Variables : BASE (défaut http://localhost:8000/), CHROMIUM (chemin d'un exécutable Chromium, facultatif).
 const { chromium } = require('playwright');
 
+const KEY = 'dcg-revision-v1';
+const VIEWS = ['#/', '#/plan', '#/stats', '#/settings', '#/prog', '#/prog?ue=2', '#/ch?k=2:3.2b', '#/train', '#/train?ue=6', '#/ex', '#/ex?ue=11', '#/ex?id=g10-lineaire&seed=4',
+  '#/cases', '#/cases?ue=4', '#/mock', '#/mock?id=ex2-001', '#/res', '#/notes?ue=2', '#/synth', '#/formulas', '#/glossary?ue=7', '#/cards?ue=6', '#/exams', '#/links', '#/search?q=tva', '#/quiz?ue=7', '#/review?mode=hard', '#/inconnue'];
+
 (async () => {
   const base = process.env.BASE || 'http://localhost:8000/';
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--no-sandbox'] });
@@ -12,41 +16,60 @@ const { chromium } = require('playwright');
   page.on('pageerror', (e) => errors.push('pageerror ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console ' + m.text()); });
   page.on('requestfailed', (r) => errors.push('requête échouée ' + r.url()));
-
-  const text = async () => (await page.innerText('#app')).replace(/\n+/g, ' | ');
+  page.on('dialog', (d) => d.accept());
   const expect = (cond, msg) => { if (!cond) errors.push('ÉCHEC : ' + msg); };
+  const state = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || '{}'), KEY);
+  const open = async (hash) => { await page.goto(base + hash); await page.waitForTimeout(150); };
 
   await page.goto(base);
-  await page.waitForSelector('.tiles');
+  await page.waitForSelector('nav');
+  await page.waitForTimeout(500);
 
-  for (const hash of ['#/res', '#/notes', '#/formulas', '#/glossary', '#/cards', '#/synth', '#/cases', '#/exams', '#/links', '#/search?q=tva', '#/quiz', '#/review?mode=hard']) {
-    await page.goto(base + hash);
-    await page.waitForTimeout(300);
-    expect((await text()).length > 20, hash + ' vide');
+  // Toutes les vues : du contenu, pas de débordement horizontal
+  for (const hash of VIEWS) {
+    await open(hash);
+    const { text, over } = await page.evaluate(() => ({ text: document.querySelector('#app').innerText, over: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+    expect(text.length > 40, hash + ' vide');
+    expect(over <= 0, hash + ' déborde de ' + over + ' px');
+    expect(!/undefined|NaN|\[object/.test(text), hash + ' affiche une valeur technique');
   }
 
-  // Flashcard : révéler, noter (bouton puis clavier)
-  const progress = () => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('dcg-revision-v1')).progress).length);
-  await page.goto(base + '#/review?ue=11&kind=cloze');
-  await page.waitForSelector('.flash');
+  // Flashcard : révéler, noter au doigt puis au clavier
+  await open('#/review?ue=11&kind=cloze');
   await page.click('.flash');
-  await page.waitForSelector('.dock.grades');
-  await page.click('.btn.good');
-  expect((await progress()) === 1, 'la progression doit être enregistrée');
+  await page.click('.dock .btn.good');
+  expect(Object.keys((await state()).progress).length === 1, 'la progression doit être enregistrée');
   await page.keyboard.press(' ');
   await page.keyboard.press('3');
-  expect((await progress()) === 2, 'le clavier doit noter la carte');
+  expect(Object.keys((await state()).progress).length === 2, 'le clavier doit noter la carte');
 
-  // QCM rapide puis examen blanc
-  await page.goto(base + '#/quiz?ue=4');
-  await page.waitForSelector('.choice');
+  // QCM rapide
+  await open('#/quiz?ue=4');
   await page.click('.choice >> nth=0');
   await page.waitForSelector('.feedback');
-  await page.goto(base + '#/quiz?mode=exam');
-  await page.click('text=Commencer');
+  expect(Object.keys((await state()).qcm).length === 1, 'la réponse au QCM doit être enregistrée');
+
+  // Exercice chiffré : une réponse vide est refusée ou corrigée, sans erreur
+  await open('#/ex?id=g11-wilson&seed=7');
+  await page.locator('#app input').first().fill('1');
+  await page.click('.dock .btn');
+  await page.waitForTimeout(100);
+  expect(((await state()).gen || {})['g11-wilson'], 'l\'exercice doit être enregistré');
+
+  // Séance de chapitre
+  await open('#/ch?k=2:1.1');
+  await page.click('.dock .btn');
+  expect(((await state()).chapters || {})['2:1.1'], 'la séance de chapitre doit être enregistrée');
+
+  // Sujet blanc : départ, correction, note
+  await open('#/mock?id=ex2-001');
+  await page.click('.dock .btn');
   await page.waitForSelector('.timer');
-  for (let i = 0; i < 20; i++) { await page.click('.choice >> nth=1'); await page.click('.dock .btn'); }
-  await page.waitForSelector('text=Détail par UE');
+  await page.click('.dock .btn');
+  for (const row of await page.locator('.marker').all()) await row.locator('button').last().click();
+  await page.click('.dock .btn');
+  const mocks = (await state()).mocks || [];
+  expect(mocks.length === 1 && mocks[0].note === 20, 'la note du sujet blanc doit être enregistrée (20/20)');
 
   console.log(errors.length ? errors.join('\n') : 'Parcours OK, aucune erreur.');
   await browser.close();

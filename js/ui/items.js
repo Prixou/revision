@@ -1,4 +1,5 @@
 // Présentation d'une tâche du plan (accueil et calendrier) : icône, titre, précision, lien.
+import { frSlot } from '../core/dates.js';
 import { hrefs } from './router.js';
 
 export function itemInfo(cat, item) {
@@ -15,7 +16,7 @@ export function itemInfo(cat, item) {
     case 'mock': return { icon: '⏱️', title: 'Un sujet blanc', sub: ue, href: hrefs.mocks({ ue: item.ue }) };
     case 'weak': return { icon: '🎯', title: 'Points faibles', sub: ue, href: hrefs.programme(item.ue) };
     case 'recap': return { icon: '🧠', title: 'Dernières révisions', sub: ue, href: hrefs.programme(item.ue) };
-    case 'exam': return { icon: '🎓', title: 'Épreuve', sub: ue + (item.start ? ' · ' + item.start.replace(':', ' h ') + ' – ' + item.end.replace(':', ' h ') : ''), href: hrefs.exams(item.ue) };
+    case 'exam': return { icon: '🎓', title: 'Épreuve', sub: ue + (item.start ? ' · ' + frSlot(item) : ''), href: hrefs.exams(item.ue) };
     default: return { icon: '•', title: item.type, sub: ue, href: hrefs.home() };
   }
 }

@@ -19,7 +19,12 @@ export function h(tag, attrs, ...children) {
 export function append(el, child) {
   if (child == null || child === false) return;
   if (Array.isArray(child)) child.forEach((c) => append(el, c));
-  else el.appendChild(child.nodeType ? child : document.createTextNode(String(child)));
+  else el.appendChild(child.nodeType ? child : document.createTextNode(typo(String(child))));
+}
+
+// Espaces insécables du français : devant ; : ! ? % € », après « et dans les grands nombres.
+function typo(s) {
+  return s.replace(/ ([;:!?%»€])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0');
 }
 
 // Remplace le contenu de la zone principale ; recentre la pastille active des rangées défilantes.

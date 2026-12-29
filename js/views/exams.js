@@ -2,7 +2,7 @@
 import { h } from '../ui/dom.js';
 import { notice } from '../ui/components.js';
 import { hrefs } from '../ui/router.js';
-import { daysBetween, frDay, today } from '../core/dates.js';
+import { daysBetween, frDay, today, frSlot } from '../core/dates.js';
 
 const FIELDS = [['nature', 'Nature'], ['duree', 'Durée'], ['coefficient', 'Coefficient'], ['heures_ects', 'Volume et crédits']];
 
@@ -23,7 +23,7 @@ export function examsView(ctx, params) {
       ctx.reroute();
     } });
     return h('details', { class: 'add exam', open: params.ue === ue },
-      h('summary', null, h('span', { class: 'grow' }, 'UE ' + ue + ' · ' + cat.ues[ue], date ? h('span', { class: 'muted small block' }, frDay(date) + (ep.start ? ', ' + ep.start.replace(':', ' h ') + ' – ' + ep.end.replace(':', ' h ') : '')) : null),
+      h('summary', null, h('span', { class: 'grow' }, 'UE ' + ue + ' · ' + cat.ues[ue], date ? h('span', { class: 'muted small block' }, frDay(date) + (ep.start ? ', ' + frSlot(ep) : '')) : null),
         days != null && days >= 0 ? h('span', { class: 'ue-pct' }, 'J-' + days) : null),
       h('div', { class: 'exam-body' },
         ep.intitule ? h('p', null, h('strong', null, ep.intitule)) : null,
