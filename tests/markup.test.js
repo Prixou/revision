@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parseBlocks, parseContent } from '../tools/lib/markup.js';
+
+test('blocs : titres, listes, tableaux, écritures, encadrés', () => {
+  const b = parseBlocks(['## Titre', 'Un paragraphe.', '- un', '- deux', '', '1. a', '2. b', '^ Légende', '|# Poste | N |', '| Ventes | 10 |', '|= Total | 10 |', '= a = b', '= c = d', '> exemple', '! attention', '€ Achat', '€ 607 | Achats | 100 | ', '€ 401 | Fournisseurs | | 100']);
+  assert.deepEqual(b, [
+    { h: 'Titre' }, 'Un paragraphe.', { ul: ['un', 'deux'] }, { ol: ['a', 'b'] },
+    { t: { caption: 'Légende', header: ['Poste', 'N'], rows: [['Ventes', '10']], num: true, foot: ['Total', '10'] } },
+    { f: 'a = b\nc = d' }, { x: 'exemple' }, { w: 'attention' },
+    { e: { titre: 'Achat', lignes: [['607', 'Achats', '100', ''], ['401', 'Fournisseurs', '', '100']] } },
+  ]);
+});
+
+test('cours : points à retenir et pièges à part', () => {
+  const [l] = parseContent('lessons', '@ 2.1 | 20 | Règle 2026\nTexte\n+ retenu\n? piège\n@ 2.2 | 10\nAutre');
+  assert.deepEqual(l, { ch: '2.1', minutes: 20, blocks: ['Texte'], retenir: ['retenu'], pieges: ['piège'], d: 'Règle 2026' });
+});
+
+test('QCM, cartes et cartes à trous', () => {
+  const [q] = parseContent('qcm', '@ 1.1\nq Combien ?\n- 1\n* 2\n> Parce que.');
+  assert.deepEqual(q, { ch: '1.1', q: 'Combien ?', choices: ['1', '2'], answer: 1, expl: 'Parce que.' });
+  const cards = parseContent('cards', '@ 1.1 | ue2-01\nQ ? => R\ncalc: 1 + 1 ? => 2 ~~ Règle 2026\nLe {{trou}}.');
+  assert.deepEqual(cards.map((c) => c.kind), [undefined, 'calc', 'cloze']);
+  assert.equal(cards[1].d, 'Règle 2026');
+  assert.throws(() => parseContent('cards', '@ 1.1\nsans réponse'));
+});
+
+test('sujets : dossiers, questions, barème', () => {
+  const [e] = parseContent('exams', '@@ Sujet | 180\nc Lis tout.\nConsigne.\n# Dossier 1\nFaits.\n? 1,5 | 2.1 | Qui | quoi ?\nRéponse.\n* 1 pt : règle');
+  assert.equal(e.conseil, 'Lis tout.');
+  assert.deepEqual(e.dossiers[0].questions[0], { q: 'Qui | quoi ?', points: 1.5, ch: '2.1', a: ['Réponse.'], bareme: ['1 pt : règle'] });
+});

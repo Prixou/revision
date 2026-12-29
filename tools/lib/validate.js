@@ -161,6 +161,7 @@ function checkItem(kind, it, where, { err, warn, noteIds, seenQ, ue, chapters })
           total += Number(q.points) || 0;
           if (q.ch != null && !chapters.has(ue + ':' + q.ch)) err(w + ' question ' + (j + 1) + ' : chapitre inconnu (' + q.ch + ')');
           if (q.bareme != null && !(Array.isArray(q.bareme) && q.bareme.every(isStr))) err(w + ' question ' + (j + 1) + ' : bareme invalide');
+          else if (q.bareme) checkMarks(q, w + ' question ' + (j + 1), err);
         });
       });
       if (Math.abs(total - 20) > 0.001) err(where + ' : le barème totalise ' + Math.round(total * 100) / 100 + ' points au lieu de 20');
@@ -191,6 +192,14 @@ function checkQuestions(list, where, err, needPoints) {
     if (Array.isArray(q.a)) checkBlocks(q.a, where + ' question ' + (j + 1), err);
     if (needPoints && !(q.points > 0)) err(where + ' : question ' + (j + 1) + ' sans points');
   });
+}
+
+// Barème détaillé : « 1 pt : règle », « 0,5 pt : conclusion »… dont le total doit faire les points de la question.
+function checkMarks(q, where, err) {
+  const marks = q.bareme.map((l) => /^(\d+(?:,\d+)?) pts? : /.exec(l));
+  if (marks.some((m) => !m)) { err(where + ' : ligne de barème sans « x pt : »'); return; }
+  const sum = marks.reduce((a, m) => a + Number(m[1].replace(',', '.')), 0);
+  if (Math.abs(sum - q.points) > 0.001) err(where + ' : barème détaillé de ' + sum + ' points pour une question sur ' + q.points);
 }
 
 function checkTable(t, where, err) {
