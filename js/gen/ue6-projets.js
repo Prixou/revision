@@ -417,7 +417,7 @@ export default [
         enonce: ['Rentabilité prévue d\'une action A dans trois situations :', table(['Situation', 'Probabilité', 'Rentabilité'], names.map((x, i) => [x, frx(p[i]), fr(R[i]) + ' %'])), 'Une action B a une rentabilité espérée de ' + frx(eb) + ' % et un écart-type de ' + frx(sb) + ' %.'],
         fields: [num('Rentabilité espérée de A', e, unit('%', 2, 0.02)), num('Variance de A (en %²)', v, unit('', 2, 0.1)), num('Écart-type de A', s, unit('%', 2, 0.02)), choice('Quelle action est la moins risquée ?', ['A', 'B'], s < sb ? 0 : 1)],
         solution: [
-          'Espérance : ' + p.map((x, i) => frx(x) + ' × (' + fr(R[i]) + ')').join(' + ') + ' = **' + frx(e) + ' %**.',
+          'Espérance : ' + p.map((x, i) => frx(x) + ' × ' + (R[i] < 0 ? '(' + fr(R[i]) + ')' : fr(R[i]))).join(' + ') + ' = **' + frx(e) + ' %**.',
           table(['Situation', 'Écart à la moyenne', 'Écart² × probabilité'], names.map((x, i) => [x, R[i] - e, p[i] * (R[i] - e) ** 2]), { foot: ['Variance', '', v], dec: 2 }),
           'Écart-type : racine carrée de ' + frx(v) + ' = **' + frx(s) + ' %**.',
           'L\'action la moins risquée est celle dont l\'écart-type est le plus faible : **' + (s < sb ? 'A' : 'B') + '**.' + ((s < sb) === (e > eb) ? ' Elle a aussi la meilleure rentabilité espérée : elle domine l\'autre.' : ' L\'autre rapporte plus en moyenne : c\'est le prix du risque.'),
