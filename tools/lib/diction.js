@@ -99,7 +99,7 @@ const NUMBERS = [
   [re('#', ' ?g(?![\\wÀ-ÿ])'), (all, n) => amount(n) + (parseFloat(n) < 2 ? ' gramme' : ' grammes')],
   [/\(h\)/g, 'en heures'], [/\bg\/km\b/g, 'grammes par kilomètre'], [/\bkg\b/g, 'kilo'], [/\bkm\b/g, 'kilomètres'],
   [new RegExp('(?<![\\d,] ?)(\\d*1) (?=(?:' + FEMININE + ')\\b)', 'g'), (all, n) => (/(^|[^1])1$/.test(n) ? words(Number(n)) + 'e ' : words(Number(n)) + ' ')],
-  [/((?:articles?|art\.|L|R|D)\.? )(\d{4,})\b/g, (all, w, n) => w + words(Number(n))],
+  [/(\b(?:articles?|art\.|L|R|D|ISO)\.? )(\d{4,})\b/g, (all, w, n) => w + words(Number(n))],
   [/(\d{4})-(?=[A-Z]\b)/g, (all, n) => reference(n) + ' '], // tableau 2058-A
   [/(?<!\d|\d,)(?!(?:1[789]|20)\d\d(?!\d))(\d{4,5})(?!\d|,\d| \d{3}(?!\d))/g, (all, n) => reference(n)], // compte, sauf une année
   [new RegExp('([A-Za-z]?)(?<![\\d,])(' + N + ')(?=([A-Za-z]?))', 'g'), (all, before, n, after) => before + (before && ' ') + amount(n) + (after && ' ')],
