@@ -33,11 +33,12 @@ async function savedFiles(current) {
   return new Set(names.filter((n) => current.has(n)));
 }
 
-// Ligne d'une page d'UE. `tracks` : enregistrements de l'UE ; `all` : tous ceux de l'application.
-export function offlineAudio(tracks, all) {
-  if (!tracks.length || !canPlay() || !window.caches) return null;
+// Ligne d'une page d'UE. `lessons` : cours enregistrés ; `essential` : l'essentiel de l'UE, ou null ; `all` : tout ce qui est enregistré.
+export function offlineAudio(lessons, essential, all) {
+  const tracks = lessons.concat(essential || []);
+  if (!lessons.length || !canPlay() || !window.caches) return null;
   const current = new Set(all.map((x) => x.f));
-  const time = minutesLabel(Math.round(tracks.reduce((n, x) => n + x.t, 0) / 60));
+  const time = minutesLabel(Math.round(lessons.reduce((n, x) => n + x.t, 0) / 60));
   const text = h('div', { class: 'grow', role: 'status' });
   const button = h('button', { class: 'btn small', type: 'button', onclick: () => act() });
   const box = h('div', { class: 'notice audio-offline' }, text, button);
@@ -46,7 +47,7 @@ export function offlineAudio(tracks, all) {
   async function paint(problem = '') {
     const saved = await savedFiles(current);
     const missing = tracks.filter((x) => !saved.has(x.f));
-    text.textContent = problem || '🎧 ' + plural(tracks.length, 'cours', 'cours') + ' à écouter (' + time + ')' + (missing.length ? '' : ', gardés sur ton appareil');
+    text.textContent = problem || '🎧 ' + plural(lessons.length, 'cours', 'cours') + ' à écouter (' + time + ')' + (missing.length ? '' : ', gardés sur ton appareil');
     button.textContent = missing.length ? 'Garder hors ligne (' + megabytes(missing) + ')' : 'Retirer (' + megabytes(tracks) + ')';
     act = missing.length ? () => download(missing) : remove;
   }

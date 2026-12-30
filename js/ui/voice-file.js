@@ -4,31 +4,39 @@ import { canPlay, loadRecording } from './recordings.js';
 const STEP = 15; // secondes, pour les boutons « reculer » et « avancer »
 let audio = null; // un seul lecteur pour toute l'application : le navigateur l'autorise au premier appui
 
-// `track` : { f : fichier, t : durée, m : [[seconde, bloc], …] }. `on` : voir voice-phone.js, avec en plus time(seconde) et wait().
+// `track` : { f : fichier, t : durée, m : [[seconde, passage], …] }. `title(passage)` : titre pour l'écran verrouillé.
+// `on` : voir voice-phone.js, avec en plus time(seconde) et wait().
 export function fileVoice(track, title, on) {
   if (!track || !canPlay()) return null;
-  let url = '', rate = 1, block = null, closed = false;
+  let url = '', rate = 1, spot = null, closed = false;
+  let from = 0; // position demandée avant le chargement
 
+  const markAt = (t) => track.m.filter((m) => m[0] <= t + 0.05).pop() || track.m[0];
   function follow() {
-    const t = audio.currentTime;
-    const mark = track.m.filter((m) => m[0] <= t + 0.05).pop();
-    if (mark && mark[1] !== block) { block = mark[1]; on.part(block); }
-    on.time(t);
+    const at = markAt(audio.currentTime)[1];
+    if (at !== spot) { spot = at; on.part(at); nameOnLockScreen(); }
+    on.time(audio.currentTime);
   }
   function listen() {
+    audio.onloadedmetadata = () => { if (from) audio.currentTime = from; from = 0; };
     audio.onplay = () => on.state(true);
     audio.onpause = () => { if (!audio.ended) on.state(false); };
     audio.ontimeupdate = follow;
     audio.onended = () => on.end();
     audio.onerror = () => { if (url) on.fail(); };
   }
+  function nameOnLockScreen() {
+    if (!navigator.mediaSession || !window.MediaMetadata) return;
+    navigator.mediaSession.metadata = new MediaMetadata({ title: title(spot), artist: 'Révision DCG', artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
+  }
   function lockScreen() {
-    const session = navigator.mediaSession;
-    if (!session || !window.MediaMetadata) return;
-    session.metadata = new MediaMetadata({ title, artist: 'Révision DCG', artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
-    const set = (action, fn) => { try { session.setActionHandler(action, fn); } catch (e) { /* commande inconnue du navigateur */ } };
+    if (!navigator.mediaSession) return;
+    nameOnLockScreen();
+    const set = (action, fn) => { try { navigator.mediaSession.setActionHandler(action, fn); } catch (e) { /* commande inconnue du navigateur */ } };
     set('seekbackward', () => seek(audio.currentTime - STEP));
     set('seekforward', () => seek(audio.currentTime + STEP));
+    set('previoustrack', () => jump(-1));
+    set('nexttrack', () => jump(1));
   }
 
   async function play(speed) {
@@ -53,11 +61,24 @@ export function fileVoice(track, title, on) {
     audio.currentTime = Math.max(0, Math.min(track.t - 0.2, t));
     follow();
   }
+  // Passage suivant (1) ou précédent (-1) ; « précédent » revient d'abord au début du passage en cours.
+  function jump(step) {
+    if (!url) return;
+    const mark = markAt(audio.currentTime), i = track.m.indexOf(mark);
+    if (step < 0 && audio.currentTime - mark[0] > 3) seek(mark[0]);
+    else if (track.m[i + step]) seek(track.m[i + step][0]);
+  }
+  function goTo(at) {
+    const mark = track.m.find((m) => m[1] === at);
+    if (mark && url) seek(mark[0]);
+    else if (mark) from = mark[0];
+  }
   // Libère le fichier : un autre cours pourra se servir du lecteur.
   function stop() {
-    block = null;
+    spot = null;
+    from = 0;
     if (!url) return;
-    audio.onplay = audio.onpause = audio.ontimeupdate = audio.onended = audio.onerror = null;
+    audio.onloadedmetadata = audio.onplay = audio.onpause = audio.ontimeupdate = audio.onended = audio.onerror = null;
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
@@ -66,7 +87,8 @@ export function fileVoice(track, title, on) {
     if (navigator.mediaSession) navigator.mediaSession.metadata = null;
   }
   return {
-    seconds: track.t, step: STEP, play, seek, stop,
+    seconds: track.t, play, seek, goTo, stop,
+    next: () => jump(1),
     pause() { if (url) audio.pause(); },
     back() { if (url) seek(audio.currentTime - STEP); },
     setRate(speed) { rate = speed; if (url) audio.playbackRate = speed; },

@@ -26,6 +26,7 @@ export function resourcesView(ctx, params) {
     h('h2', null, 'Ressources'),
     ueChips(cat, ue, (val) => { location.hash = hrefs.resources(val); }),
     h('div', { class: 'hub' },
+      hubTile(hrefs.essential(ue), '🎧', 'L\'essentiel à écouter', null, 'Points à retenir et pièges de chaque chapitre'),
       hubTile(hrefs.synth(ue), '🗺️', 'Synthèses et tableaux', cat.synthFor(ue).length, 'Comparatifs, schémas, à retenir'),
       hubTile(hrefs.formulas(ue), '🧩', 'Formulaire', cat.cardsFor(ue, 'formule').length, 'Toutes les formules'),
       hubTile(hrefs.notes(ue), '📖', 'Fiches de cours', cat.notesFor(ue).length, 'Toutes les fiches, avec recherche'),

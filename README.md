@@ -29,6 +29,8 @@ Types de flashcards : 1844 questions, 316 à trous, 316 calculs, 117 écritures 
 - **Cours** : un cours rédigé par chapitre du programme, avec ce qu'il faut retenir, les pièges, les cartes, les QCM et les exercices liés.
   Chaque cours s'écoute aussi, lu par une voix naturelle enregistrée : vitesse, retour de 15 secondes, passage lu mis en évidence, enchaînement
   des cours, commandes sur l'écran verrouillé. Les cours d'une UE se téléchargent pour être écoutés sans réseau.
+- **L'essentiel** : les points à retenir et les erreurs fréquentes de tous les chapitres d'une UE, à écouter d'une traite (un quart d'heure
+  environ), à relire ou à imprimer.
 - **Sur papier** : un sujet blanc s'imprime en entier, sans le corrigé, pour s'entraîner dans les conditions de l'épreuve. Les cours, les cas et
   les synthèses s'impriment aussi (ou s'enregistrent en PDF).
 - **Cartes** à répétition espacée (algorithme FSRS-5) : chaque carte revient juste avant l'oubli.
@@ -155,13 +157,13 @@ Dans `js/gen/ue<N>*.js`, un exercice est un objet `{ id, ue, ch, title, level, m
 ### Enregistrer la voix des cours
 
 `tools/voix.py` lit les cours avec [Pocket TTS](https://kyutai.org/pocket-tts) (modèle libre de Kyutai, voix « estelle ») sur un simple
-processeur, sans clé ni abonnement. Chaque phrase est réécoutée par un modèle de reconnaissance vocale (Parakeet), et refaite si elle est mal
-dite. L'installation est décrite en tête du fichier ; les modèles (1,4 Go) se téléchargent au premier lancement. Compte une à deux minutes par
-cours avec quatre processus. Ensuite :
+processeur, sans clé ni abonnement : un fichier par cours, et un par UE pour « l'essentiel ». Chaque phrase est réécoutée par un modèle de
+reconnaissance vocale (Parakeet), et refaite si elle est mal dite. L'installation est décrite en tête du fichier ; les modèles (1,4 Go) se
+téléchargent au premier lancement. Compte une à deux minutes par cours avec quatre processus. Ensuite :
 
 ```
-~/voix/bin/python tools/voix.py              # seulement les cours nouveaux ou modifiés
-~/voix/bin/python tools/voix.py --id l4-005  # un cours précis
+~/voix/bin/python tools/voix.py              # seulement ce qui est nouveau ou modifié
+~/voix/bin/python tools/voix.py --id l4-005  # un cours précis, redit en entier
 node tools/build.js && node tools/check.js
 ```
 

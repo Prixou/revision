@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { COLLECTIONS, ROOT } from './io.js';
-import { speechKey } from '../../js/core/speech.js';
+import { spokenTexts } from './spoken.js';
 
 const KINDS = new Set(['cloze', 'calc', 'ecr', 'formule']);
 const ID = {
@@ -70,25 +70,24 @@ export function validate(all) {
   return { errors, warnings, counts };
 }
 
-// audio.json : cours enregistrés par tools/voix.py. Un enregistrement périmé n'est pas une erreur : la voix du téléphone le remplace.
+// audio.json : enregistrements de tools/voix.py. Un enregistrement périmé n'est pas une erreur : la voix du téléphone le remplace.
 function checkAudio(all, err, warn) {
-  const recordings = all.audio || [];
-  const lessons = new Map(Object.values(all.collections).flatMap((c) => c.lessons).map((l) => [l.id, l]));
+  const recordings = all.audio || [], dir = path.join(ROOT, 'audio');
+  const texts = new Map(recordings.length ? spokenTexts(all).map((t) => [t.id, t]) : []);
   const listed = new Set();
   recordings.forEach((r) => {
-    const l = lessons.get(r.id), where = 'audio.json ' + r.id, file = path.join(ROOT, 'audio', String(r.f));
-    if (!l) { err(where + ' : cours inconnu'); return; }
+    const where = 'audio.json ' + r.id, text = texts.get(r.id), file = path.join(dir, String(r.f));
+    if (!text) { err(where + ' : cours inconnu'); return; }
     if (listed.has(r.f)) err(where + ' : fichier en double');
     listed.add(r.f);
     if (!fs.existsSync(file)) err(where + ' : fichier absent (' + r.f + ')');
     else if (fs.statSync(file).size !== r.s) err(where + ' : taille différente du fichier');
-    if (r.k !== speechKey(l)) { warn(where + ' : cours modifié depuis, relance tools/voix.py'); return; }
-    const spots = (r.m || []).map((m) => m[1]);
-    if (!spots.length || spots.some((at) => (at === 'retenir' || at === 'pieges' ? !(l[at] || []).length : l.blocks[at] == null))) err(where + ' : repère inconnu');
-    if ((r.m || []).some((m, i) => m[0] >= r.t || (i && m[0] <= r.m[i - 1][0]))) err(where + ' : repères dans le désordre');
+    if (r.k !== text.k) { warn(where + ' : texte modifié depuis, relance tools/voix.py'); return; }
+    const spots = [...new Set(text.lines.map((x) => x.at))];
+    if (JSON.stringify(r.m.map((m) => m[1])) !== JSON.stringify(spots)) err(where + ' : repères différents du texte');
+    if (r.m.some((m, i) => m[0] >= r.t || (i && m[0] <= r.m[i - 1][0]))) err(where + ' : repères dans le désordre');
   });
-  if (recordings.length) lessons.forEach((l) => { if (!recordings.some((r) => r.id === l.id)) warn('cours ' + l.id + ' : sans enregistrement'); });
-  const dir = path.join(ROOT, 'audio');
+  texts.forEach((t) => { if (!recordings.some((r) => r.id === t.id)) warn(t.id + ' : sans enregistrement'); });
   if (fs.existsSync(dir)) fs.readdirSync(dir).forEach((f) => { if (!listed.has(f)) err('audio/' + f + ' : fichier inutile'); });
 }
 

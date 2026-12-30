@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """Enregistre les cours avec une voix de synthèse naturelle : Pocket TTS, du laboratoire français Kyutai.
 
-Chaque phrase est réécoutée par reconnaissance vocale (Parakeet) et refaite si des mots manquent.
+Chaque phrase est réécoutée par reconnaissance vocale (Parakeet) et refaite si des mots manquent. Le titre et la fin des
+cours servent aussi à « l'essentiel » de l'UE : ces phrases ne sont dites qu'une fois (cache ~/.cache/dcg-voix, ou DCG_VOIX).
 
 Installation (une fois), dans un dossier hors du dépôt ; il faut aussi Node et ffmpeg :
     python3 -m venv ~/voix && ~/voix/bin/pip install pocket-tts "tokenizers<1" onnx-asr
 Utilisation :
     ~/voix/bin/python tools/voix.py              cours nouveaux ou modifiés
     ~/voix/bin/python tools/voix.py --ue 4       une seule UE
-    ~/voix/bin/python tools/voix.py --id l4-019  un seul cours, même s'il n'a pas changé
-    ~/voix/bin/python tools/voix.py --tout       tout refaire, par exemple avec une autre voix
+    ~/voix/bin/python tools/voix.py --id l4-019  un seul cours, redit en entier même s'il n'a pas changé (puis --id e4 pour l'essentiel)
+    ~/voix/bin/python tools/voix.py --tout       tout redire, par exemple avec une autre voix
 
-Chaque cours donne audio/<id>.<empreinte du son>.webm et une ligne de data/audio.json :
-    { id, k : empreinte du texte, f : fichier, s : octets, t : secondes, m : [[début en secondes, bloc lu], …] }
+Chaque cours (l4-019) et l'essentiel de chaque UE (e4) donnent audio/<id>.<empreinte du son>.webm et une ligne de data/audio.json :
+    { id, k : empreinte du texte, f : fichier, s : octets, t : secondes, m : [[début en secondes, passage lu], …] }
 Lance ensuite « node tools/build.js ».
 """
 import argparse
@@ -31,7 +32,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 AUDIO, INDEX = ROOT / 'audio', ROOT / 'data' / 'audio.json'
 RATE = 24000                               # échantillons par seconde
-PAUSE = {'phrase': 0.32, 'ligne': 0.55, 'bloc': 0.9}   # silences, en secondes : la voix parle vite, l'oreille a besoin de temps
+CACHE = Path(os.environ.get('DCG_VOIX') or Path.home() / '.cache' / 'dcg-voix')
+PAUSE = {'phrase': 0.32, 'ligne': 0.55, 'bloc': 0.9, 'chapitre': 1.5}   # silences, en secondes : la voix parle vite, l'oreille a besoin de temps
 CHARS_PER_SECOND = 22                      # débit moyen de la voix : repère les phrases coupées ou répétées
 LEVEL, KNEE = 0.18, 0.7                    # volume moyen visé pour chaque phrase, et début de l'arrondi des crêtes
 TRIES, GOOD, DOUBT = 5, 0.06, 0.2          # prises au plus ; part du texte mal entendue acceptée ; à signaler
@@ -45,6 +47,7 @@ class Speaker:
         from pocket_tts import TTSModel
         torch.set_num_threads(1)           # le parallélisme se fait par cours
         self.torch = torch
+        self.name = f'{language}/{voice}'
         self.model = TTSModel.load_model(language=language, quantize=True)
         self.state = self.model.get_state_for_audio_prompt(voice)
 
@@ -136,6 +139,17 @@ def level(sound):
     return np.where(over > 0, np.sign(sound) * (KNEE + (0.97 - KNEE) * np.tanh(over)), sound).astype(np.float32)
 
 
+def shared(speaker, text, notes, again):
+    """Phrase commune à un cours et à l'essentiel : celle du cache, ou une nouvelle prise. `again` : la redire même si elle y est."""
+    kept = CACHE / (hashlib.sha1(f'{speaker.name} {text}'.encode()).hexdigest() + '.npy')
+    if again or not kept.exists():
+        sound = np.round(take(speaker, text, notes) * 32767).astype(np.int16)
+        draft = CACHE / f'brouillon-{os.getpid()}.npy'
+        np.save(draft, sound)
+        draft.replace(kept)
+    return np.load(kept).astype(np.float32) / 32767
+
+
 def take(speaker, text, notes):
     """La meilleure prise : on recommence quand la durée est anormale ou que la relecture entend autre chose."""
     expected, best = len(text) / CHARS_PER_SECOND + 0.3, None
@@ -155,9 +169,10 @@ def take(speaker, text, notes):
     return level(best[1])
 
 
-def record(speaker, lesson):
+def record(speaker, lesson, again=False):
     """Son complet d'un cours et repères de lecture."""
     parts, marks, notes, length, previous = [], [], [], 0, None
+    change = 'chapitre' if lesson['id'].startswith('e') else 'bloc'
 
     def add(sound):
         nonlocal length
@@ -166,14 +181,14 @@ def record(speaker, lesson):
 
     for line in lesson['lines']:
         if previous is not None:
-            add(np.zeros(int(PAUSE['ligne' if line['at'] == previous else 'bloc'] * RATE), np.float32))
+            add(np.zeros(int(PAUSE['ligne' if line['at'] == previous else change] * RATE), np.float32))
         if line['at'] != previous:
             marks.append([round(length / RATE, 1), line['at']])
         previous = line['at']
         for i, text in enumerate(line['phrases']):
             if i:
                 add(np.zeros(int(PAUSE['phrase'] * RATE), np.float32))
-            add(take(speaker, text, notes))
+            add(shared(speaker, text, notes, again) if isinstance(line['at'], str) else take(speaker, text, notes))
     return np.concatenate(parts), marks, notes
 
 
@@ -199,7 +214,7 @@ def start(language, voice):
 
 
 def work(lesson):
-    sound, marks, notes = record(speaker, lesson)
+    sound, marks, notes = record(speaker, lesson, lesson['again'])
     draft = encode(sound)
     data = draft.read_bytes()
     name = f"{lesson['id']}.{hashlib.sha1(data).hexdigest()[:8]}.webm"
@@ -209,10 +224,9 @@ def work(lesson):
 
 def save(index, order):
     rows = [index[i] for i in order if i in index]
-    INDEX.write_text('[\n' + ',\n'.join('  ' + json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in rows) + '\n]\n', encoding='utf8')
-    for file in AUDIO.glob('*.webm'):      # enregistrements remplacés
-        if not file.name.startswith('brouillon-') and file.name not in {r['f'] for r in rows}:
-            file.unlink()
+    draft = INDEX.with_suffix('.tmp')
+    draft.write_text('[\n' + ',\n'.join('  ' + json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in rows) + '\n]\n', encoding='utf8')
+    draft.replace(INDEX)
 
 
 def main():
@@ -232,19 +246,29 @@ def main():
     index = {i: r for i, r in index.items() if i in order}
     fresh = lambda x: x['id'] in index and index[x['id']]['k'] == x['k'] and (AUDIO / index[x['id']]['f']).exists()
     todo = [x for x in lessons if (x['id'] in o.id if o.id else (o.ue in (None, x['ue']) and (o.tout or not fresh(x))))]
-    rank = {x['id']: sum(y['ue'] == x['ue'] for y in lessons[:i]) for i, x in enumerate(lessons)}
-    todo = sorted(todo, key=lambda x: rank[x['id']])[:o.max]    # le premier cours de chaque UE, puis le deuxième…
+    # Ce qui sert le plus d'abord : l'essentiel, puis le premier cours de chaque UE, le deuxième…
+    rank = {x['id']: 0 if x['id'].startswith('e') else 1 + sum(y['ue'] == x['ue'] for y in lessons[:i]) for i, x in enumerate(lessons)}
+    todo = sorted(todo, key=lambda x: rank[x['id']])[:o.max]
+    for x in todo:
+        x['again'] = (o.tout or bool(o.id)) and not x['id'].startswith('e')
     AUDIO.mkdir(exist_ok=True)
-    print(f'{len(todo)} cours à enregistrer', flush=True)
+    CACHE.mkdir(parents=True, exist_ok=True)
+    print(f'{len(todo)} enregistrements à faire', flush=True)
     if todo:
         with multiprocessing.get_context('spawn').Pool(min(o.processus, len(todo)), start, (o.langue, o.voix)) as pool:
             for n, (row, notes) in enumerate(pool.imap_unordered(work, todo), 1):
+                old = index.get(row['id'])
                 index[row['id']] = row
                 save(index, order)
+                if old and old['f'] != row['f']:
+                    (AUDIO / old['f']).unlink(missing_ok=True)
                 print(f"{n}/{len(todo)} {row['id']} : {row['t'] / 60:.1f} min, {row['s'] // 1000} ko", flush=True)
                 for note in notes:
                     print('   à réécouter :', note, flush=True)
     save(index, order)
+    for file in AUDIO.iterdir():               # restes d'un arrêt, cours supprimés
+        if file.name not in {r['f'] for r in index.values()}:
+            file.unlink()
 
 
 if __name__ == '__main__':

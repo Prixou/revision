@@ -19,6 +19,7 @@ import { casesView } from './views/cases.js';
 import { mocksView } from './views/mocks.js';
 import { resourcesView, searchView } from './views/resources.js';
 import { cardsView, formulasView, glossaryView, notesView } from './views/lists.js';
+import { essentialView } from './views/essential.js';
 import { synthView } from './views/synth.js';
 import { examsView } from './views/exams.js';
 import { linksView } from './views/links.js';
@@ -31,7 +32,7 @@ const VIEWS = {
   prog: programmeView, ch: chapterView,
   review: reviewView,
   train: trainView, quiz: quizView, ex: exercisesView, cases: casesView, mock: mocksView,
-  res: resourcesView, search: searchView, notes: notesView, synth: synthView, formulas: formulasView,
+  res: resourcesView, search: searchView, notes: notesView, essentiel: essentialView, synth: synthView, formulas: formulasView,
   glossary: glossaryView, cards: cardsView, exams: examsView, links: linksView, memos: memosView, stats: statsView, settings: settingsView,
 };
 

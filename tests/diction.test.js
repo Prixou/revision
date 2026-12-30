@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { diction, phrases, reference, words } from '../tools/lib/diction.js';
-import { lessonLines } from '../js/core/speech.js';
 import { loadAll } from '../tools/lib/io.js';
+import { spokenTexts } from '../tools/lib/spoken.js';
 
 test('words : nombres en toutes lettres', () => {
   const cases = { 0: 'zéro', 21: 'vingt et un', 71: 'soixante et onze', 80: 'quatre-vingts', 81: 'quatre-vingt-un', 99: 'quatre-vingt-dix-neuf', 200: 'deux cents',
@@ -32,10 +32,9 @@ test('diction : montants, dates, articles et symboles', () => {
 });
 
 test('tous les cours se disent sans chiffre ni symbole', () => {
-  const { collections } = loadAll();
-  Object.values(collections).flatMap((c) => c.lessons).forEach((l) => lessonLines(l).forEach(({ text }) => {
+  spokenTexts(loadAll()).forEach(({ id, lines }) => lines.forEach(({ text }) => {
     const list = phrases(text);
-    assert.ok(list.length, l.id + ' : ligne muette : ' + text);
-    list.forEach((s) => assert.match(s, /^[A-ZÀ-ÖØ-ÞŒ][\p{L} ,.?!'’-]*[.?!]$/u, l.id));
+    assert.ok(list.length, id + ' : ligne muette : ' + text);
+    list.forEach((s) => assert.match(s, /^[A-ZÀ-ÖØ-ÞŒ][\p{L} ,.?!'’-]*[.?!]$/u, id));
   }));
 });

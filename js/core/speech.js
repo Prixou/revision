@@ -72,24 +72,32 @@ function say(b) {
   return [];
 }
 
-// Lignes d'un cours, dans l'ordre de lecture : [{ at, text }]. `at` repère le bloc lu : son numéro, « retenir » ou « pieges ».
-export function lessonLines(lesson) {
+// Lignes d'un cours, dans l'ordre de lecture : [{ at, text }]. `at` repère ce qui est lu : « titre », le numéro du bloc, « retenir » ou « pieges ».
+export function lessonLines(lesson, title) {
   const out = [];
   const add = (at, list) => list.forEach((s) => String(s).split('\n').forEach((text) => out.push({ at, text })));
+  add('titre', [title + '.']);
   lesson.blocks.forEach((b, i) => add(i, say(b)));
   if ((lesson.retenir || []).length) add('retenir', ['À retenir.'].concat(lesson.retenir));
   if ((lesson.pieges || []).length) add('pieges', ['Erreurs fréquentes.'].concat(lesson.pieges));
   return out;
 }
 
-// Passages courts pour la voix du téléphone.
-export function lessonSpeech(lesson) {
-  return lessonLines(lesson).flatMap(({ at, text }) => chunks(speakable(text)).map((t) => ({ at, text: t })));
+// L'essentiel d'une UE : titre, points à retenir et erreurs fréquentes de chaque chapitre. Ici, `at` est l'identifiant du cours.
+export function essentialLines(chapters) {
+  return chapters.flatMap((c) => lessonLines(c.lesson, c.title).filter(({ at }) => typeof at === 'string').map(({ text }) => ({ at: c.lesson.id, text })));
 }
 
-// Empreinte du texte d'un cours : un enregistrement ne sert que si le cours n'a pas changé depuis.
-export function speechKey({ blocks, retenir, pieges }) {
-  const text = JSON.stringify([blocks, retenir, pieges]);
+// Passages courts pour la voix du téléphone.
+export function speechParts(lines) {
+  return lines.flatMap(({ at, text }) => chunks(speakable(text)).map((t) => ({ at, text: t })));
+}
+
+// Empreintes des textes lus : un enregistrement ne sert que si son texte n'a pas changé depuis.
+export const lessonKey = ({ blocks, retenir, pieges }, title) => fingerprint([title, blocks, retenir, pieges]);
+export const essentialKey = (chapters) => fingerprint(chapters.map((c) => [c.lesson.id, c.title, c.lesson.retenir, c.lesson.pieges]));
+function fingerprint(content) {
+  const text = JSON.stringify(content);
   let x = 0x811c9dc5; // FNV-1a
   for (let i = 0; i < text.length; i++) x = Math.imul(x ^ text.charCodeAt(i), 0x01000193) >>> 0;
   return x.toString(36);

@@ -32,6 +32,7 @@ export const hrefs = {
   mocks: (p = {}) => hashOf('#/mock', p),           // { ue, id }
   resources: (ue) => hashOf('#/res', { ue }),
   notes: (ue, q) => hashOf('#/notes', { ue, q }),
+  essential: (ue) => hashOf('#/essentiel', { ue }),
   synth: (ue, id) => hashOf('#/synth', { ue, id }),
   formulas: (ue, q) => hashOf('#/formulas', { ue, q }),
   glossary: (ue, q) => hashOf('#/glossary', { ue, q }),
@@ -55,6 +56,6 @@ export const TAB_OF = {
   prog: 'prog', ch: 'prog',
   review: 'review',
   train: 'train', quiz: 'train', ex: 'train', cases: 'train', mock: 'train',
-  res: 'res', cards: 'res', notes: 'res', formulas: 'res', glossary: 'res', synth: 'res',
+  res: 'res', cards: 'res', notes: 'res', formulas: 'res', glossary: 'res', synth: 'res', essentiel: 'res',
   exams: 'res', links: 'res', memos: 'res', search: 'res', stats: 'res', settings: 'res',
 };

@@ -1,6 +1,6 @@
 // Programme officiel : page d'une UE (préparation, points faibles, chapitres) et page d'un chapitre (cours, entraînement).
 import { h } from '../ui/dom.js';
-import { blocks, datedNote, emptyBox, minutesLabel, offProgramme, paragraphs, plural, printButton, progressBar, ueChips } from '../ui/components.js';
+import { blocks, datedNote, emptyBox, keyPoints, minutesLabel, notice, offProgramme, paragraphs, plural, printButton, progressBar, ueChips } from '../ui/components.js';
 import { meter } from '../ui/charts.js';
 import { hrefs } from '../ui/router.js';
 import { daysBetween, frDay, today, frSlot } from '../core/dates.js';
@@ -8,10 +8,11 @@ import { cardStats, mastery, qcmStats, readiness } from '../core/mastery.js';
 import { SESSION_MIN, sessionsFor } from '../core/plan.js';
 import { track } from '../core/journal.js';
 import { memosFor } from '../core/memos.js';
-import { lessonSpeech } from '../core/speech.js';
+import { lessonLines, speechParts } from '../core/speech.js';
 import { memoBox } from '../ui/memo.js';
 import { offlineAudio } from '../ui/recordings.js';
-import { speechPlayer } from '../ui/speech.js';
+import { follower, speechPlayer } from '../ui/speech.js';
+import { essentialSummary } from './essential.js';
 import { ueWeakPoints } from '../core/session.js';
 
 const STATUS = { none: ['○', 'à étudier'], started: ['◐', 'en cours'], done: ['●', 'étudié'] };
@@ -35,6 +36,7 @@ export function programmeView(ctx, params) {
   const r = readiness({ cards: cat.cardsFor(ue), qcm: cat.qcmFor(ue), cases: cat.casesFor(ue), gens: cat.gensFor(ue) }, state, ue, study.today);
   const days = exam ? daysBetween(study.today, exam.date) : null;
   const pct = (x) => Math.round(100 * x) + ' %';
+  const essential = cat.essentialFor(ue);
 
   ctx.render(h('div', null,
     ueChips(cat, ue, (val) => { location.hash = hrefs.programme(val); }, false),
@@ -50,7 +52,8 @@ export function programmeView(ctx, params) {
     h('div', { class: 'duo' },
       h('a', { class: 'btn', href: hrefs.synth(ue) }, '🗺️ Synthèses'),
       h('a', { class: 'btn', href: hrefs.formulas(ue) }, '🧩 Formulaire')),
-    offlineAudio(chapters.map((c) => cat.recordingFor(c.lesson)).filter(Boolean), cat.recordings),
+    essential.chapters.length ? notice('🎧 L\'essentiel à écouter', essentialSummary(essential), { href: hrefs.essential(ue) }) : null,
+    offlineAudio(chapters.map((c) => cat.recordingFor(c)).filter(Boolean), essential.track, cat.recordings),
     h('h2', null, 'Chapitres'),
     chapters.length ? null : emptyBox('Le découpage de cette UE arrive bientôt.'),
     parts.concat({ id: null, title: '' }).map((p) => {
@@ -182,22 +185,11 @@ function officialBlock(c) {
 function lessonSection({ cat, store }, c, next) {
   const l = c.lesson;
   const body = blocks(l.blocks);
-  const box = (tone, title, list) => (list && list.length ? h('div', { class: 'callout ' + tone }, h('strong', null, title), blocks([{ ul: list }])) : null);
-  const spots = Object.assign({}, body.map((b) => (Array.isArray(b) ? b[0] : b)), {
-    retenir: box('keep', '📌 À retenir', l.retenir),
-    pieges: box('warn', '⚠️ Erreurs fréquentes', l.pieges),
-  });
-  let shown = null;
-  const onPart = (at) => {
-    const spot = at == null ? null : spots[at];
-    if (spot === shown) return;
-    if (shown) shown.classList.remove('reading');
-    if (spot) { spot.classList.add('reading'); spot.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-    shown = spot;
-  };
+  const spots = Object.assign({}, body.map((b) => (Array.isArray(b) ? b[0] : b)), keyPoints(l));
   const player = speechPlayer({
-    store, parts: lessonSpeech(l), track: cat.recordingFor(l), title: c.title + ' · ' + cat.ueShort(c.ue), onPart,
-    next: next && next.lesson ? { title: next.title, track: cat.recordingFor(next.lesson), open: () => { location.hash = hrefs.chapter(next.key); } } : null,
+    store, parts: speechParts(lessonLines(l, c.title)), track: cat.recordingFor(c), label: 'Écouter le cours',
+    title: () => c.title + ' · ' + cat.ueShort(c.ue), onPart: follower(spots),
+    next: next && next.lesson ? { title: next.title, track: cat.recordingFor(next), open: () => { location.hash = hrefs.chapter(next.key); } } : null,
   });
   return {
     node: h('article', { class: 'lesson' }, datedNote(l), player ? player.node : null, body, spots.retenir, spots.pieges,

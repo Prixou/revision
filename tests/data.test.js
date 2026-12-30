@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadAll, ROOT } from '../tools/lib/io.js';
+import { spokenTexts } from '../tools/lib/spoken.js';
 import { validate } from '../tools/lib/validate.js';
 import { generated } from '../tools/build.js';
 import { createCatalog, loadRaw, normalizeCard } from '../js/core/catalog.js';
-import { speechKey } from '../js/core/speech.js';
+import { essentialKey, lessonKey } from '../js/core/speech.js';
 
 test('le contenu respecte les schémas (ids, liens, QCM, tableaux)', () => {
   const { errors, counts } = validate(loadAll());
@@ -34,11 +35,25 @@ test('le catalogue se charge comme dans le navigateur', async () => {
 
 test('un enregistrement ne sert que tant que le texte du cours n\'a pas changé', async () => {
   const { raw } = await loadRaw(async (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8')), 'data/manifest.json');
-  const lesson = raw.lessons[0], row = { id: lesson.id, k: speechKey(lesson), f: 'x.webm', s: 1, t: 1, m: [[0, 0]] };
-  assert.equal(createCatalog({ ...raw, audio: [row] }).recordingFor(lesson), row);
-  assert.equal(createCatalog({ ...raw, audio: [{ ...row, k: 'autre' }] }).recordingFor(lesson), null);
-  assert.equal(createCatalog({ ...raw, audio: [] }).recordingFor(lesson), null);
-  assert.equal(createCatalog(raw).recordingFor(null), null);
+  const cat = createCatalog({ ...raw, audio: [] }), c = cat.chaptersFor('2')[0], { chapters } = cat.essentialFor('2');
+  const row = { id: c.lesson.id, k: lessonKey(c.lesson, c.title) }, essential = { id: 'e2', k: essentialKey(chapters) };
+  const fresh = createCatalog({ ...raw, audio: [row, essential] });
+  assert.equal(fresh.recordingFor(c), row);
+  assert.equal(fresh.essentialFor('2').track, essential);
+  assert.equal(chapters.length, cat.chaptersFor('2').length);
+  const stale = createCatalog({ ...raw, audio: [{ ...row, k: 'autre' }, { ...essential, k: 'autre' }] });
+  assert.equal(stale.recordingFor(c), null);
+  assert.equal(stale.essentialFor('2').track, null);
+  assert.equal(cat.recordingFor({ lesson: null }), null);
+});
+
+test('l\'application et tools/voix.py calculent les mêmes empreintes', async () => {
+  const { raw } = await loadRaw(async (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8')), 'data/manifest.json');
+  const audio = spokenTexts(loadAll()).map(({ id, k }) => ({ id, k })), cat = createCatalog({ ...raw, audio });
+  cat.ueKeys.forEach((ue) => {
+    assert.ok(cat.essentialFor(ue).track, 'e' + ue);
+    cat.chaptersFor(ue).forEach((c) => assert.ok(cat.recordingFor(c), c.lesson.id));
+  });
 });
 
 test('normalizeCard dérive q et a des cartes à trous', () => {

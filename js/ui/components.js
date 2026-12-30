@@ -122,6 +122,12 @@ export function blocks(list) {
   });
 }
 
+// Fin d'un cours : ce qu'il faut retenir et les erreurs fréquentes, ou null.
+export function keyPoints(lesson) {
+  const box = (tone, title, list) => (list && list.length ? h('div', { class: 'callout ' + tone }, h('strong', null, title), blocks([{ ul: list }])) : null);
+  return { retenir: box('keep', '📌 À retenir', lesson.retenir), pieges: box('warn', '⚠️ Erreurs fréquentes', lesson.pieges) };
+}
+
 // Correction d'une question de cas ou de sujet blanc, suivie de son barème s'il existe.
 export function correction(q) {
   return h('div', { class: 'case-a' }, blocks(q.a),

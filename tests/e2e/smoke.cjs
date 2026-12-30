@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 
 const KEY = 'dcg-revision-v1';
 const VIEWS = ['#/', '#/plan', '#/stats', '#/settings', '#/prog', '#/prog?ue=2', '#/ch?k=2:3.2b', '#/train', '#/train?ue=6', '#/ex', '#/ex?ue=11', '#/ex?id=g10-lineaire&seed=4',
-  '#/cases', '#/cases?ue=4', '#/mock', '#/mock?id=ex2-001', '#/res', '#/notes?ue=2', '#/synth', '#/formulas', '#/glossary?ue=7', '#/cards?ue=6', '#/exams', '#/links', '#/memos', '#/search?q=tva', '#/quiz?ue=7', '#/review?mode=hard', '#/inconnue'];
+  '#/cases', '#/cases?ue=4', '#/mock', '#/mock?id=ex2-001', '#/res', '#/notes?ue=2', '#/synth', '#/essentiel?ue=4', '#/formulas', '#/glossary?ue=7', '#/cards?ue=6', '#/exams', '#/links', '#/memos', '#/search?q=tva', '#/quiz?ue=7', '#/review?mode=hard', '#/inconnue'];
 
 (async () => {
   const base = process.env.BASE || 'http://localhost:8000/';
@@ -72,7 +72,7 @@ const VIEWS = ['#/', '#/plan', '#/stats', '#/settings', '#/prog', '#/prog?ue=2',
   await page.route('**/*.webm', (r) => r.abort());
   await open('#/ch?k=2:1.1');
   await page.click('.player .btn');
-  await page.waitForFunction(() => window.spoken.length === 1);
+  await page.waitForFunction(() => window.spoken.length === 1); // le titre, puis le premier passage
   await page.evaluate(() => speechSynthesis.last.onend());
   expect((await page.evaluate(() => window.spoken.length)) === 2 && await page.locator('.reading').count() === 1, 'le cours doit être lu passage par passage');
   await page.click('.player .btn');
@@ -80,6 +80,15 @@ const VIEWS = ['#/', '#/plan', '#/stats', '#/settings', '#/prog', '#/prog?ue=2',
   await page.click('.player .btn');
   await open('#/res');
   expect(!(await page.evaluate(() => speechSynthesis.speaking)), 'la voix doit s\'arrêter en quittant le cours');
+  // L'essentiel d'une UE : départ d'un chapitre, puis chapitre suivant
+  const chapterRead = () => page.evaluate(() => [...document.querySelectorAll('.essential section')].findIndex((x) => x.classList.contains('reading')));
+  await open('#/essentiel?ue=6');
+  await page.click('.essential section:nth-of-type(3) .btn');
+  await page.waitForFunction(() => document.querySelector('.essential .reading'));
+  expect(await chapterRead() === 2, 'l\'essentiel doit partir du chapitre choisi');
+  await page.click('[aria-label="Passage suivant"]');
+  await page.waitForTimeout(200);
+  expect(await chapterRead() === 3, 'l\'essentiel doit passer au chapitre suivant');
   await page.unroute('**/*.webm');
 
   // Écoute d'un cours enregistré : lecture, déplacement, vitesse retenue, arrêt en quittant la page
@@ -88,7 +97,7 @@ const VIEWS = ['#/', '#/plan', '#/stats', '#/settings', '#/prog', '#/prog?ue=2',
   if (recorded) {
     const time = () => page.innerText('.times');
     await page.click('.player .btn');
-    await page.waitForFunction(() => /^0:0[1-9]/.test(document.querySelector('.times').textContent));
+    await page.waitForFunction(() => /^0:0[1-9]/.test(document.querySelector('.times').textContent) && document.querySelector('.reading'));
     expect(await page.locator('.reading').count() === 1 && !(await page.evaluate(() => speechSynthesis.speaking)), 'l\'enregistrement doit être joué, pas la voix du téléphone');
     await page.evaluate(() => { const bar = document.querySelector('.seek input'); bar.value = 60; bar.dispatchEvent(new Event('input')); });
     await page.waitForFunction(() => /^1:0/.test(document.querySelector('.times').textContent));

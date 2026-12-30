@@ -40,11 +40,25 @@ export function phoneVoice(parts, on) {
     } catch (e) { /* facultatif */ }
   }
 
+  // Reprend la lecture au passage numéro `i`.
+  function restart(i) {
+    index = i;
+    if (!playing) return;
+    silence();
+    timer = setTimeout(speak, RESTART);
+  }
+  const firstOf = (at) => parts.findIndex((p) => p.at === at);
+  function goTo(at) { if (firstOf(at) >= 0) restart(firstOf(at)); }
+  function next() {
+    const i = parts.findIndex((p, n) => n > index && p.at !== parts[index].at);
+    if (i >= 0) restart(i);
+  }
+
   function play(speed) { rate = speed; playing = true; silence(); speak(); keepAwake(true); on.state(true); }
   function pause() { playing = false; silence(); keepAwake(false); on.state(false); }
   return {
-    play, pause,
+    play, pause, goTo, next,
     stop() { index = 0; if (playing) pause(); else silence(); },
-    setRate(speed) { rate = speed; if (playing) { silence(); timer = setTimeout(speak, RESTART); } },
+    setRate(speed) { rate = speed; restart(index); },
   };
 }

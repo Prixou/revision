@@ -217,7 +217,7 @@ textarea { resize: vertical; }
 .form { display: grid; gap: 10px; margin-top: 12px; }
 details.add { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0 14px; margin-bottom: 12px; }
 details.add[open] { padding-bottom: 14px; }
-.card-list + details.add, .duo + details.add { margin-top: 12px; }
+.card-list + details.add, .duo + details.add, .duo + .notice { margin-top: 12px; }
 details.add summary { min-height: 52px; padding: 8px 0; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
 
 /* Tablette / ordinateur : un peu d'air, raccourcis clavier visibles */
@@ -399,6 +399,14 @@ a.tile { color: var(--text); text-decoration: none; }
 .chain { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-height: 32px; }
 .audio-offline { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
 .audio-offline .btn { margin: 0; flex: none; }
+.essential section { margin: 22px 0 28px; scroll-margin-top: calc(var(--safe-t) + 150px); }
+.essential section.reading { box-shadow: none; background: none; }
+.essential section.reading .essential-head { border-color: var(--primary); }
+.essential section.reading h2 { color: var(--primary); }
+.essential-head { display: flex; align-items: flex-start; gap: 10px; padding-bottom: 6px; border-bottom: 2px solid var(--border); }
+.essential-head h2 { flex: 1; min-width: 0; margin: 0; }
+.essential-head .btn { margin: 0; flex: none; }
+.essential .btn-text { text-align: left; }
 .reading { background: var(--track); border-radius: 10px; box-shadow: 0 0 0 6px var(--track); }
 .lesson h3 { font-size: 1.08rem; margin: 24px 0 8px; }
 .lesson p { margin: 8px 0; }
@@ -466,9 +474,11 @@ details.exam summary { gap: 10px; }
 /* Papier : toujours en clair, sans les commandes ; « print-only » n'existe que là. */
 .print-only { display: none; }
 @media print {
-  .tabbar, .top, .dock, .card-tools, .back, .btn, .btn-text, .player, .exam-bar, .memo, .duo, .notice, .syn-links, .no-print { display: none !important; }
+  .tabbar, .top, .dock, .card-tools, .back, .btn, .btn-text, .player, .exam-bar, .memo, .duo, .notice, .chips, .syn-links, .no-print { display: none !important; }
   .chapter > :not(h1):not(.lesson) { display: none; }
   .print-only { display: block; }
+  .essential section { margin: 14px 0; }
+  .essential .callout { margin: 8px 0; padding: 6px 12px; }
   body { font-size: 11pt; background: none; }
   main { max-width: none; padding: 0; }
   h1, h2, h3, caption { break-after: avoid; }

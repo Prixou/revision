@@ -1,7 +1,7 @@
 // Catalogue du contenu : programme (chapitres), cours, fiches, cartes, QCM, cas, sujets blancs, synthèses, lexique.
 // Le contenu vit dans data/ (JSON). Ce module le charge et fournit les requêtes de lecture.
 import { maskCloze, revealCloze } from './cloze.js';
-import { speechKey } from './speech.js';
+import { essentialKey, lessonKey } from './speech.js';
 
 const UE_COLLECTIONS = ['lessons', 'notes', 'cards', 'qcm', 'cases', 'exams', 'synth', 'glossary'];
 const GLOBAL_FILES = { 'meta.json': 'meta', 'programme.json': 'programme', 'epreuves.json': 'epreuves', 'links.json': 'links', 'audio.json': 'audio' };
@@ -81,7 +81,7 @@ export function createCatalog(raw, gens = []) {
   }));
   const chapterIndex = new Map(chapters.map((c) => [c.key, c]));
   const recordings = raw.audio || [];
-  const recordingIndex = new Map(recordings.map((r) => [r.id, r]));
+  const recorded = (id, key) => recordings.find((r) => r.id === id && r.k === key) || null;
 
   return {
     meta,
@@ -91,8 +91,13 @@ export function createCatalog(raw, gens = []) {
     epreuves: raw.epreuves || {},
     links: raw.links || [],
     recordings,
-    // Enregistrement d'un cours, s'il correspond encore à son texte.
-    recordingFor(lesson) { const r = lesson && recordingIndex.get(lesson.id); return r && r.k === speechKey(lesson) ? r : null; },
+    // Enregistrement du cours d'un chapitre, s'il correspond encore au texte.
+    recordingFor(c) { return c.lesson ? recorded(c.lesson.id, lessonKey(c.lesson, c.title)) : null; },
+    // L'essentiel d'une UE : chapitres qui ont des points à retenir, et leur enregistrement d'un seul tenant.
+    essentialFor(ue) {
+      const list = chapters.filter((c) => c.ue === String(ue) && c.lesson && (c.lesson.retenir || []).length);
+      return { chapters: list, track: list.length ? recorded('e' + ue, essentialKey(list)) : null };
+    },
     notes: all.notes, cards: scoped.cards, allCards: all.cards, qcm: scoped.qcm, cases: scoped.cases,
     exams: all.exams, synth: all.synth, glossary: all.glossary, gens: all.gens, lessons: all.lessons, chapters,
     ueKeys: Object.keys(ues),

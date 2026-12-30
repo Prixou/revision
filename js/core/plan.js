@@ -15,7 +15,7 @@ const FIRST_MOCK_WEEK = 6;       // à partir de cette semaine, un sujet blanc r
 export const PHASES = {
   learn: { label: 'Apprentissage', tip: 'Avance chapitre par chapitre, révise tes cartes chaque jour et fais chaque semaine les cas pratiques prévus.' },
   consolidate: { label: 'Consolidation', tip: 'Le programme est vu : travaille tes points faibles et enchaîne deux sujets blancs par semaine.' },
-  final: { label: 'Dernière ligne droite', tip: 'Plus de nouveau chapitre : formulaire, synthèses, erreurs et cartes fragiles, dans l\'ordre des épreuves.' },
+  final: { label: 'Dernière ligne droite', tip: 'Plus de nouveau chapitre : l\'essentiel à écouter, formulaire, synthèses, erreurs et cartes fragiles, dans l\'ordre des épreuves.' },
   over: { label: 'Épreuves terminées', tip: 'Bravo, c\'est fini.' },
 };
 
