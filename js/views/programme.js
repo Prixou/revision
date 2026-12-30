@@ -10,6 +10,7 @@ import { track } from '../core/journal.js';
 import { memosFor } from '../core/memos.js';
 import { lessonSpeech } from '../core/speech.js';
 import { memoBox } from '../ui/memo.js';
+import { offlineAudio } from '../ui/recordings.js';
 import { speechPlayer } from '../ui/speech.js';
 import { ueWeakPoints } from '../core/session.js';
 
@@ -49,6 +50,7 @@ export function programmeView(ctx, params) {
     h('div', { class: 'duo' },
       h('a', { class: 'btn', href: hrefs.synth(ue) }, '🗺️ Synthèses'),
       h('a', { class: 'btn', href: hrefs.formulas(ue) }, '🧩 Formulaire')),
+    offlineAudio(chapters.map((c) => cat.recordingFor(c.lesson)).filter(Boolean), cat.recordings),
     h('h2', null, 'Chapitres'),
     chapters.length ? null : emptyBox('Le découpage de cette UE arrive bientôt.'),
     parts.concat({ id: null, title: '' }).map((p) => {
@@ -127,7 +129,7 @@ export function chapterView(ctx, params) {
   const done = !!(st && st.done);
   const day = today(ctx.now());
   const cs = cardStats(cards, state.progress, day), qs = qcmStats(qcm, state.qcm);
-  const lesson = c.lesson ? lessonSection(c.lesson) : null;
+  const lesson = c.lesson ? lessonSection(cat, c, next) : null;
 
   ctx.render(h('div', { class: 'chapter' },
     h('a', { class: 'back', href: hrefs.programme(c.ue) }, '← ' + cat.ueShort(c.ue)),
@@ -176,8 +178,9 @@ function officialBlock(c) {
     c.limits && c.limits.length ? [h('strong', null, 'Non exigible à l\'examen'), h('ul', { class: 'syn-list limits' }, c.limits.map((x) => h('li', null, x)))] : null);
 }
 
-// Cours rédigé et son lecteur vocal : le passage lu est mis en évidence.
-function lessonSection(l) {
+// Cours rédigé et son lecteur : le passage lu est mis en évidence.
+function lessonSection(cat, c, next) {
+  const l = c.lesson;
   const body = blocks(l.blocks);
   const box = (tone, title, list) => (list && list.length ? h('div', { class: 'callout ' + tone }, h('strong', null, title), blocks([{ ul: list }])) : null);
   const spots = Object.assign({}, body.map((b) => (Array.isArray(b) ? b[0] : b)), {
@@ -185,12 +188,16 @@ function lessonSection(l) {
     pieges: box('warn', '⚠️ Erreurs fréquentes', l.pieges),
   });
   let shown = null;
-  const player = speechPlayer(lessonSpeech(l), (at) => {
+  const onPart = (at) => {
     const spot = at == null ? null : spots[at];
     if (spot === shown) return;
     if (shown) shown.classList.remove('reading');
     if (spot) { spot.classList.add('reading'); spot.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     shown = spot;
+  };
+  const player = speechPlayer({
+    parts: lessonSpeech(l), track: cat.recordingFor(l), title: c.title + ' · ' + cat.ueShort(c.ue), onPart,
+    next: next && next.lesson ? { title: next.title, track: cat.recordingFor(next.lesson), open: () => { location.hash = hrefs.chapter(next.key); } } : null,
   });
   return {
     node: h('article', { class: 'lesson' }, datedNote(l), player ? player.node : null, body, spots.retenir, spots.pieges,

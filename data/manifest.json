@@ -1,5 +1,5 @@
 {
- "version": "d833ca81ef",
+ "version": "46c50622bb",
  "shell": [
   "./",
   "index.html",
@@ -44,9 +44,12 @@
   "js/ui/files.js",
   "js/ui/items.js",
   "js/ui/memo.js",
+  "js/ui/recordings.js",
   "js/ui/router.js",
   "js/ui/speech.js",
   "js/ui/updates.js",
+  "js/ui/voice-file.js",
+  "js/ui/voice-phone.js",
   "js/views/cases.js",
   "js/views/exams.js",
   "js/views/exercises.js",

@@ -8,7 +8,7 @@ export const DATA = path.join(ROOT, 'data');
 
 // Collections par UE, dans l'ordre de chargement du manifeste.
 export const COLLECTIONS = ['lessons', 'notes', 'cards', 'qcm', 'cases', 'exams', 'synth', 'glossary'];
-export const GLOBAL = ['meta.json', 'programme.json', 'epreuves.json', 'links.json'];
+export const GLOBAL = ['meta.json', 'programme.json', 'epreuves.json', 'links.json', 'audio.json'];
 
 export function readJson(file) { return JSON.parse(fs.readFileSync(file, 'utf8')); }
 
@@ -28,10 +28,10 @@ export function ueDirs() {
 
 export function collectionFile(ue, kind) { return path.join(DATA, 'ue' + ue, kind + '.json'); }
 
-// Charge toutes les données : { meta, programme, epreuves, links, collections: { ue: { kind: [...] } } }
+// Charge toutes les données : { meta, programme, epreuves, links, audio, collections: { ue: { kind: [...] } } }
 export function loadAll() {
   const read = (name, fallback) => { const f = path.join(DATA, name); return fs.existsSync(f) ? readJson(f) : fallback; };
-  const out = { meta: read('meta.json', null), programme: read('programme.json', {}), epreuves: read('epreuves.json', {}), links: read('links.json', []), collections: {} };
+  const out = { meta: read('meta.json', null), programme: read('programme.json', {}), epreuves: read('epreuves.json', {}), links: read('links.json', []), audio: read('audio.json', []), collections: {} };
   ueDirs().forEach((d) => {
     const ue = Number(d.slice(2));
     out.collections[ue] = {};

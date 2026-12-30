@@ -1,9 +1,10 @@
 // Catalogue du contenu : programme (chapitres), cours, fiches, cartes, QCM, cas, sujets blancs, synthèses, lexique.
 // Le contenu vit dans data/ (JSON). Ce module le charge et fournit les requêtes de lecture.
 import { maskCloze, revealCloze } from './cloze.js';
+import { speechKey } from './speech.js';
 
 const UE_COLLECTIONS = ['lessons', 'notes', 'cards', 'qcm', 'cases', 'exams', 'synth', 'glossary'];
-const GLOBAL_FILES = { 'meta.json': 'meta', 'programme.json': 'programme', 'epreuves.json': 'epreuves', 'links.json': 'links' };
+const GLOBAL_FILES = { 'meta.json': 'meta', 'programme.json': 'programme', 'epreuves.json': 'epreuves', 'links.json': 'links', 'audio.json': 'audio' };
 
 // Temps moyen d'étude par élément (minutes) : sert à répartir les chapitres dans le plan de révision.
 const MINUTES = { note: 1.2, qcm: 0.7, gen: 4 };
@@ -29,7 +30,7 @@ function matchesKind(c, kind) {
 export async function loadRaw(fetchJson, manifestUrl) {
   const manifest = await fetchJson(manifestUrl);
   const files = await Promise.all(manifest.files.map(async (path) => ({ path, data: await fetchJson(path) })));
-  const raw = { meta: null, programme: {}, epreuves: {}, links: [] };
+  const raw = { meta: null, programme: {}, epreuves: {}, links: [], audio: [] };
   UE_COLLECTIONS.forEach(k => { raw[k] = []; });
   files.forEach(({ path, data }) => {
     const base = path.split('/').pop();
@@ -79,6 +80,8 @@ export function createCatalog(raw, gens = []) {
     }));
   }));
   const chapterIndex = new Map(chapters.map((c) => [c.key, c]));
+  const recordings = raw.audio || [];
+  const recordingIndex = new Map(recordings.map((r) => [r.id, r]));
 
   return {
     meta,
@@ -87,6 +90,9 @@ export function createCatalog(raw, gens = []) {
     programme: raw.programme || {},
     epreuves: raw.epreuves || {},
     links: raw.links || [],
+    recordings,
+    // Enregistrement d'un cours, s'il correspond encore à son texte.
+    recordingFor(lesson) { const r = lesson && recordingIndex.get(lesson.id); return r && r.k === speechKey(lesson) ? r : null; },
     notes: all.notes, cards: scoped.cards, allCards: all.cards, qcm: scoped.qcm, cases: scoped.cases,
     exams: all.exams, synth: all.synth, glossary: all.glossary, gens: all.gens, lessons: all.lessons, chapters,
     ueKeys: Object.keys(ues),

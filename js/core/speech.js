@@ -1,16 +1,20 @@
-// Lecture à voix haute : un cours devient une suite de phrases courtes, faciles à dire. Logique pure, sans navigateur.
+// Lecture à voix haute : un cours devient une suite de phrases faciles à dire. Logique pure, sans navigateur.
+// Deux voix : l'enregistrement du cours (tools/voix.py), sinon la voix du téléphone, qui lit des passages courts.
 
 const MAX = 180; // au-delà, certains téléphones coupent la phrase en cours de route
 const PER_MINUTE = 850; // caractères lus en une minute, à vitesse normale
 
-// Sigles prononcés comme des mots ; tous les autres sont épelés.
-const SPOKEN = new Set(('ADEME BODACC CAF CUMP ET GAEC GEPP INPI ISO LED LOLF MAIF MEDAF PACTE PEPS PERT PESTEL '
-  + 'SCIC SCOP SEB SMIC SWOT TIR VAN VRIN').split(' '));
+// Sigles prononcés comme des mots, écrits comme on les dit ; tous les autres sont épelés.
+const SPOKEN = {
+  ADEME: 'adème', BODACC: 'bodac', CAF: 'caf', CUMP: 'cump', ET: 'et', GAEC: 'gaec', GEPP: 'gepp', INPI: 'inpi', ISO: 'iso',
+  LED: 'led', LOLF: 'lolf', MAIF: 'maïf', MEDAF: 'médaf', PACTE: 'pacte', PEPS: 'peps', PERT: 'pert', PESTEL: 'pestel',
+  SCIC: 'scic', SCOP: 'scop', SEB: 'seb', SMIC: 'smic', SWOT: 'swot', TIR: 'tir', VAN: 'vanne', VRIN: 'vrine',
+};
 const ROMAN = { II: '2', III: '3', IV: '4' };
 const POWERS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 
-const power = (run) => ' puissance ' + run.split('').map((c) => (c === '⁻' ? 'moins ' : c === 'ⁿ' ? 'n' : POWERS.indexOf(c))).join('');
-const acronym = (all, before, word) => before + (SPOKEN.has(word) ? word.toLowerCase() : ROMAN[word] || word.split('').join(' '));
+const power = (run) => (run === '²' ? ' au carré' : run === '³' ? ' au cube' : ' puissance ' + run.split('').map((c) => (c === '⁻' ? 'moins ' : c === 'ⁿ' ? 'n' : POWERS.indexOf(c))).join(''));
+const acronym = (all, before, word) => before + (SPOKEN[word] || ROMAN[word] || word.split('').join(' '));
 
 // Symboles et abréviations remplacés par des mots, dans cet ordre.
 const RULES = [
@@ -68,14 +72,27 @@ function say(b) {
   return [];
 }
 
-// Passages d'un cours : [{ at, text }]. `at` repère le bloc lu : son numéro, « retenir » ou « pieges ».
-export function lessonSpeech(lesson) {
+// Lignes d'un cours, dans l'ordre de lecture : [{ at, text }]. `at` repère le bloc lu : son numéro, « retenir » ou « pieges ».
+export function lessonLines(lesson) {
   const out = [];
-  const add = (at, list) => list.forEach((s) => String(s).split('\n').forEach((line) => chunks(speakable(line)).forEach((text) => out.push({ at, text }))));
+  const add = (at, list) => list.forEach((s) => String(s).split('\n').forEach((text) => out.push({ at, text })));
   lesson.blocks.forEach((b, i) => add(i, say(b)));
   if ((lesson.retenir || []).length) add('retenir', ['À retenir.'].concat(lesson.retenir));
   if ((lesson.pieges || []).length) add('pieges', ['Erreurs fréquentes.'].concat(lesson.pieges));
   return out;
+}
+
+// Passages courts pour la voix du téléphone.
+export function lessonSpeech(lesson) {
+  return lessonLines(lesson).flatMap(({ at, text }) => chunks(speakable(text)).map((t) => ({ at, text: t })));
+}
+
+// Empreinte du texte d'un cours : un enregistrement ne sert que si le cours n'a pas changé depuis.
+export function speechKey({ blocks, retenir, pieges }) {
+  const text = JSON.stringify([blocks, retenir, pieges]);
+  let x = 0x811c9dc5; // FNV-1a
+  for (let i = 0; i < text.length; i++) x = Math.imul(x ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  return x.toString(36);
 }
 
 export function speechMinutes(parts) {
