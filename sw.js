@@ -1,7 +1,7 @@
 // Cache d'abord : l'application s'ouvre tout de suite, même sans réseau ou avec un réseau très lent.
 // VERSION est écrite par tools/build.js. Quand elle change, le navigateur télécharge la nouvelle version en arrière-plan,
 // en entier ou pas du tout ; js/ui/updates.js propose alors de recharger la page.
-const VERSION = 'd358205082';
+const VERSION = '5f65cef42c';
 const CACHE = 'dcg-' + VERSION;
 const AUDIO = 'dcg-audio'; // cours enregistrés, gérés par js/ui/recordings.js : une mise à jour ne les efface pas
 const MANIFEST = 'data/manifest.json';
