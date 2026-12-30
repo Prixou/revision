@@ -27,7 +27,8 @@ Types de flashcards : 1844 questions, 316 à trous, 316 calculs, 117 écritures 
 - **Ma séance** : la liste du jour, dans l'ordre où la faire. Elle vient d'un plan calé sur les dates officielles des épreuves, en trois
   phases (apprentissage, consolidation, dernière ligne droite). Le plan se recalcule chaque jour : un retard est réparti tout seul.
 - **Cours** : un cours rédigé par chapitre du programme, avec ce qu'il faut retenir, les pièges, les cartes, les QCM et les exercices liés.
-  Chaque cours s'écoute aussi, avec la voix du téléphone (pause, vitesse, passage lu mis en évidence).
+  Chaque cours s'écoute aussi, lu par une voix naturelle enregistrée : vitesse, retour de 15 secondes, passage lu mis en évidence, enchaînement
+  des cours, commandes sur l'écran verrouillé. Les cours d'une UE se téléchargent pour être écoutés sans réseau.
 - **Sur papier** : un sujet blanc s'imprime en entier, sans le corrigé, pour s'entraîner dans les conditions de l'épreuve. Les cours, les cas et
   les synthèses s'impriment aussi (ou s'enregistrent en PDF).
 - **Cartes** à répétition espacée (algorithme FSRS-5) : chaque carte revient juste avant l'oubli.
@@ -55,6 +56,7 @@ js/gen/                                   exercices chiffrés : un générateur 
 js/ui/                                    briques d'interface : dom (h), composants, graphiques, routeur, notes, lecteur vocal, mises à jour
 js/views/                                 une vue par écran
 data/                                     tout le contenu, en JSON
+audio/                                    cours enregistrés (WebM / Opus), listés dans data/audio.json
 tools/                                    outils Node, sans dépendance
 tests/                                    tests unitaires (node --test) et parcours complet dans un navigateur (tests/e2e)
 ```
@@ -148,6 +150,23 @@ Dans `js/gen/ue<N>*.js`, un exercice est un objet `{ id, ue, ch, title, level, m
 1. Mets à jour `js/gen/rates.js` : tous les exercices suivent.
 2. Cherche l'ancienne année dans les champs `d` : `grep -n '"d":"[^"]*2026' data/ue4/*.json`.
 3. Corrige les cours et les fiches avec `patch.js`, puis lance `build`, `check` et les tests.
+4. Réenregistre les cours modifiés (paragraphe suivant).
+
+### Enregistrer la voix des cours
+
+`tools/voix.py` lit les cours avec [Pocket TTS](https://kyutai.org/pocket-tts) (modèle libre de Kyutai, voix « estelle ») sur un simple
+processeur, sans clé ni abonnement. Chaque phrase est réécoutée par un modèle de reconnaissance vocale (Parakeet), et refaite si elle est mal
+dite. L'installation est décrite en tête du fichier ; les modèles (1,4 Go) se téléchargent au premier lancement. Compte une à deux minutes par
+cours avec quatre processus. Ensuite :
+
+```
+~/voix/bin/python tools/voix.py              # seulement les cours nouveaux ou modifiés
+~/voix/bin/python tools/voix.py --id l4-005  # un cours précis
+node tools/build.js && node tools/check.js
+```
+
+Tant qu'un cours modifié n'est pas réenregistré, l'application le fait lire par la voix du téléphone. La façon de dire les chiffres, les sigles et
+les symboles se règle dans `tools/lib/diction.js` (enregistrements) et `js/core/speech.js` (les deux voix).
 
 ### Nouvelle session d'examen
 
@@ -160,3 +179,6 @@ contrôlées sur le BOFiP, le plan comptable de l'Autorité des normes comptable
 être consulté directement : les articles de loi ont été recoupés par d'autres sources. Chaque UE a été relue par un relecteur indépendant,
 qui a refait les calculs, puis corrigée. Une erreur reste possible : le bouton « Signaler une erreur » garde ta remarque dans les réglages.
 Tes cours et ton enseignant ont le dernier mot.
+
+Voix des cours : [Pocket TTS](https://huggingface.co/kyutai/pocket-tts), de Kyutai, licence CC BY 4.0 ; voix « estelle », CC0. Les cours
+sont dits par une voix de synthèse, à partir d'un échantillon publié pour cet usage.

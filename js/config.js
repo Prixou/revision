@@ -30,6 +30,8 @@ export const DEFAULT_SETTINGS = {
   newPerDay: 0,         // 0 = automatique (calculé d'après la date des épreuves)
   practice: 2,          // cas pratiques ou sujets blancs par semaine pendant l'apprentissage
   ues: null,            // UE préparées (null = toutes)
+  listenRate: 1,        // vitesse d'écoute des cours
+  listenChain: false,   // passer au cours suivant à la fin de l'écoute
 };
 
 // Types de flashcards : '' (question), 'cloze' (à trous), 'calc', 'ecr', 'formule'

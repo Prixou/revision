@@ -6,16 +6,16 @@ import { loadRecording } from './recordings.js';
 import { fileVoice } from './voice-file.js';
 import { phoneVoice } from './voice-phone.js';
 
-const RATES = [1, 1.25, 1.5, 0.8];
-let rate = RATES[0]; // vitesse, enchaînement : gardés d'un cours à l'autre
-let chain = false;
+const RATES = [1, 1.25, 1.5, 0.8, 0.9];
 let autoplay = false; // le cours précédent vient de finir, et l'on enchaîne
 
 const clock = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
 // `parts` : passages pour la voix du téléphone ; `track` : enregistrement, ou null ; `onPart(at)` : bloc lu, puis null à la fin ;
-// `next` : cours suivant { title, track, open() }, ou null. Renvoie { node, stop }, ou null si le navigateur ne sait rien lire.
-export function speechPlayer({ parts, track, title, onPart, next }) {
+// `next` : cours suivant { title, track, open() }, ou null ; `store` : retient la vitesse et l'enchaînement.
+// Renvoie { node, stop }, ou null si le navigateur ne sait rien lire.
+export function speechPlayer({ store, parts, track, title, onPart, next }) {
+  let { listenRate: rate, listenChain: chain } = store.settings;
   let playing = false, started = false, waiting = false;
   const follows = autoplay;
   autoplay = false;
@@ -37,6 +37,7 @@ export function speechPlayer({ parts, track, title, onPart, next }) {
   const phone = phoneVoice(parts, on);
   let voice = fileVoice(track, title, on) || phone;
   if (!voice) return null;
+  const why = voice.seconds ? '' : (track ? 'Ce navigateur ne sait pas lire l\'enregistrement' : 'Ce cours n\'est pas encore enregistré') + ' : voix du téléphone.';
 
   const main = h('button', { class: 'btn grow', type: 'button', onclick: toggle });
   const speed = h('button', { class: 'btn', type: 'button', onclick: nextRate });
@@ -44,14 +45,14 @@ export function speechPlayer({ parts, track, title, onPart, next }) {
   const bar = h('input', { type: 'range', min: 0, max: Math.round(voice.seconds || 0), step: 1, value: 0, 'aria-label': 'Position dans le cours', oninput: () => voice.seek(Number(bar.value)) });
   const times = h('span', { class: 'muted small times' });
   const seekRow = h('div', { class: 'player-row seek' }, h('button', { class: 'btn small', type: 'button', 'aria-label': 'Reculer de 15 secondes', onclick: () => voice.back() }, '−15 s'), bar, times);
-  const chainBox = h('input', { type: 'checkbox', checked: chain, onchange: () => { chain = chainBox.checked; prepareNext(); } });
+  const chainBox = h('input', { type: 'checkbox', checked: chain, onchange: () => { chain = chainBox.checked; store.setSettings({ listenChain: chain }); prepareNext(); } });
   const chainRow = next ? h('label', { class: 'small chain' }, chainBox, ' Enchaîner avec : ' + next.title) : null;
   const status = h('p', { class: 'muted small', role: 'status' });
   const node = h('div', { class: 'player' }, h('div', { class: 'player-row' }, main, speed, quit), seekRow, chainRow, status);
 
-  function paint(message = '') {
+  function paint(message = started ? '' : why) {
     const minutes = voice.seconds ? Math.max(1, Math.round(voice.seconds / 60 / rate)) : speechMinutes(parts) / rate;
-    main.textContent = playing ? '⏸ Pause' : started ? '▶ Reprendre' : '🔊 Écouter le cours (' + minutesLabel(minutes) + ')';
+    main.textContent = playing ? '⏸ Pause' : started ? '▶ Reprendre' : '🎧 Écouter le cours (' + minutesLabel(minutes) + ')';
     main.disabled = waiting;
     speed.textContent = '× ' + String(rate).replace('.', ',');
     speed.setAttribute('aria-label', 'Vitesse de lecture : ' + String(rate).replace('.', ','));
@@ -64,7 +65,7 @@ export function speechPlayer({ parts, track, title, onPart, next }) {
   }
   function toggle() { if (playing) voice.pause(); else { voice.play(rate); prepareNext(); } }
   function stop() { voice.stop(); playing = started = waiting = false; onPart(null); paint(); }
-  function nextRate() { rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; voice.setRate(rate); paint(); }
+  function nextRate() { rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; store.setSettings({ listenRate: rate }); voice.setRate(rate); paint(); }
   // Le cours suivant est chargé d'avance : l'enchaînement marche écran éteint, même si le réseau faiblit.
   function prepareNext() { if (chain && next && next.track && voice.seconds) loadRecording(next.track.f).catch(() => { /* il sera demandé plus tard */ }); }
 

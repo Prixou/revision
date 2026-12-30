@@ -75,7 +75,7 @@ const FEMININE = 'fois|actions?|parts?|années?|heures?|semaines?|pièces?|unit�
 // Règles sur les nombres, dans cet ordre.
 const NUMBERS = [
   [/[\s\u00a0\u2009\u202f]+/g, ' '], [/\bBOFiP\b/g, 'Bofip'], [/\bDGFiP\b/g, 'D G fip'], [/\bimpots(?=\.gouv)/g, 'impôts'], [/\.gouv\b/g, ' point gouv'], [/\.fr\b/g, ' point F R'],
-  [/\bCAC 40\b/g, 'Cac quarante'], [/\bkWh\b/g, 'kilowattheures'], [/\bln (?=[yAB])/g, 'logarithme de '], [/\bMcGregor\b/g, 'Mac Gregor'], [/\*\*|[«»]/g, ''],
+  [/\bCAC 40\b/g, 'Cac quarante'], [/\bkWh\b/g, 'kilowattheures'], [/\bln (?=[yAB])/g, 'logarithme de '], [/\bMcGregor\b/g, 'Mac Gregor'], [/\bdonut\b/gi, 'donutte'], [/\*\*|[«»]/g, ''],
   [/\[([^\];]+) ; ([^\];]+)\]/g, 'de $1 à $2'],
   [/\b(\d{1,2})\/(\d{1,2})\/(N|\d{4})\b/g, (all, d, m, y) => (d === '01' || d === '1' ? 'premier' : words(Number(d))) + ' ' + MONTHS[m - 1] + ' ' + y],
   [/\b((?:19|20)\d\d)\/(\d{3,4})\b/g, (all, y, n) => words(Number(y)) + ' barre ' + words(Number(n))],
@@ -115,9 +115,9 @@ const GREEK = { α: 'alpha', β: 'bêta', σ: 'sigma', Σ: 'somme de', Π: 'pi',
 const FINISH = [
   [/ ?: ?\(/g, ' ('], [/\(([^()]*)\)/g, (all, inside) => '(' + inside.replace(/ ?; ?/g, ', ') + ')'], [/ ?; ?/g, '. '],
   [/[₀-₉]/g, (c) => ' ' + UNITS['₀₁₂₃₄₅₆₇₈₉'.indexOf(c)]],
-  [/[αβσΣΠΔ]/g, (c) => ' ' + GREEK[c] + ' '],
+  [/Π\(/g, 'pi de '], [/σ\(/g, 'sigma de '], [/[αβσΣΠΔ]/g, (c) => ' ' + GREEK[c] + ' '],
   [/\$/g, ' dollars'], [/€/g, ' euros'], [/%/g, ' pour cent'], [/S&P/g, 'Standard and Poors'], [/&/g, ' et '],
-  [/(?<![\wÀ-ÿ'’])([A-Z]) ?\((?=[a-zA-Z] ?[),;+]|[a-z][A-Z] )/g, '$1 de '], // C(q), N(m ; σ)
+  [/(?<![\wÀ-ÿ'’])([A-Z]) ?\((?=[a-zA-Z] ?[),;+]|[a-z][A-Z] )|(?<![\wÀ-ÿ'’])([A-Z])\(/g, (all, a, b) => (a || b) + ' de '], // C(q), N(m ; σ), P(T ≤ t)
   [/(?<![\wÀ-ÿ'’])Y(?= (?:a-t-il|échappe))/g, 'y'],
   [/(?<![\wÀ-ÿ])a([XY])\b/g, 'a $1'], [/\b([RK])([efcd])\b/g, (all, a, b) => a + ' ' + b.toUpperCase()], // aX ; Re, Rf, Kc, Kd
   [/(?<![\wÀ-ÿ])[A-Z](?: [A-Z])+(?![\wÀ-ÿ'’])/g, (run) => run.split(' ').map((c) => LETTERS[c]).join('-')], // sigle épelé
@@ -130,8 +130,33 @@ const FINISH = [
 
 const run = (rules, text) => rules.reduce((s, [from, to]) => s.replace(from, to), text);
 
+// « T » et « t » dans la même ligne : « grand té », « petit té ».
+const LONE = /(?<![\p{L}\d'’])[B-XZb-xz](?![\p{L}\d'’])/gu;
+function twins(text) {
+  const seen = new Set(text.match(LONE));
+  return text.replace(LONE, (c) => {
+    const big = c.toUpperCase();
+    return seen.has(big) && seen.has(c.toLowerCase()) ? (c === big ? 'grand ' : 'petit ') + c : c;
+  });
+}
+
+// Une respiration avant chaque résultat d'un calcul en chaîne, et au milieu d'un long passage sans virgule :
+// au-delà d'une cinquantaine de syllabes, le modèle peut sauter des mots.
+const LONG = 170;
+function breathe(text) {
+  return text.replace(/[^.?!]+/g, (sentence) => {
+    let n = 0;
+    return sentence.replace(/,? égale /g, (m) => (n++ ? ', égale ' : m)).split(', ').map((part) => {
+      if (part.length < LONG) return part;
+      const spots = [...part.matchAll(/ (?=(?:et|ou|pour|afin|qui|que|dont|plus|moins|quand|si|dans|avec) )/g)].map((m) => m.index);
+      const spot = spots.sort((a, b) => Math.abs(a - part.length / 2) - Math.abs(b - part.length / 2))[0];
+      return spot ? part.slice(0, spot) + ',' + part.slice(spot) : part;
+    }).join(', ');
+  });
+}
+
 export function diction(text) {
-  const s = run(FINISH, speakable(run(NUMBERS, String(text)))).replace(/(^|[.?!] )(\p{Ll})/gu, (all, before, c) => before + c.toUpperCase());
+  const s = breathe(run(FINISH, speakable(run(NUMBERS, twins(String(text)))))).replace(/(^|[.?!] )(\p{Ll})/gu, (all, before, c) => before + c.toUpperCase());
   return s && !/[.?!]$/.test(s) ? s + '.' : s;
 }
 

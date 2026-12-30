@@ -25,6 +25,7 @@ test('diction : montants, dates, articles et symboles', () => {
     'Article 1832 du Code civil ; article L. 225-38': 'Article mille huit cent trente-deux du Code civil. Article elle deux cent vingt-cinq tiret trente-huit.',
     '3,5 M€, 12 k€ et 2 000 000 €': 'Trois virgule cinq millions d\'euros, douze mille euros et deux millions d\'euros.',
     'L\'IS (25 %) et le CO₂ : q² + 20q': 'L\'i-esse, vingt-cinq pour cent, et le cé-o deux, ku au carré plus vingt ku.',
+    'P(T > t) = 1 − Π(t)': 'Pé de grand té supérieur à petit té, égale un moins pi de petit té.',
     '1 fois en 21 semaines': 'Une fois en vingt et une semaines.',
   };
   Object.entries(cases).forEach(([from, to]) => assert.equal(diction(from), to));

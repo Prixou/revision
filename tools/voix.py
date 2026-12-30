@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Enregistre les cours avec une voix de synthèse naturelle : Pocket TTS, du laboratoire français Kyutai.
 
+Chaque phrase est réécoutée par reconnaissance vocale (Parakeet) et refaite si des mots manquent.
+
 Installation (une fois), dans un dossier hors du dépôt ; il faut aussi Node et ffmpeg :
-    python3 -m venv ~/voix && ~/voix/bin/pip install pocket-tts
+    python3 -m venv ~/voix && ~/voix/bin/pip install pocket-tts "tokenizers<1" onnx-asr
 Utilisation :
     ~/voix/bin/python tools/voix.py              cours nouveaux ou modifiés
     ~/voix/bin/python tools/voix.py --ue 4       une seule UE
@@ -14,11 +16,14 @@ Chaque cours donne audio/<id>.<empreinte du son>.webm et une ligne de data/audio
 Lance ensuite « node tools/build.js ».
 """
 import argparse
+import difflib
 import hashlib
 import json
 import multiprocessing
 import os
+import re
 import subprocess
+import unicodedata
 from pathlib import Path
 
 import numpy as np
@@ -26,10 +31,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 AUDIO, INDEX = ROOT / 'audio', ROOT / 'data' / 'audio.json'
 RATE = 24000                               # échantillons par seconde
-PAUSE = {'phrase': 0.22, 'ligne': 0.38, 'bloc': 0.7}   # silences, en secondes
-CHARS_PER_SECOND = 15.5                    # débit moyen de la voix : repère les phrases ratées
-LEVEL = 0.09                               # volume moyen visé, le même pour toutes les phrases
-TRIES = 4
+PAUSE = {'phrase': 0.32, 'ligne': 0.55, 'bloc': 0.9}   # silences, en secondes : la voix parle vite, l'oreille a besoin de temps
+CHARS_PER_SECOND = 22                      # débit moyen de la voix : repère les phrases coupées ou répétées
+LEVEL, KNEE = 0.18, 0.7                    # volume moyen visé pour chaque phrase, et début de l'arrondi des crêtes
+TRIES, GOOD, DOUBT = 5, 0.06, 0.2          # prises au plus ; part du texte mal entendue acceptée ; à signaler
 
 
 class Speaker:
@@ -48,13 +53,77 @@ class Speaker:
         return self.model.generate_audio(self.state, text).numpy()
 
 
+class Listener:
+    """Relit une prise et mesure ce qui a été mal dit, de 0 (parfait) à 1."""
+
+    def __init__(self):
+        import onnx_asr
+        import onnxruntime
+        o = onnxruntime.SessionOptions()
+        o.intra_op_num_threads = 1
+        self.model = onnx_asr.load_model('nemo-parakeet-tdt-0.6b-v3', quantization='int8', sess_options=o)
+
+    def error(self, sound, text):
+        x = np.arange(0, len(sound), RATE / 16000)      # le modèle écoute en 16 kHz
+        heard = self.model.recognize(np.interp(x, np.arange(len(sound)), sound).astype(np.float32), sample_rate=16000)
+        wanted = letters(text)
+        return 1 - difflib.SequenceMatcher(None, wanted, letters(spoken(heard, wanted)), autojunk=False).ratio(), heard
+
+
+def letters(text):
+    """Texte sans accent, ni espace, ni ponctuation : seul compte ce qui s'entend."""
+    return re.sub('[^a-z]', '', unicodedata.normalize('NFD', text.lower().replace('œ', 'oe')))
+
+
+NAMES = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'a be ce de eu effe ge ache i ji ka elle emme enne o pe ku erre esse te u ve doubleve ixe igrec zede'.split()))
+UNITS = 'zero un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize'.split()
+TENS = 'x dix vingt trente quarante cinquante soixante soixante quatrevingt quatrevingt'.split()
+
+
+def number(n):
+    if n < 17:
+        return UNITS[n]
+    if n < 100:
+        ten, unit = divmod(n, 10)
+        if ten in (7, 9):
+            return TENS[ten] + ('et' if n == 71 else '') + number(10 + unit)
+        return TENS[ten] + ('et' if unit == 1 and ten < 8 else '') + (UNITS[unit] if unit else 's' if ten == 8 else '')
+    for size, name in ((10 ** 9, 'milliard'), (10 ** 6, 'million'), (1000, 'mille'), (100, 'cent')):
+        if n >= size:
+            k, rest = divmod(n, size)
+            return (number(k) if k > 1 or size > 1000 else '') + name + ('s' if k > 1 and size != 1000 and not rest else '') + (number(rest) if rest else '')
+
+
+def spoken(heard, wanted):
+    """La transcription contient des chiffres et des sigles : on les écrit comme ils se disent, en préférant la lecture attendue."""
+    def pick(*ways):
+        return ' ' + next((w for w in ways if letters(w) in wanted), ways[0]) + ' '
+
+    def digits(m):
+        whole, _, part = re.sub(r'[ \u202f\u00a0]', '', m[0]).partition(',')
+        pairs = ''.join(number(int(whole[i:i + 2])) for i in range(0, len(whole), 2))
+        ways = [number(int(whole)), pairs, number(int(whole[:2])) + number(int(whole[2:] or 0))]
+        if not part:
+            return pick(*ways)
+        tail = ''.join('zero' for _ in part[:len(part) - len(part.lstrip('0'))]) + (number(int(part)) if int(part) else '')
+        return pick(ways[0] + 'virgule' + tail, ways[0] + 'virgule' + ''.join(number(int(part[i:i + 2])) for i in range(0, len(part), 2)))
+
+    heard = re.sub(r'\b1ers?\b', 'premier', heard).replace('%', ' pour cent').replace('€', ' euros')
+    heard = re.sub(r'\b[A-Z]{2,}\b', lambda m: pick(''.join(NAMES[c] for c in m[0]), m[0]), heard)
+    return re.sub(r'\d{1,3}(?:[ \u202f\u00a0]\d{3})+(?:,\d+)?|\d+(?:,\d+)?', digits, heard)
+
+
 def trim(sound, floor=0.006, margin=0.04):
     """Retire les silences du début et de la fin."""
     loud = np.flatnonzero(np.abs(sound) > floor)
     if not len(loud):
         return sound[:0]
     keep = int(margin * RATE)
-    return sound[max(0, loud[0] - keep):loud[-1] + keep]
+    cut = sound[max(0, loud[0] - keep):loud[-1] + keep].copy()
+    fade = np.linspace(0, 1, min(240, len(cut) // 2))   # 10 ms : pas de claquement
+    cut[:len(fade)] *= fade
+    cut[len(cut) - len(fade):] *= fade[::-1]
+    return cut
 
 
 def level(sound):
@@ -62,26 +131,33 @@ def level(sound):
     voiced = sound[np.abs(sound) > 0.01]
     if not len(voiced):
         return sound
-    gain = np.clip(LEVEL / np.sqrt(np.mean(voiced ** 2)), 0.4, 3)
-    return sound * min(gain, 0.97 / np.max(np.abs(sound)))
+    sound = sound * np.clip(LEVEL / np.sqrt(np.mean(voiced ** 2)), 0.4, 4)
+    over = np.maximum(np.abs(sound) - KNEE, 0) / (0.97 - KNEE)       # les rares crêtes sont arrondies, sans grésiller
+    return np.where(over > 0, np.sign(sound) * (KNEE + (0.97 - KNEE) * np.tanh(over)), sound).astype(np.float32)
 
 
-def take(speaker, text):
-    """La meilleure prise : on recommence quand la durée est anormale (mots sautés ou répétés)."""
-    expected, best = len(text) / CHARS_PER_SECOND + 0.25, None
+def take(speaker, text, notes):
+    """La meilleure prise : on recommence quand la durée est anormale ou que la relecture entend autre chose."""
+    expected, best = len(text) / CHARS_PER_SECOND + 0.3, None
     for seed in range(TRIES):
         sound = trim(speaker.say(text, seed))
-        gap = abs(np.log(max(len(sound) / RATE, 0.01) / expected))
-        if best is None or gap < best[0]:
-            best = (gap, sound)
-        if gap < 0.45:
+        if len(sound) < RATE // 10:
+            continue
+        gap = max(0, abs(np.log(len(sound) / RATE / expected)) - 0.5)
+        wrong, heard = listener.error(sound, text) if listener else (0, '')
+        score = wrong + gap
+        if best is None or score < best[0]:
+            best = (score, sound, heard)
+        if score < GOOD:
             break
+    if best[0] > DOUBT:
+        notes.append(f'{best[0]:.2f} « {text} » entendu « {best[2]} »')
     return level(best[1])
 
 
 def record(speaker, lesson):
     """Son complet d'un cours et repères de lecture."""
-    parts, marks, length, previous = [], [], 0, None
+    parts, marks, notes, length, previous = [], [], [], 0, None
 
     def add(sound):
         nonlocal length
@@ -97,8 +173,8 @@ def record(speaker, lesson):
         for i, text in enumerate(line['phrases']):
             if i:
                 add(np.zeros(int(PAUSE['phrase'] * RATE), np.float32))
-            add(take(speaker, text))
-    return np.concatenate(parts), marks
+            add(take(speaker, text, notes))
+    return np.concatenate(parts), marks, notes
 
 
 def encode(sound):
@@ -110,21 +186,25 @@ def encode(sound):
     return draft
 
 
-speaker = None                             # une voix par processus
+speaker = listener = None                  # une voix et une oreille par processus
 
 
 def start(language, voice):
-    global speaker
+    global speaker, listener
     speaker = Speaker(language, voice)
+    try:
+        listener = Listener()
+    except ImportError:
+        print('onnx-asr absent : pas de relecture', flush=True)
 
 
 def work(lesson):
-    sound, marks = record(speaker, lesson)
+    sound, marks, notes = record(speaker, lesson)
     draft = encode(sound)
     data = draft.read_bytes()
     name = f"{lesson['id']}.{hashlib.sha1(data).hexdigest()[:8]}.webm"
     draft.replace(AUDIO / name)
-    return {'id': lesson['id'], 'k': lesson['k'], 'f': name, 's': len(data), 't': round(len(sound) / RATE, 1), 'm': marks}
+    return {'id': lesson['id'], 'k': lesson['k'], 'f': name, 's': len(data), 't': round(len(sound) / RATE, 1), 'm': marks}, notes
 
 
 def save(index, order):
@@ -140,6 +220,7 @@ def main():
     options.add_argument('--ue', type=int)
     options.add_argument('--id', nargs='+', default=[])
     options.add_argument('--tout', action='store_true')
+    options.add_argument('--max', type=int, help='nombre de cours pour cette fois ; relance ensuite pour continuer')
     options.add_argument('--voix', default='estelle')
     options.add_argument('--langue', default='french_24l', help='modèle de Pocket TTS ; « french » est plus rapide, un peu moins naturel')
     options.add_argument('--processus', type=int, default=max(1, (os.cpu_count() or 2) // 2))
@@ -151,14 +232,18 @@ def main():
     index = {i: r for i, r in index.items() if i in order}
     fresh = lambda x: x['id'] in index and index[x['id']]['k'] == x['k'] and (AUDIO / index[x['id']]['f']).exists()
     todo = [x for x in lessons if (x['id'] in o.id if o.id else (o.ue in (None, x['ue']) and (o.tout or not fresh(x))))]
+    rank = {x['id']: sum(y['ue'] == x['ue'] for y in lessons[:i]) for i, x in enumerate(lessons)}
+    todo = sorted(todo, key=lambda x: rank[x['id']])[:o.max]    # le premier cours de chaque UE, puis le deuxième…
     AUDIO.mkdir(exist_ok=True)
     print(f'{len(todo)} cours à enregistrer', flush=True)
     if todo:
         with multiprocessing.get_context('spawn').Pool(min(o.processus, len(todo)), start, (o.langue, o.voix)) as pool:
-            for n, row in enumerate(pool.imap_unordered(work, todo), 1):
+            for n, (row, notes) in enumerate(pool.imap_unordered(work, todo), 1):
                 index[row['id']] = row
                 save(index, order)
                 print(f"{n}/{len(todo)} {row['id']} : {row['t'] / 60:.1f} min, {row['s'] // 1000} ko", flush=True)
+                for note in notes:
+                    print('   à réécouter :', note, flush=True)
     save(index, order)
 
 

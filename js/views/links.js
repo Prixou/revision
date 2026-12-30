@@ -22,6 +22,8 @@ export function linksView(ctx, params) {
             h('div', { class: 'row-main' },
               h('div', null, h('strong', null, l.titre)),
               l.description ? h('div', { class: 'muted' }, l.description) : null))))))
-      : emptyBox('Aucune source enregistrée.')));
+      : emptyBox('Aucune source enregistrée.'),
+    h('p', { class: 'muted small' }, 'Voix des cours : voix de synthèse ',
+      h('a', { href: 'https://kyutai.org/pocket-tts', target: '_blank', rel: 'noopener noreferrer' }, 'Pocket TTS'), ', de Kyutai (licence CC BY 4.0).')));
   return {};
 }

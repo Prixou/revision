@@ -5,13 +5,14 @@ const { chromium } = require('playwright');
 const fs = require('fs'), http = require('http'), os = require('os'), path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webm': 'audio/webm', '.webmanifest': 'application/manifest+json' };
 
 (async () => {
   const site = fs.mkdtempSync(path.join(os.tmpdir(), 'dcg-'));
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/manifest.json'), 'utf8'));
   const files = manifest.shell.concat(manifest.files, 'sw.js', 'data/manifest.json').filter((f) => f !== './');
-  files.forEach((f) => { fs.mkdirSync(path.dirname(path.join(site, f)), { recursive: true }); fs.copyFileSync(path.join(ROOT, f), path.join(site, f)); });
+  const track = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/audio.json'), 'utf8')).find((r) => r.id === 'l2-001'); // un cours enregistré
+  files.concat(track ? 'audio/' + track.f : []).forEach((f) => { fs.mkdirSync(path.dirname(path.join(site, f)), { recursive: true }); fs.copyFileSync(path.join(ROOT, f), path.join(site, f)); });
 
   let up = true;
   const server = http.createServer((req, res) => {
@@ -27,8 +28,15 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   const expect = (cond, msg) => { console.log((cond ? 'ok      ' : 'ÉCHEC   ') + msg); if (!cond) failures.push(msg); };
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--no-sandbox'] });
   const page = await (await browser.newContext()).newPage();
-  const cached = () => page.evaluate(async () => { const keys = await caches.keys(); return { keys, n: keys.length ? (await (await caches.open(keys[0])).keys()).length : 0 }; });
+  const cached = () => page.evaluate(async () => { const keys = (await caches.keys()).filter((k) => k !== 'dcg-audio'); return { keys, n: keys.length ? (await (await caches.open(keys[0])).keys()).length : 0 }; });
   const ready = () => page.waitForFunction(() => document.querySelector('#app h1, #app h2'), null, { timeout: 15000 });
+  // Lance le cours 1.1 de l'UE 2 et attend que le temps avance.
+  const listen = async (when) => {
+    if (!track) return;
+    await page.goto(url + '#/ch?k=2:1.1');
+    await page.click('.player .btn');
+    expect(await page.waitForFunction(() => /^0:0[1-9]/.test(document.querySelector('.times').textContent), null, { timeout: 8000 }).then(() => true, () => false), 'un cours s\'écoute ' + when);
+  };
   try {
     await page.goto(url);
     await ready();
@@ -38,11 +46,14 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     expect(first.n >= files.length, first.n + ' fichiers en cache');
     expect(!(await page.$('.update-bar')), 'aucune annonce à la première visite');
 
+    await listen('en ligne');
+
     up = false;
     await page.goto(url + '#/prog?ue=2');
     await page.reload();
     await ready();
     expect((await page.innerText('#app')).length > 200, 'l\'application s\'ouvre sans réseau');
+    await listen('sans réseau');
 
     // Nouvelle version : un texte change, la version aussi.
     const css = path.join(site, 'css/style.css');
@@ -60,6 +71,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     expect((await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--essai').trim())) === '2', 'la nouvelle version s\'affiche après « Recharger »');
     const last = await cached();
     expect(last.keys.join() === 'dcg-essai2', 'l\'ancien cache est supprimé');
+    expect(!track || await page.evaluate(() => caches.has('dcg-audio')), 'les cours téléchargés sont gardés après la mise à jour');
   } catch (e) { failures.push(e.message); console.error('ÉCHEC   ' + e.message); }
   await browser.close();
   server.closeAllConnections();

@@ -21,8 +21,8 @@ const VIEWS = ['#/', '#/plan', '#/stats', '#/settings', '#/prog', '#/prog?ue=2',
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror ' + e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push('console ' + m.text()); });
-  page.on('requestfailed', (r) => errors.push('requête échouée ' + r.url()));
+  page.on('console', (m) => { if (m.type() === 'error' && !m.location().url.endsWith('.webm')) errors.push('console ' + m.text()); }); // .webm : coupés exprès plus bas
+  page.on('requestfailed', (r) => r.url().endsWith('.webm') || errors.push('requête échouée ' + r.url()));
   page.on('dialog', (d) => d.accept());
   const expect = (cond, msg) => { if (!cond) errors.push('ÉCHEC : ' + msg); };
   const state = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || '{}'), KEY);
@@ -68,9 +68,11 @@ const VIEWS = ['#/', '#/plan', '#/stats', '#/settings', '#/prog', '#/prog?ue=2',
   await page.click('.dock .btn');
   expect(((await state()).chapters || {})['2:1.1'], 'la séance de chapitre doit être enregistrée');
 
-  // Lecture à voix haute : passage suivant, pause, arrêt en quittant la page
+  // Écoute avec la voix du téléphone, quand l'enregistrement est injoignable : passage suivant, pause, arrêt en quittant la page
+  await page.route('**/*.webm', (r) => r.abort());
   await open('#/ch?k=2:1.1');
   await page.click('.player .btn');
+  await page.waitForFunction(() => window.spoken.length === 1);
   await page.evaluate(() => speechSynthesis.last.onend());
   expect((await page.evaluate(() => window.spoken.length)) === 2 && await page.locator('.reading').count() === 1, 'le cours doit être lu passage par passage');
   await page.click('.player .btn');
@@ -78,7 +80,31 @@ const VIEWS = ['#/', '#/plan', '#/stats', '#/settings', '#/prog', '#/prog?ue=2',
   await page.click('.player .btn');
   await open('#/res');
   expect(!(await page.evaluate(() => speechSynthesis.speaking)), 'la voix doit s\'arrêter en quittant le cours');
+  await page.unroute('**/*.webm');
+
+  // Écoute d'un cours enregistré : lecture, déplacement, vitesse retenue, arrêt en quittant la page
+  const recorded = (await (await page.request.get(base + 'data/audio.json')).json()).some((r) => r.id === 'l2-001');
   await open('#/ch?k=2:1.1');
+  if (recorded) {
+    const time = () => page.innerText('.times');
+    await page.click('.player .btn');
+    await page.waitForFunction(() => /^0:0[1-9]/.test(document.querySelector('.times').textContent));
+    expect(await page.locator('.reading').count() === 1 && !(await page.evaluate(() => speechSynthesis.speaking)), 'l\'enregistrement doit être joué, pas la voix du téléphone');
+    await page.evaluate(() => { const bar = document.querySelector('.seek input'); bar.value = 60; bar.dispatchEvent(new Event('input')); });
+    await page.waitForFunction(() => /^1:0/.test(document.querySelector('.times').textContent));
+    await page.click('.seek .btn');
+    await page.waitForFunction(() => /^0:4/.test(document.querySelector('.times').textContent));
+    await page.click('.player .btn:nth-child(2)');
+    await page.click('.player .btn');
+    const paused = await time();
+    await page.waitForTimeout(400);
+    expect(paused === await time(), 'la pause doit garder la position');
+    await page.click('.player .btn');
+    await open('#/res');
+    expect(!(await page.evaluate(() => navigator.mediaSession.metadata)), 'l\'enregistrement doit s\'arrêter en quittant le cours');
+    await open('#/ch?k=2:1.1');
+    expect((await page.innerText('.player')).includes('1,25'), 'la vitesse d\'écoute doit être retenue');
+  }
 
   // Carnet : une note écrite sous un cours se retrouve dans « Mon carnet »
   await page.click('summary:has-text("Mes notes")');

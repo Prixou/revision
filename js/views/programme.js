@@ -129,7 +129,7 @@ export function chapterView(ctx, params) {
   const done = !!(st && st.done);
   const day = today(ctx.now());
   const cs = cardStats(cards, state.progress, day), qs = qcmStats(qcm, state.qcm);
-  const lesson = c.lesson ? lessonSection(cat, c, next) : null;
+  const lesson = c.lesson ? lessonSection(ctx, c, next) : null;
 
   ctx.render(h('div', { class: 'chapter' },
     h('a', { class: 'back', href: hrefs.programme(c.ue) }, '← ' + cat.ueShort(c.ue)),
@@ -179,7 +179,7 @@ function officialBlock(c) {
 }
 
 // Cours rédigé et son lecteur : le passage lu est mis en évidence.
-function lessonSection(cat, c, next) {
+function lessonSection({ cat, store }, c, next) {
   const l = c.lesson;
   const body = blocks(l.blocks);
   const box = (tone, title, list) => (list && list.length ? h('div', { class: 'callout ' + tone }, h('strong', null, title), blocks([{ ul: list }])) : null);
@@ -196,7 +196,7 @@ function lessonSection(cat, c, next) {
     shown = spot;
   };
   const player = speechPlayer({
-    parts: lessonSpeech(l), track: cat.recordingFor(l), title: c.title + ' · ' + cat.ueShort(c.ue), onPart,
+    store, parts: lessonSpeech(l), track: cat.recordingFor(l), title: c.title + ' · ' + cat.ueShort(c.ue), onPart,
     next: next && next.lesson ? { title: next.title, track: cat.recordingFor(next.lesson), open: () => { location.hash = hrefs.chapter(next.key); } } : null,
   });
   return {
