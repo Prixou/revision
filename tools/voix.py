@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Enregistre les cours avec une voix de synthèse naturelle : Pocket TTS, du laboratoire français Kyutai.
 
-Chaque phrase est réécoutée par reconnaissance vocale (Parakeet) et refaite si des mots manquent. Le titre et la fin des
+Chaque phrase est réécoutée par reconnaissance vocale (Parakeet) et refaite si un mot manque ou s'entend mal. Le titre et la fin des
 cours servent aussi à « l'essentiel » de l'UE : ces phrases ne sont dites qu'une fois (cache ~/.cache/dcg-voix, ou DCG_VOIX).
 
 Installation (une fois), dans un dossier hors du dépôt ; il faut aussi Node et ffmpeg :
@@ -36,7 +36,8 @@ CACHE = Path(os.environ.get('DCG_VOIX') or Path.home() / '.cache' / 'dcg-voix')
 PAUSE = {'phrase': 0.32, 'ligne': 0.55, 'bloc': 0.9, 'chapitre': 1.5}   # silences, en secondes : la voix parle vite, l'oreille a besoin de temps
 CHARS_PER_SECOND = 22                      # débit moyen de la voix : repère les phrases coupées ou répétées
 LEVEL, KNEE = 0.18, 0.7                    # volume moyen visé pour chaque phrase, et début de l'arrondi des crêtes
-TRIES, GOOD, DOUBT = 5, 0.06, 0.2          # prises au plus ; part du texte mal entendue acceptée ; à signaler
+TRIES, GOOD, DOUBT = 8, 0.06, 0.2          # prises au plus ; part du texte mal entendue acceptée ; à signaler
+LOST = 0.07                                # ce que coûte un mot perdu : sans cela, une longue phrase le cacherait
 
 
 class Speaker:
@@ -57,7 +58,7 @@ class Speaker:
 
 
 class Listener:
-    """Relit une prise et mesure ce qui a été mal dit, de 0 (parfait) à 1."""
+    """Relit une prise et mesure ce qui a été mal dit : 0 si tout s'entend."""
 
     def __init__(self):
         import onnx_asr
@@ -69,18 +70,18 @@ class Listener:
     def error(self, sound, text):
         x = np.arange(0, len(sound), RATE / 16000)      # le modèle écoute en 16 kHz
         heard = self.model.recognize(np.interp(x, np.arange(len(sound)), sound).astype(np.float32), sample_rate=16000)
-        wanted = letters(text)
-        return 1 - difflib.SequenceMatcher(None, wanted, letters(spoken(heard, wanted)), autojunk=False).ratio(), heard
+        return gap(text, heard), heard
 
 
 def letters(text):
     """Texte sans accent, ni espace, ni ponctuation : seul compte ce qui s'entend."""
-    return re.sub('[^a-z]', '', unicodedata.normalize('NFD', text.lower().replace('œ', 'oe')))
+    return re.sub('[^a-z]', '', unicodedata.normalize('NFD', text.lower().replace('œ', 'oe'))).replace('ii', 'i')
 
 
 NAMES = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'a be ce de eu effe ge ache i ji ka elle emme enne o pe ku erre esse te u ve doubleve ixe igrec zede'.split()))
 UNITS = 'zero un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize'.split()
 TENS = 'x dix vingt trente quarante cinquante soixante soixante quatrevingt quatrevingt'.split()
+SYMBOLS = {*UNITS, *TENS, *'vingts cent cents mille million millions milliard milliards euro euros virgule point egale moins kilos'.split()}
 
 
 def number(n):
@@ -114,6 +115,21 @@ def spoken(heard, wanted):
     heard = re.sub(r'\b1ers?\b', 'premier', heard).replace('%', ' pour cent').replace('€', ' euros')
     heard = re.sub(r'\b[A-Z]{2,}\b', lambda m: pick(''.join(NAMES[c] for c in m[0]), m[0]), heard)
     return re.sub(r'\d{1,3}(?:[ \u202f\u00a0]\d{3})+(?:,\d+)?|\d+(?:,\d+)?', digits, heard)
+
+
+def gap(text, heard):
+    """Écart entre le texte et ce qui est entendu : part des lettres différentes, plus LOST par mot dont un tiers manque."""
+    words, wanted = [], ''
+    for word in re.findall(r'[\w-]+', text):
+        k = letters(word)
+        if len(k) > 4 and not all(letters(part) in SYMBOLS for part in word.split('-')):   # la transcription écrit les nombres en chiffres
+            words.append((len(wanted), len(wanted) + len(k)))
+        wanted += k
+    match = difflib.SequenceMatcher(None, wanted, letters(spoken(heard, wanted)), autojunk=False)
+    found = np.zeros(len(wanted), bool)
+    for a, _, size in match.get_matching_blocks():
+        found[a:a + size] = size > 1
+    return 1 - match.ratio() + LOST * sum(found[a:b].mean() < 2 / 3 for a, b in words)
 
 
 def trim(sound, floor=0.006, margin=0.04):
@@ -157,9 +173,8 @@ def take(speaker, text, notes):
         sound = trim(speaker.say(text, seed))
         if len(sound) < RATE // 10:
             continue
-        gap = max(0, abs(np.log(len(sound) / RATE / expected)) - 0.5)
         wrong, heard = listener.error(sound, text) if listener else (0, '')
-        score = wrong + gap
+        score = wrong + max(0, abs(np.log(len(sound) / RATE / expected)) - 0.5)
         if best is None or score < best[0]:
             best = (score, sound, heard)
         if score < GOOD:

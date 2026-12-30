@@ -72,17 +72,26 @@ const N = '\\d{1,3}(?: \\d{3})+(?:,\\d+)?|\\d+(?:,\\d+)?'; // un nombre, avec ou
 const re = (before, after = '', flags = 'g') => new RegExp(before.replace('#', '(?<![\\d,])(' + N + ')') + after, flags);
 const FEMININE = 'fois|actions?|parts?|années?|heures?|semaines?|pièces?|unités?|tonnes?|personnes?|obligations?|étapes?|voix|sociétés?|charges?|minutes?|journées?|tâches?|commandes?|créances?|phrases?|raisons?|règles?|conditions?|questions?';
 
-// Règles sur les nombres, dans cet ordre.
+// Mots que la voix lirait mal, écrits comme ils se disent.
+const SAID = {
+  BOFiP: 'Bofip', DGFiP: 'D G fip', 'CAC 40': 'Cac quarante', kWh: 'kilowattheures', donut: 'donutte', Donut: 'donutte',
+  Geely: 'Jili', Lewin: 'Lévine', McGregor: 'Mac Gregor', Schein: 'Chaïne', Thévenet: 'Thévenais',
+};
+
+// Règles sur les nombres, dans cet ordre. « À-ſ » : toutes les lettres accentuées, et œ.
 const NUMBERS = [
-  [/[\s\u00a0\u2009\u202f]+/g, ' '], [/\bBOFiP\b/g, 'Bofip'], [/\bDGFiP\b/g, 'D G fip'], [/\bimpots(?=\.gouv)/g, 'impôts'], [/\.gouv\b/g, ' point gouv'], [/\.fr\b/g, ' point F R'],
-  [/\bCAC 40\b/g, 'Cac quarante'], [/\bkWh\b/g, 'kilowattheures'], [/\bln (?=[yAB])/g, 'logarithme de '], [/\bMcGregor\b/g, 'Mac Gregor'], [/\bdonut\b/gi, 'donutte'], [/\*\*|[«»]/g, ''],
+  [/[\s\u00a0\u2009\u202f]+/g, ' '], [new RegExp('(?<![\\wÀ-ſ])(' + Object.keys(SAID).join('|') + ')(?![\\wÀ-ſ])', 'g'), (w) => SAID[w]],
+  [/\bimpots(?=\.gouv)/g, 'impôts'], [/\.gouv\b/g, ' point gouv'], [/\.fr\b/g, ' point F R'],
+  [/\bln (?=[yAB])/g, 'logarithme de '], [/\*\*|[«»]/g, ''],
+  // À l'oreille, « IR » en tête de phrase s'entend « hier », et « d'IS » « dièse » : le nom complet, alors.
+  [/(^ ?|[.;?!] |\bd['’])(L['’])?I([RS])\b(?!['’-])/g, (all, before, the = '', c) => before + the + 'impôt sur ' + (c === 'R' ? 'le revenu' : 'les sociétés')],
   [/\[([^\];]+) ; ([^\];]+)\]/g, 'de $1 à $2'],
   [/\b(\d{1,2})\/(\d{1,2})\/(N|\d{4})\b/g, (all, d, m, y) => (d === '01' || d === '1' ? 'premier' : words(Number(d))) + ' ' + MONTHS[m - 1] + ' ' + y],
   [/\b((?:19|20)\d\d)\/(\d{3,4})\b/g, (all, y, n) => words(Number(y)) + ' barre ' + words(Number(n))],
   [/\b20\/80\b/g, 'vingt quatre-vingts'],
   [/(?<![\d,/])(\d{1,2})\/(\d{1,2})(?![\d,/])/g, (all, a, b) => fraction(Number(a), Number(b))],
   [/ \/ /g, ' divisé par '],
-  [/\b1er\b/g, 'premier'], [/\b1re\b/g, 'première'], [/\b(\d{1,2})[eᵉ](?![a-zà-ÿ^])/g, (all, n) => ORDINALS[n] || words(Number(n)) + 'ième'],
+  [/\b1er\b/g, 'premier'], [/\b1re\b/g, 'première'], [/\b(\d{1,2})[eᵉ](?![a-zà-ſ^])/g, (all, n) => ORDINALS[n] || words(Number(n)) + 'ième'],
   [/½/g, 'un demi'],
   [/\b((?:1[89]|20)\d\d)-((?:1[89]|20)\d\d)\b/g, (all, a, b) => words(Number(a)) + ' à ' + words(Number(b))], // période
   [/\b((?:19|20)\d\d)-(0\d|\d\d)\b/g, (all, y, n) => words(Number(y)) + ' ' + pairs(n)], // règlement de l'ANC
@@ -94,9 +103,9 @@ const NUMBERS = [
   [re('#', ' ?€'), (all, n) => euros(n)],
   [re('#', ' ?%'), (all, n) => amount(n) + ' pour cent'], [re('#', ' ?‰'), (all, n) => amount(n) + ' pour mille'],
   [/(?<![\d,])(\d+) ?h ?(\d\d)\b/g, (all, a, b) => words(Number(a)) + ' heures ' + words(Number(b))],
-  [re('#', ' ?h(?![\\wÀ-ÿ])'), (all, n) => amount(n) + (parseFloat(n) < 2 ? ' heure' : ' heures')],
-  [re('#', ' ?kg(?![\\wÀ-ÿ])'), (all, n) => amount(n) + (parseFloat(n) < 2 ? ' kilo' : ' kilos')],
-  [re('#', ' ?g(?![\\wÀ-ÿ])'), (all, n) => amount(n) + (parseFloat(n) < 2 ? ' gramme' : ' grammes')],
+  [re('#', ' ?h(?![\\wÀ-ſ])'), (all, n) => amount(n) + (parseFloat(n) < 2 ? ' heure' : ' heures')],
+  [re('#', ' ?kg(?![\\wÀ-ſ])'), (all, n) => amount(n) + (parseFloat(n) < 2 ? ' kilo' : ' kilos')],
+  [re('#', ' ?g(?![\\wÀ-ſ])'), (all, n) => amount(n) + (parseFloat(n) < 2 ? ' gramme' : ' grammes')],
   [/\(h\)/g, 'en heures'], [/\bg\/km\b/g, 'grammes par kilomètre'], [/\bkg\b/g, 'kilo'], [/\bkm\b/g, 'kilomètres'],
   [new RegExp('(?<![\\d,] ?)(\\d*1) (?=(?:' + FEMININE + ')\\b)', 'g'), (all, n) => (/(^|[^1])1$/.test(n) ? words(Number(n)) + 'e ' : words(Number(n)) + ' ')],
   [/(\b(?:articles?|art\.|L|R|D|ISO)\.? )(\d{4,})\b/g, (all, w, n) => w + words(Number(n))],
@@ -117,12 +126,12 @@ const FINISH = [
   [/[₀-₉]/g, (c) => ' ' + UNITS['₀₁₂₃₄₅₆₇₈₉'.indexOf(c)]],
   [/Π\(/g, 'pi de '], [/σ\(/g, 'sigma de '], [/[αβσΣΠΔ]/g, (c) => ' ' + GREEK[c] + ' '],
   [/\$/g, ' dollars'], [/€/g, ' euros'], [/%/g, ' pour cent'], [/S&P/g, 'Standard and Poors'], [/&/g, ' et '],
-  [/(?<![\wÀ-ÿ'’])([A-Z]) ?\((?=[a-zA-Z] ?[),;+]|[a-z][A-Z] )|(?<![\wÀ-ÿ'’])([A-Z])\(/g, (all, a, b) => (a || b) + ' de '], // C(q), N(m ; σ), P(T ≤ t)
-  [/(?<![\wÀ-ÿ'’])Y(?= (?:a-t-il|échappe))/g, 'y'],
-  [/(?<![\wÀ-ÿ])a([XY])\b/g, 'a $1'], [/\b([RK])([efcd])\b/g, (all, a, b) => a + ' ' + b.toUpperCase()], // aX ; Re, Rf, Kc, Kd
-  [/(?<![\wÀ-ÿ])[A-Z](?: [A-Z])+(?![\wÀ-ÿ'’])/g, (run) => run.split(' ').map((c) => LETTERS[c]).join('-')], // sigle épelé
-  [/(?<![\wÀ-ÿ])[A-Z](?![\wÀ-ÿ'’])/g, (c) => LETTERS[c]],
-  [/(?<![\wÀ-ÿ'’-])[b-xz](?![\wÀ-ÿ'’-])/g, (c) => LETTERS[c.toUpperCase()]],
+  [/(?<![\wÀ-ſ'’])([A-Z]) ?\((?=[a-zA-Z] ?[),;+]|[a-z][A-Z] )|(?<![\wÀ-ſ'’])([A-Z])\(/g, (all, a, b) => (a || b) + ' de '], // C(q), N(m ; σ), P(T ≤ t)
+  [/(?<![\wÀ-ſ'’])Y(?= (?:a-t-il|échappe))/g, 'y'],
+  [/(?<![\wÀ-ſ])a([XY])\b/g, 'a $1'], [/\b([RK])([efcd])\b/g, (all, a, b) => a + ' ' + b.toUpperCase()], // aX ; Re, Rf, Kc, Kd
+  [/(?<![\wÀ-ſ])[A-Z](?: [A-Z])+(?![\wÀ-ſ'’])/g, (run) => run.split(' ').map((c) => LETTERS[c]).join('-')], // sigle épelé
+  [/(?<![\wÀ-ſ])[A-Z](?![\wÀ-ſ'’])/g, (c) => LETTERS[c]], [/(?<![\wÀ-ſ-])i-(?=erre)/g, 'ii-'], // « à l'IR », pas « allière »
+  [/(?<![\wÀ-ſ'’-])[b-xz](?![\wÀ-ſ'’-])/g, (c) => LETTERS[c.toUpperCase()]],
   [/\d+/g, (n) => ' ' + words(Number(n))],
   [/ ?[([] ?/g, ', '], [/ ?[)\]]/g, ','], [/ [–—-] /g, ', '], [/…/g, '.'], [/ ?: ?$/g, '.'], [/ ?: /g, ', '],
   [/\s+/g, ' '], [/ ([.,?!])/g, '$1'], [/,(?:\s*,)+/g, ','], [/,\s*([.?!])/g, '$1'], [/([.?!])(?:\s*[.?!])+/g, '$1'], [/([.?!])\s*,/g, '$1'], [/^[\s,.]+/, ''], [/[\s,]+$/, ''],

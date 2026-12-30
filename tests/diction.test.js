@@ -24,10 +24,13 @@ test('diction : montants, dates, articles et symboles', () => {
     'Du 1er janvier au 31/12/N : 9/12 de 1 200,50 €': 'Du premier janvier au trente et un décembre enne, neuf douzièmes de mille deux cents euros cinquante.',
     'Article 1832 du Code civil ; article L. 225-38': 'Article mille huit cent trente-deux du Code civil. Article elle deux cent vingt-cinq tiret trente-huit.',
     '3,5 M€, 12 k€ et 2 000 000 €': 'Trois virgule cinq millions d\'euros, douze mille euros et deux millions d\'euros.',
-    'L\'IS (25 %) et le CO₂ : q² + 20q': 'L\'i-esse, vingt-cinq pour cent, et le cé-o deux, ku au carré plus vingt ku.',
+    'À l\'IS (25 %), le CO₂ : q² + 20q': 'À l\'i-esse, vingt-cinq pour cent, le cé-o deux, ku au carré plus vingt ku.',
     'P(T > t) = 1 − Π(t)': 'Pé de grand té supérieur à petit té, égale un moins pi de petit té.',
     '1 fois en 21 semaines': 'Une fois en vingt et une semaines.',
     'ISO 9001 et ISO 31000': 'Iso neuf mille un et iso trente et un mille.',
+    'Le cœur du métier, au BOFiP : Lewin et Thévenet': 'Le cœur du métier, au Bofip, Lévine et Thévenais.',
+    'IR : barème. L\'IS : 25 %. Pas d\'IR à l\'IS': 'Impôt sur le revenu, barème. L\'impôt sur les sociétés, vingt-cinq pour cent. Pas d\'impôt sur le revenu à l\'i-esse.',
+    'Option pour l\'IR ou l\'IS, IRPP': 'Option pour l\'ii-erre ou l\'i-esse, ii-erre-pé-pé.',
   };
   Object.entries(cases).forEach(([from, to]) => assert.equal(diction(from), to));
 });
